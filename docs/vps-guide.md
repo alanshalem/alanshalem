@@ -13,7 +13,7 @@ is [`infra/compose.dokploy.yml`](../infra/compose.dokploy.yml) and the proxy gat
 
 - **alanshalem** (`alanshalem.com`): live. Every step applies as written.
 - **wearemaking** (`wearemaking.com.ar`) and **ting** (`ting.com.ar`): Phases 1–3 are shared by the whole VPS and
-  already cover them. Phases 4–10 are per system and apply **once the app is dockerized** (task W4 for wearemaking,
+  already cover them. Phases 4–10 are per system and apply **once the app is dockerized** (done for wearemaking,
   tasks T6/T7 for ting); their differences are in [section 15](#15-wearemaking-differences) and
   [section 16](#16-ting-differences).
 
@@ -708,8 +708,8 @@ Whatever was published after that backup is lost (except in `pre-restore-<UTC>`)
 
 ## 15. wearemaking differences
 
-> **Applies once the app is dockerized (task W4).** Until then wearemaking stays on its current hosting; do not
-> change its Cloudflare records.
+> **Live since 2026-11-29** (tag `v2026.11.29`): wearemaking runs on this VPS; its own `docs/release-guide.md`
+> (section 10) is the step by step of this setup.
 
 Same phases as above, with these differences:
 
@@ -719,29 +719,32 @@ Same phases as above, with these differences:
 - **DNS (Phase 4):** Cloudflare, grey cloud ([5.2](#52-wearemakingcomar-and-tingcomar-cloudflare)).
 - **Traefik files (Phase 6):** `wearemaking-proxy-secret.yml` (`wearemaking-production-proxy-secret`,
   `wearemaking-staging-proxy-secret`) and `wearemaking-staging-auth.yml` (`wearemaking-staging-auth`), exactly as in
-  7.2 and 7.3. A `wearemaking-www.yml` only if a `www` record is added.
-- **Service (Phase 8):** project `wearemaking`, repository `wearemaking`, branch `main`. Service name, Compose Path
-  and Command: **to be filled by task W4**:
+  7.2 and 7.3, plus `wearemaking-www.yml` (`www` → apex, 301, as in 7.4).
+- **Service (Phase 8):** project `wearemaking`, repository `wearemaking`, branch `main`, Auto Deploy off:
 
   | Field | Value |
   |---|---|
-  | Service name | `<TBD W4>` |
-  | Compose Path | `<TBD W4>` |
-  | Command | `<TBD W4>` (same shape: `-p <appName>`, `--env-file`, both `-f` files, `up -d --build --remove-orphans --wait`) |
+  | Service name | `site` |
+  | Compose Path | `./infra/docker-compose.yml` |
+  | Command | `compose -p <appName> --env-file infra/.env -f infra/docker-compose.yml -f infra/compose.dokploy.yml up -d --remove-orphans --wait` (no `--build`: the image comes from GHCR) |
 
-- **Environment (9.4):** to be filled by task W4. Expected shape:
+- **Environment (9.4):** no `SITE_ADDRESS`, `SITE_URL`, tokens or hashes:
 
   ```bash
   # production
-  <TBD W4: variables of the wearemaking stack>
   PROXY_SECRET=<production PROXY_SECRET>
+  IMAGE_TAG=${{environment.IMAGE_TAG}}
   # staging: the same plus
   SITE_ENV=staging
   ```
 
 - **Staging:** basic auth in Traefik and `noindex` (header `X-Robots-Tag: noindex, nofollow` and a disallow-all
   `robots.txt`) the same way as the blog.
-- **Checks (Phase 9):** 10.2 steps 1–3 (with `wearemaking.com.ar`), 10.3 steps 6, 7, 9, 10. No login, no admin.
+- **Image and deploys:** `ghcr.io/alanshalem/wearemaking-caddy:sha-<commit>` (the package was made public once: the
+  repo is private). The same GitHub Deploy workflow model as the blog: a green CI on `main` → staging, a `v*` tag →
+  production; GitHub environments `staging`/`production` with the four variables and `DOKPLOY_API_KEY`.
+- **Checks (Phase 9):** 10.2 steps 1–3 (with `wearemaking.com.ar`; step 1 is `302` to `/es/` or `/en/`), 10.3
+  steps 6, 7, 10. No login, no admin. The 10.1 log pulls one image and shows `caddy` **Healthy**.
 - **Backups (Phase 10):** none needed while the site has no data on the server (the content is in git).
 
 ## 16. ting differences
@@ -806,16 +809,16 @@ Do it in a quiet hour. Keep Fly and Neon running until step 9 passes.
 
 | | alanshalem | wearemaking | ting |
 |---|---|---|---|
-| Status | live | after W4 | after T6/T7 |
+| Status | live | live | after T6/T7 |
 | GitHub repository | `alanshalem/alanshalem` | `alanshalem/wearemaking` | `alanshalem/ting` |
 | Branch | `master` | `main` | `main` |
 | Dokploy project / `<app>` | `alanshalem` | `wearemaking` | `ting` |
-| Service name | `blog` | `<TBD W4>` | `<TBD T6/T7>` |
-| Compose Path | `./infra/docker-compose.yml` | `<TBD W4>` | `<TBD T6/T7>` |
+| Service name | `blog` | `site` | `<TBD T6/T7>` |
+| Compose Path | `./infra/docker-compose.yml` | `./infra/docker-compose.yml` | `<TBD T6/T7>` |
 | Production domain | `alanshalem.com` (+ `www` redirect) | `wearemaking.com.ar` | `ting.com.ar` (+ `api.ting.com.ar` alias) |
 | Staging domain | `staging.alanshalem.com` | `staging.wearemaking.com.ar` | `staging.ting.com.ar` |
 | DNS | Hostinger hPanel | Cloudflare (grey cloud) | Cloudflare (grey cloud) |
 | Production middlewares | `alanshalem-production-proxy-secret@file` | `wearemaking-production-proxy-secret@file` | `ting-production-proxy-secret@file` |
 | Staging middlewares | `alanshalem-staging-proxy-secret@file`, `alanshalem-staging-auth@file` | `wearemaking-staging-proxy-secret@file`, `wearemaking-staging-auth@file` | `ting-staging-proxy-secret@file`, `ting-staging-auth@file` |
 | Data to back up | SQLite + media | none | Postgres + `<TBD T6/T7>` |
-| Deploys | GitHub deploy workflow: staging after a green CI on `master`, production on a tag (Autodeploy off) | `<TBD W4>` | `<TBD T6/T7>` |
+| Deploys | GitHub deploy workflow: staging after a green CI on `master`, production on a tag (Autodeploy off) | same as the blog (branch `main`) | `<TBD T6/T7>` |
