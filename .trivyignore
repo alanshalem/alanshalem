@@ -13,3 +13,9 @@ CVE-2026-78661 exp:2026-12-31
 # the builder runs `node` as uid 1000 with no login, su or sshd, no capabilities and no-new-privileges. Remove it with
 # the first node:22-slim digest that ships deb12u3 (Dependabot proposes it).
 CVE-2025-6020 exp:2027-01-26
+
+# libzstd1 1.5.4+dfsg2-5 in the builder image, from the same node:22.23.5-slim digest (Debian 12). Published as fixed
+# in deb12u1 on 2026-11-28; checked that day: node:22-slim still points at the pinned digest. The flaw needs zstd to
+# decompress attacker-supplied data; the builder only reads its own pnpm store and the API's JSON. Remove it with the
+# first node:22-slim digest that ships deb12u1 (Dependabot proposes it).
+CVE-2026-124851 exp:2026-12-31
