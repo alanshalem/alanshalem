@@ -12,3 +12,9 @@ CVE-2026-78661 exp:2026-12-31
 # flaw needs zstd to decompress attacker-supplied data; the builder only reads its own pnpm store and the API's JSON.
 # Remove it with the first node:26-slim digest that ships deb13u1 (Dependabot proposes it).
 CVE-2026-124851 exp:2026-12-31
+
+# libcrypto3 3.5.9-r0 in caddy:2.11.9-alpine (the latest digest, checked on 2026-12-01; fixed in Alpine 3.5.9-r2). The
+# flaw is a memory-leak denial of service in OpenSSL's QUIC stack. /usr/bin/caddy is a static Go binary (its TLS and
+# QUIC are Go's, never OpenSSL), and nothing else in the image serves QUIC: OpenSSL is only there for apk and busybox.
+# Remove it with the first caddy:2-alpine digest that ships 3.5.9-r2 (Dependabot proposes it).
+CVE-2026-124709 exp:2026-12-31
