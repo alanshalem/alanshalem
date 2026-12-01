@@ -277,6 +277,19 @@ describe('compose.dev.yml', () => {
 });
 
 describe('Dockerfiles', () => {
+  it('the CI sed pattern extracts exactly the corepack pinned in apps/builder/Dockerfile', () => {
+    const ci = read('.github/workflows/ci.yml');
+    const sed = "sed -n 's/^RUN npm install -g \\(corepack@[0-9.]*\\) .*/\\1/p' apps/builder/Dockerfile";
+    assert.ok(ci.includes(sed), 'ci.yml must read the corepack pin with this exact sed');
+    // The same expression as the sed, run here: one match, a full x.y.z version.
+    const extracted = read('apps/builder/Dockerfile')
+      .split('\n')
+      .map((line) => /^RUN npm install -g (corepack@[0-9.]*) .*/.exec(line)?.[1])
+      .filter(Boolean);
+    assert.equal(extracted.length, 1);
+    assert.match(extracted[0] ?? '', /^corepack@\d+\.\d+\.\d+$/);
+  });
+
   const dockerfiles = ['apps/api/Dockerfile', 'apps/builder/Dockerfile', 'infra/caddy/Dockerfile'];
   /** Image of each FROM, with the ARGs resolved. */
   const bases = (text: string): string[] => {
