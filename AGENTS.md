@@ -25,7 +25,7 @@ Admin ─► API ─► SQLite ; publish ─► durable rebuild request ─► b
 | `apps/api` | Clean Architecture: `Blog.Domain` / `Blog.Application` / `Blog.Infrastructure` / `Blog.Api`, xUnit tests in `tests/Blog.Tests` | .NET 11, EF Core + SQLite, NetVips, ffmpeg |
 | `apps/web` | Public site, 100% static, reads the API at build time; logic in `src/lib/*.ts` | Astro 7 |
 | `apps/admin` | Admin SPA under `/admin/`; native Markdown editor | React 19 + Vite |
-| `apps/builder` | Dependency-free Node service: runs `astro build`, precompresses, swaps `current` | Node ≥ 22.18 |
+| `apps/builder` | Dependency-free Node service: runs `astro build`, precompresses, swaps `current` | Node ≥ 26 |
 | `packages/markdown` | Own Markdown renderer (no deps, no raw HTML); used by site and admin preview | TypeScript |
 | `packages/math` | TeX → MathML injected into the renderer's `math` option; `postBodyOptions(lang)` = how a post body renders on site and preview (math + code highlighting) | TypeScript, Temml |
 | `packages/highlight` | Build-time syntax highlighting for fenced code (class-based `hljs-*` spans), the renderer's `highlight` option | TypeScript, highlight.js core |
@@ -38,7 +38,8 @@ Admin ─► API ─► SQLite ; publish ─► durable rebuild request ─► b
 
 ## Run, test, build
 
-Requirements without Docker: Node ≥ 22.18 (tests run `.ts` directly), pnpm 10, .NET SDK 11, and for hero videos
+Requirements without Docker: Node ≥ 26 (tests run `.ts` directly), pnpm 10 (Node 25+ no longer bundles corepack:
+`npm install -g corepack@<version in apps/builder/Dockerfile> && corepack enable`), .NET SDK 11, and for hero videos
 `ffmpeg`/`ffprobe` with `libsvtav1` and `libx264` on the PATH (or `Video:FfmpegPath` / `Video:FfprobePath`).
 
 ```bash

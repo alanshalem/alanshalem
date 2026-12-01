@@ -301,12 +301,31 @@ describe('Dockerfiles', () => {
     assert.equal(node('infra/caddy/Dockerfile'), node('apps/builder/Dockerfile'));
   });
 
+  it('the images run Node 26 and engines (root and builder) require it', () => {
+    const pkg = JSON.parse(read('package.json')) as { engines: { node: string } };
+    const builder = JSON.parse(read('apps/builder/package.json')) as { engines: { node: string } };
+    assert.match(read('apps/builder/Dockerfile'), /^ARG NODE_IMAGE=node:26\.\d+\.\d+-slim@sha256:[0-9a-f]{64}$/m);
+    assert.equal(pkg.engines.node, '>=26');
+    assert.equal(builder.engines.node, pkg.engines.node);
+  });
+
+  it('one pinned standalone corepack (Node 25+ ships none): the same exact version in both images, CI reads it', () => {
+    const corepack = (path: string): string[] =>
+      [...read(path).matchAll(/^RUN npm install -g (corepack@\S+) && corepack enable/gm)].map((match) => match[1]!);
+    const [version] = corepack('apps/builder/Dockerfile');
+    assert.match(version ?? '', /^corepack@\d+\.\d+\.\d+$/);
+    assert.deepEqual(corepack('infra/caddy/Dockerfile'), [version]);
+    const ci = read('.github/workflows/ci.yml');
+    assert.doesNotMatch(ci, /corepack@\d/, 'CI reads the version from apps/builder/Dockerfile instead of copying it');
+    assert.match(ci, /npm install -g "\$corepack"\n\s+corepack enable/);
+  });
+
   it('the builder image has no package managers and installs only production dependencies', () => {
     const builder = read('apps/builder/Dockerfile');
     const runtime = builder.slice(builder.lastIndexOf('\nFROM '));
     assert.match(runtime, /rm -rf \/usr\/local\/lib\/node_modules/);
     assert.match(runtime, /\/usr\/local\/bin\/npm /);
-    assert.doesNotMatch(runtime, /pnpm|corepack enable/);
+    assert.doesNotMatch(runtime, /pnpm|corepack/);
     assert.match(builder, /pnpm install --frozen-lockfile --prod /);
     // Without pnpm in the image, the build runs the binary from node_modules.
     assert.match(read('apps/builder/src/build.ts'), /'node_modules\/\.bin\/astro', 'build'/);
@@ -322,10 +341,10 @@ describe('Dockerfiles', () => {
 describe('package.json', () => {
   const pkg = JSON.parse(read('package.json')) as { packageManager: string; engines: { node: string }; scripts: Record<string, string> };
 
-  it('pnpm ≥ 10.34.5 (earlier versions have CVEs) and Node ≥ 22.18 (runs .ts without compiling)', () => {
+  it('pnpm ≥ 10.34.5 (earlier versions have CVEs) and Node ≥ 26 (the Active LTS; runs .ts without compiling)', () => {
     const [, major, minor, patch] = /^pnpm@(\d+)\.(\d+)\.(\d+)$/.exec(pkg.packageManager)!.map(Number);
     assert.ok(major! > 10 || (major === 10 && (minor! > 34 || (minor === 34 && patch! >= 5))), pkg.packageManager);
-    assert.equal(pkg.engines.node, '>=22.18');
+    assert.equal(pkg.engines.node, '>=26');
   });
 
   it('`pnpm test` includes these tests', () => {

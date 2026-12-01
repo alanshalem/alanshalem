@@ -48,23 +48,25 @@ description: "How this blog runs in Docker and on the VPS, covering the dev comp
 ## Images
 
 Every base image is **pinned by digest** (a rebuild never changes version on its own): ffmpeg 9.1 static (SVT-AV1 4.3 +
-x264, `mwader/static-ffmpeg`), .NET SDK 11.0.100 / aspnet 11.0.0 (Ubuntu 26.04), `node:22.23.5-slim` (one `ARG NODE_IMAGE`, the same in
+x264, `mwader/static-ffmpeg`), .NET SDK 11.0.100 / aspnet 11.0.0 (Ubuntu 26.04), `node:26.14.0-slim` (the Active LTS, Debian 13; one `ARG NODE_IMAGE`, the same in
 `apps/builder/Dockerfile` and `infra/caddy/Dockerfile`: `infra/test/compose.test.ts` compares them), `caddy:2.11.9-alpine`
 and `busybox` in the compose. To update: new tag + `docker buildx imagetools inspect <image:tag>`; Dependabot proposes
 updates weekly (`.github/dependabot.yml`, one grouped PR for the three Dockerfile folders). `.trivyignore` holds the
-accepted findings, each with a reason and an expiry ≤ 60 days (CVE-2025-6020, libpam in the node:22 Debian 12 base:
-no node:22 digest had the fix on 2026-11-27, and the trixie variant has another fixable HIGH). CI's node job reads the
-Node version from `apps/builder/Dockerfile` and the infra job the Caddy image from `infra/caddy/Dockerfile`: never copy
-those references into the workflow.
+accepted findings, each with a reason and an expiry ≤ 60 days (CVE-2026-124851, libzstd1 in the node:26 Debian 13
+base: no node:26-slim digest had deb13u1 on 2026-12-01). Node 25+ ships no corepack: both Node images install the same
+pinned standalone corepack (`RUN npm install -g corepack@<version> && corepack enable`, compared by
+`infra/test/compose.test.ts`). CI's node job reads the Node version and that corepack version from
+`apps/builder/Dockerfile` and the infra job the Caddy image from `infra/caddy/Dockerfile`: never copy those references
+into the workflow.
 
 - `apps/api/Dockerfile` (context `apps/api`): `sdk`, `dev` (SDK + ffmpeg, `dotnet watch`; CI runs `dotnet build -warnaserror`
   and `dotnet test` in it, so the Ffmpeg tests run too) and `runtime` (aspnet, non-root `$APP_UID`, port 8080). Restore
   layer first, NuGet cache mount, publish `-r linux-x64` without `--no-restore`. No curl in the image: the healthcheck is
   the API's own `healthcheck` mode.
-- `apps/builder/Dockerfile` (context repo root): `node` stage with pnpm from `packageManager` via corepack, `dev` for
-  Vite/Astro, `build` installs only the site and builder production deps. The final `builder` target has **no package
-  manager** (npm, npx, corepack and yarn are deleted from the base: 795 → 562 MB, and their CVEs with them); the service
-  runs `node_modules/.bin/astro build` and nothing else, as `node`.
+- `apps/builder/Dockerfile` (context repo root): `node` stage with pnpm from `packageManager` via the pinned corepack,
+  `dev` for Vite/Astro, `build` installs only the site and builder production deps. The final `builder` target has **no
+  package manager** (npm and npx are deleted from the base, and their CVEs with them; Node 25+ ships no corepack or
+  yarn); the service runs `node_modules/.bin/astro build` and nothing else, as `node`.
 - `infra/caddy/Dockerfile` (context repo root): builds the admin with pnpm, precompresses it with the builder's script
   (`node apps/builder/src/precompress.ts apps/admin/dist`, the same `precompressSite` the builder uses; no inline
   `node -e`), then the pinned Caddy with the Caddyfile and `/srv/admin`.
@@ -76,7 +78,7 @@ those references into the workflow.
 - `.dockerignore` at the root is a **whitelist** (context ~1 MB; no `.env`, data or `node_modules` can leak). A new
   folder an image needs must be added there (`tooling/` was missing once and broke the admin image with TS2307).
 - Everything installs with `--frozen-lockfile`: commit `pnpm-lock.yaml` with dependency changes. pnpm ≥ 10.34.5 and
-  Node ≥ 22.18 (guarded in `infra/test/compose.test.ts`).
+  Node ≥ 26 in `engines`, the major of the images (guarded in `infra/test/compose.test.ts`).
 
 ## Production compose (`infra/docker-compose.yml`)
 

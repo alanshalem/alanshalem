@@ -19,7 +19,7 @@
   "devDependencies": {
     "@blog/markdown": "workspace:*",
     "@blog/tokens": "workspace:*",
-    "@types/node": "^22.0.0",
+    "@types/node": "^26.0.0",
     "typescript": "^7.0.2"
   }
 }

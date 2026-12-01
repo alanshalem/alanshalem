@@ -5,11 +5,13 @@
 # Base images pinned by digest (exact bytes): a rebuild never changes version on its own. To update: the new tag and
 # its digest with `docker buildx imagetools inspect <image:tag>`. Node is the same as in apps/builder/Dockerfile (a test
 # in infra/test compares them).
-ARG NODE_IMAGE=node:22.23.5-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+ARG NODE_IMAGE=node:26.14.0-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
 
 FROM ${NODE_IMAGE} AS admin-build
+# Node 25+ no longer ships corepack: the same pinned standalone corepack as apps/builder/Dockerfile (a test in
+# infra/test compares them), which brings pnpm at the exact "packageManager" version.
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-RUN corepack enable
+RUN npm install -g corepack@0.36.0 && corepack enable
 WORKDIR /repo
 
 # Only the manifests and the lockfile first: the `pnpm install` layer stays cached while the dependencies do not
