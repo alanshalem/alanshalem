@@ -47,10 +47,15 @@ jobs:
           # No cache: pnpm is not installed yet here (corepack brings it in the next step).
           package-manager-cache: false
 
-      # pnpm at the exact "packageManager" version (package.json), as in the images.
+      # pnpm at the exact "packageManager" version (package.json), as in the images. Node 25+ no longer ships corepack:
+      # the pinned standalone corepack of the images, read from apps/builder/Dockerfile (one version to update).
       - &pnpm
         name: pnpm from packageManager
-        run: corepack enable
+        run: |
+          corepack=$(sed -n 's/^RUN npm install -g \(corepack@[0-9.]*\) .*/\1/p' apps/builder/Dockerfile)
+          test -n "$corepack"
+          npm install -g "$corepack"
+          corepack enable
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck

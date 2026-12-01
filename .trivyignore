@@ -7,21 +7,8 @@
 # that does not pay off. Review with the next Caddy release (Dependabot proposes it).
 CVE-2026-78661 exp:2026-12-31
 
-# libpam 1.5.2-6+deb12u2 in the builder image, from node:22.23.5-slim (Debian 12). Checked 2026-11-27: that pinned
-# digest is still the latest node:22-slim, and node:22-trixie-slim (Debian 13) trades it for another fixable HIGH
-# (libzstd1), so no node:22 image has the fix (deb12u3) yet. The flaw is in pam_namespace, which needs a PAM login:
-# the builder runs `node` as uid 1000 with no login, su or sshd, no capabilities and no-new-privileges. Remove it with
-# the first node:22-slim digest that ships deb12u3 (Dependabot proposes it).
-CVE-2025-6020 exp:2027-01-26
-
-# libzstd1 1.5.4+dfsg2-5 in the builder image, from the same node:22.23.5-slim digest (Debian 12). Published as fixed
-# in deb12u1 on 2026-11-28; checked that day: node:22-slim still points at the pinned digest. The flaw needs zstd to
-# decompress attacker-supplied data; the builder only reads its own pnpm store and the API's JSON. Remove it with the
-# first node:22-slim digest that ships deb12u1 (Dependabot proposes it).
+# libzstd1 1.5.7+dfsg-1 in the builder image, from node:26.14.0-slim (Debian 13). Published as fixed in deb13u1;
+# checked 2026-12-01: the pinned digest is the latest node:26-slim (built that day) and still ships 1.5.7+dfsg-1. The
+# flaw needs zstd to decompress attacker-supplied data; the builder only reads its own pnpm store and the API's JSON.
+# Remove it with the first node:26-slim digest that ships deb13u1 (Dependabot proposes it).
 CVE-2026-124851 exp:2026-12-31
-
-# zlib1g 1:1.2.13.dfsg-1 in the builder image, from the same node:22.23.5-slim digest (Debian 12). Fixed in deb12u1;
-# checked on 2026-12-01: node:22-slim still points at the pinned digest. The flaw is in gz_vacate (the gzFile writer):
-# Node links its own zlib (node:zlib, the precompression), not the system library, and the builder writes no gzFile
-# with it. Remove it with the first node:22-slim digest that ships deb12u1 (Dependabot proposes it).
-CVE-2026-85091 exp:2026-12-31

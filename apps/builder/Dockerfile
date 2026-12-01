@@ -4,18 +4,20 @@
 #     the API reports changes.
 #   dev (compose.dev.yml): Node + pnpm for `vite` (admin) and `astro dev` (site), with the code mounted from your disk.
 
-# Node 22.23.5 (slim, Debian), pinned by digest: a rebuild never changes version on its own. To update: the new tag
-# and its digest from `docker buildx imagetools inspect node:<tag>`, the same one in infra/caddy/Dockerfile (a test in
-# infra/test compares them).
-ARG NODE_IMAGE=node:22.23.5-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+# Node 26.14.0 (Active LTS; slim, Debian 13), pinned by digest: a rebuild never changes version on its own. To update:
+# the new tag and its digest from `docker buildx imagetools inspect node:<tag>`, the same one in infra/caddy/Dockerfile
+# (a test in infra/test compares them).
+ARG NODE_IMAGE=node:26.14.0-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
 
 FROM ${NODE_IMAGE} AS node
 # pnpm at the exact "packageManager" version (package.json), downloaded once when building the image: the dev services
 # do not download it from the internet on every start. The production image does not carry it (see below).
+# Node 25+ no longer ships corepack: a pinned standalone corepack, the same version in infra/caddy/Dockerfile (a test
+# in infra/test compares them) and in CI (ci.yml reads it from this line).
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 WORKDIR /app
 COPY package.json ./
-RUN corepack enable && corepack install
+RUN npm install -g corepack@0.36.0 && corepack enable && corepack install
 
 # ---------- Development ----------
 # No COPY of the code: compose.dev.yml mounts the repo and installs the dependencies into volumes (deps service).
@@ -48,10 +50,9 @@ COPY apps/builder apps/builder
 
 # ---------- Production ----------
 FROM ${NODE_IMAGE} AS builder
-# No package managers: the service runs `astro build` from node_modules and nothing else. npm, corepack and yarn come
-# with the base image along with their own dependencies (and their CVEs); they are not used here.
-RUN rm -rf /usr/local/lib/node_modules /opt/yarn-* \
-    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
+# No package managers: the service runs `astro build` from node_modules and nothing else. npm comes with the base image
+# along with its own dependencies (and their CVEs); it is not used here.
+RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx
 WORKDIR /app
 COPY --from=build /app ./
 # astro build keeps caches in apps/web/.astro and apps/web/node_modules/.astro: the node user must be able to create

@@ -4,7 +4,7 @@
   "type": "module",
   "packageManager": "pnpm@10.34.9",
   "engines": {
-    "node": ">=22.18"
+    "node": ">=26"
   },
   "scripts": {
     "test": "pnpm -r --if-present test && pnpm test:profile && pnpm test:agents && pnpm test:infra",
@@ -20,6 +20,6 @@
     "agents:check": "node tooling/agents/sync.ts --check"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0"
+    "@types/node": "^26.0.0"
   }
 }

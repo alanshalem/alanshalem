@@ -69,8 +69,10 @@ barely works at rest and the site stays up even if the API goes down.
 
 ## Local development
 
-Requirements: Node ≥ 22.18, pnpm 10, .NET SDK 11 and, for hero videos, `ffmpeg` and `ffprobe` with `libsvtav1`
-(SVT-AV1 4.x, the version the encoding was calibrated with) and `libx264`. The API looks for them on the PATH;
+Requirements: Node ≥ 26 (the Active LTS), pnpm 10 (the `packageManager` version, through corepack: Node 25+ no longer
+ships it, so once `npm install -g corepack@<the version in apps/builder/Dockerfile> && corepack enable`), .NET SDK 11
+and, for hero videos, `ffmpeg` and `ffprobe` with `libsvtav1` (SVT-AV1 4.x, the version the encoding was calibrated
+with) and `libx264`. The API looks for them on the PATH;
 otherwise set `Video:FfmpegPath` and `Video:FfprobePath`. Videos being processed live in `Video:WorkDirectory`
 (default `data/video-work`, never inside `Media:Directory`). libvips is not needed: it ships in the NuGet package.
 

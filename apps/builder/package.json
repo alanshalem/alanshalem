@@ -4,14 +4,14 @@
   "private": true,
   "type": "module",
   "description": "Service that rebuilds the static Astro site when the API reports changes.",
-  "engines": { "node": ">=22.18" },
+  "engines": { "node": ">=26" },
   "scripts": {
     "start": "node src/server.ts",
     "test": "node --test \"test/*.test.ts\"",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
+    "@types/node": "^26.0.0",
     "typescript": "^7.0.2"
   }
 }
