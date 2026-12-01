@@ -12,10 +12,9 @@ is [`infra/compose.dokploy.yml`](../infra/compose.dokploy.yml) and the proxy gat
 **Status per system**
 
 - **alanshalem** (`alanshalem.com`): live. Every step applies as written.
-- **wearemaking** (`wearemaking.com.ar`) and **ting** (`ting.com.ar`): Phases 1–3 are shared by the whole VPS and
-  already cover them. Phases 4–10 are per system and apply **once the app is dockerized** (done for wearemaking,
-  tasks T6/T7 for ting); their differences are in [section 15](#15-wearemaking-differences) and
-  [section 16](#16-ting-differences).
+- **wearemaking** (`wearemaking.com.ar`) and **ting** (`ting.com.ar`): live too. Phases 1–3 are shared by the whole
+  VPS and already cover them; Phases 4–10 are per system, and their differences are in
+  [section 15](#15-wearemaking-differences) and [section 16](#16-ting-differences).
 
 ## Conventions
 
@@ -713,9 +712,10 @@ Whatever was published after that backup is lost (except in `pre-restore-<UTC>`)
 
 Same phases as above, with these differences:
 
-- **What runs:** a static site served by **one Caddy service**. No API, no database, no builder, no admin.
-- **Secrets (Phase 5):** only `PROXY_SECRET` per environment and the staging basic-auth hash. No `BUILDER_TOKEN`, no
-  `ADMIN_PASSWORD_HASH`.
+- **What runs:** since the admin (tag `v2026.11.30`), three services: `caddy` (site and admin), `api` (.NET 11 +
+  SQLite: content, admin login, contact messages, job applications and their CVs) and `builder`.
+- **Secrets (Phase 5):** per environment `PROXY_SECRET`, `BUILDER_TOKEN` and `ADMIN_PASSWORD_HASH`, plus the staging
+  basic-auth hash.
 - **DNS (Phase 4):** Cloudflare, grey cloud ([5.2](#52-wearemakingcomar-and-tingcomar-cloudflare)).
 - **Traefik files (Phase 6):** `wearemaking-proxy-secret.yml` (`wearemaking-production-proxy-secret`,
   `wearemaking-staging-proxy-secret`) and `wearemaking-staging-auth.yml` (`wearemaking-staging-auth`), exactly as in
@@ -728,11 +728,13 @@ Same phases as above, with these differences:
   | Compose Path | `./infra/docker-compose.yml` |
   | Command | `compose -p <appName> --env-file infra/.env -f infra/docker-compose.yml -f infra/compose.dokploy.yml up -d --remove-orphans --wait` (no `--build`: the image comes from GHCR) |
 
-- **Environment (9.4):** no `SITE_ADDRESS`, `SITE_URL`, tokens or hashes:
+- **Environment (9.4):** no `SITE_ADDRESS` or `SITE_URL`; the hash goes in single quotes:
 
   ```bash
   # production
   PROXY_SECRET=<production PROXY_SECRET>
+  ADMIN_PASSWORD_HASH='<production admin password hash>'
+  BUILDER_TOKEN=<production BUILDER_TOKEN>
   IMAGE_TAG=${{environment.IMAGE_TAG}}
   # staging: the same plus
   SITE_ENV=staging
@@ -740,85 +742,110 @@ Same phases as above, with these differences:
 
 - **Staging:** basic auth in Traefik and `noindex` (header `X-Robots-Tag: noindex, nofollow` and a disallow-all
   `robots.txt`) the same way as the blog.
-- **Image and deploys:** `ghcr.io/alanshalem/wearemaking-caddy:sha-<commit>` (the package was made public once: the
+- **Image and deploys:** `ghcr.io/alanshalem/wearemaking-{api,builder,caddy}:sha-<commit>` (the package was made public once: the
   repo is private). The same GitHub Deploy workflow model as the blog: a green CI on `main` → staging, a `v*` tag →
   production; GitHub environments `staging`/`production` with the four variables and `DOKPLOY_API_KEY`.
 - **Checks (Phase 9):** 10.2 steps 1–3 (with `wearemaking.com.ar`; step 1 is `302` to `/es/` or `/en/`), 10.3
-  steps 6, 7, 10. No login, no admin. The 10.1 log pulls one image and shows `caddy` **Healthy**.
-- **Backups (Phase 10):** none needed while the site has no data on the server (the content is in git).
+  steps 6, 7, 10, plus the admin at `/admin/` (login, a text save rebuilds the site, a contact message lights the
+  bell). The 10.1 log pulls three images and shows the three containers **Healthy**.
+- **Backups (Phase 10):** manual, before each release (its `docs/release-guide.md` section 12): the SQLite database
+  and the CVs; never `api_keys`.
 
 ## 16. ting differences
 
-> **Applies once the app is dockerized (tasks T6/T7).** Until the cutover, ting stays on Fly (API) and Neon
-> (database); do not change its Cloudflare records before step 16.2.
+> **Live since 2026-12-01** (tag `v2026.12.01`): ting runs on this VPS. Its own `docs/vps-first-run.md` is the step
+> by step of this setup, and `docs/release-guide.md` covers the everyday flow. It started **from zero**: Fly, Neon and
+> R2 were retired without a migration (no users, no data and no images were carried over).
 
 ### 16.1 Setup differences
 
-- **What runs:** the site and the API on the **same origin**: `ting.com.ar` and `ting.com.ar/api`. Postgres runs
-  inside the stack with **its own volume** and its own backup.
-- **Domains:** production `ting.com.ar`; staging `staging.ting.com.ar`. During the transition also add
-  `api.ting.com.ar` as a second domain of the production service (same middlewares), so old clients keep working.
-- **Mercado Pago:** staging uses the **TEST** credentials; production the real ones. Never the other way round.
-- **Secrets (Phase 5):** `PROXY_SECRET` per environment, the staging basic-auth hash, the Postgres password per
-  environment, the Mercado Pago credentials per environment; the rest to be filled by tasks T6/T7.
-- **Traefik files (Phase 6):** `ting-proxy-secret.yml`, `ting-staging-auth.yml` (names `ting-production-proxy-secret`,
-  `ting-staging-proxy-secret`, `ting-staging-auth`).
-- **Service (Phase 8):** project `ting`, repository `ting`, branch `main`:
+- **What runs:** four services in one stack: `caddy` (the Astro site, the React app and `/media`), `api` (.NET 11),
+  `builder` (rebuilds the site when a blog post is published) and `db` (PostgreSQL 17, with its own volume). The site,
+  the app and the API share **one origin**: `ting.com.ar`, with `/api` and `/hubs` (SignalR) proxied to the API.
+  There is no `api.ting.com.ar`.
+- **Domains:** production `ting.com.ar` (+ `www` redirect); staging `staging.ting.com.ar`.
+- **Mercado Pago:** staging uses the application's **test** credentials and the panel's "Modo de prueba" webhook
+  URL; production uses the real credentials and the "Modo productivo" URL. Never the other way round.
+- **Secrets (Phase 5):** per environment, `PROXY_SECRET`, `POSTGRES_PASSWORD`, `AUTH_JWT_SIGNING_KEY` and
+  `BUILDER_TOKEN` (generated on the VPS in `/root/ting-setup/<environment>.env`, mode 600), plus the staging
+  basic-auth hash and the Mercado Pago credentials.
+- **Traefik files (Phase 6):**
+  - `ting-proxy-secret.yml`, with `ting-production-proxy-secret` and `ting-staging-proxy-secret`;
+  - `ting-staging-auth.yml`, with `ting-staging-auth`;
+  - `ting-www.yml`: `www` to the apex with a 301, as in 7.4.
+- **Service (Phase 8):** project `ting`, repository `ting`, branch `main`, Auto Deploy off:
 
   | Field | Value |
   |---|---|
-  | Service name | `<TBD T6/T7>` |
-  | Compose Path | `<TBD T6/T7>` |
-  | Command | `<TBD T6/T7>` (same shape as 9.3) |
+  | Service name | `stack` |
+  | Compose Path | `./infra/docker-compose.yml` |
+  | Command | `compose -p <appName> --env-file infra/.env -f infra/docker-compose.yml -f infra/compose.dokploy.yml up -d --remove-orphans --wait` (no `--build`: the images come from GHCR) |
 
-- **Environment (9.4):** to be filled by tasks T6/T7. Expected shape:
+- **Domains of the service (Phase 8):**
+  - **Production:** one domain, `ting.com.ar`, port 80, with `ting-production-proxy-secret@file`.
+  - **Staging:** `staging.ting.com.ar` with `ting-staging-proxy-secret@file` and `ting-staging-auth@file`. It also
+    needs three more domains on the same host, with **only** the proxy-secret middleware, so that Mercado Pago and
+    SignalR get through without the basic auth:
+    - path `/api/webhooks/mercadopago`;
+    - path `/api/auth/mp/callback`;
+    - path `/hubs`.
+- **Environment (9.4):**
 
   ```bash
   # production
-  <TBD T6/T7: variables of the ting stack (site URL, Postgres, DataProtection, Mercado Pago live credentials)>
+  PUBLIC_URL=https://ting.com.ar
+  # the four lines of /root/ting-setup/production.env:
   PROXY_SECRET=<production PROXY_SECRET>
-  # staging: the same with the Mercado Pago TEST credentials, plus
+  POSTGRES_PASSWORD=<production POSTGRES_PASSWORD>
+  AUTH_JWT_SIGNING_KEY=<production AUTH_JWT_SIGNING_KEY>
+  BUILDER_TOKEN=<production BUILDER_TOKEN>
+  MP_CLIENT_ID=<application client id>
+  MP_CLIENT_SECRET=<application client secret>
+  MP_APP_ACCESS_TOKEN=<production access token, never the Public Key>
+  MP_WEBHOOK_SECRET=<the webhook "Clave secreta">
+  MP_PRICE_ARS=30000
+  IMAGE_TAG=${{environment.IMAGE_TAG}}
+  # staging: the same with PUBLIC_URL=https://staging.ting.com.ar, the staging secrets and the test access token, plus
   SITE_ENV=staging
   ```
 
-- **Backups (Phase 10):** one cron line per environment for the stack's backup script, plus the Postgres dump (to be
-  defined by T6/T7), each with its own `BACKUP_DIR` and crypt remote path.
+- **Images and deploys:** `ghcr.io/alanshalem/ting-{api,builder,caddy}:sha-<commit>`, all three public. Deploys use
+  the same GitHub Deploy workflow model as the blog: a green backend CI on `main` deploys staging, and a `v*` tag
+  deploys production. GitHub environments `staging` and `production` hold the four variables and `DOKPLOY_API_KEY`.
+- **First admin:** after the first sign-in with Mercado Pago, run
+  `UPDATE users SET "IsAdmin" = true` in `<appName>-db-1` (user and database `ting`), then restart `<appName>-api-1`.
+  The API caches who is admin for 5 minutes.
+- **Checks (Phase 9):**
+  - `/` answers 302 to `/es/`; `/es/`, `/en/`, `/zh/` and `/es/blog/` answer 200;
+  - `www` answers 301 to the apex;
+  - `/api/health` and `/api/internal/*` answer 404, and `/api/auth/mp/me` without a session answers 401;
+  - a Mercado Pago sign-in works, and a blog post shows on `/es/blog/` about 15 s after publishing;
+  - the 10.1 log shows the four containers **Healthy**.
+- **Webhooks are optional:** the API asks Mercado Pago for each subscription's status:
+  - when the subscription screen opens;
+  - every 10 minutes (`SubscriptionSync`).
 
-### 16.2 Cutover (production, once)
-
-Do it in a quiet hour. Keep Fly and Neon running until step 9 passes.
-
-1. Deploy and check **staging** completely (Phase 9) with the TEST credentials.
-2. Deploy production on the VPS (Phase 9) with an empty database; do not point DNS yet.
-3. **DataProtection keys:** copy the key files from the Fly volume into the production stack's key volume (exact
-   commands: T6/T7), so existing sessions and protected data stay readable.
-4. Put the current app in maintenance (or stop writes) so the database stops changing.
-5. **Database:** `pg_dump` the Neon database (custom format, `-Fc`) on your PC, copy the file to the VPS and
-   `pg_restore` it into the stack's Postgres (exact commands: T6/T7). Delete the dump file from your PC and the VPS
-   afterwards: it holds customer data.
-6. **[Cloudflare]** Point `@`, `staging` and `api` at `2.25.186.8`, grey cloud
-   ([5.2](#52-wearemakingcomar-and-tingcomar-cloudflare)).
-7. **[Mercado Pago panel]** Update the **webhook URL** and the **OAuth redirect URL** to the `ting.com.ar/api/...`
-   addresses (exact paths: T6/T7). For staging, the same in the TEST application with `staging.ting.com.ar`.
-8. Run the checks: 10.2 and 10.3 with `ting.com.ar`, a TEST payment on staging, a sign-in on production.
-9. Watch production for some days (logs, payments, webhooks).
-10. Only after step 9: remove `api.ting.com.ar` when no client uses it, shut down Fly, and **delete the Neon project**
-    last.
+  A paid subscription activates even if Mercado Pago never sends the webhook. This happened on staging: the panel's
+  simulator answered `1111 - Request failed with status code 502` without ever connecting to the VPS.
+- **Backups (Phase 10):** none, by decision. The database started empty, and no backup is configured.
+- **Old browsers:** a browser that used the Fly-era app may keep its cached version, which points at the deleted
+  `api.ting.com.ar` (`ERR_NAME_NOT_RESOLVED` on sign-in). Fix it with DevTools → Application → "Clear site data",
+  or wait one or two visits for the new service worker to replace the old one.
 
 ## 17. Reference: names per system
 
 | | alanshalem | wearemaking | ting |
 |---|---|---|---|
-| Status | live | live | after T6/T7 |
+| Status | live | live | live |
 | GitHub repository | `alanshalem/alanshalem` | `alanshalem/wearemaking` | `alanshalem/ting` |
 | Branch | `master` | `main` | `main` |
 | Dokploy project / `<app>` | `alanshalem` | `wearemaking` | `ting` |
-| Service name | `blog` | `site` | `<TBD T6/T7>` |
-| Compose Path | `./infra/docker-compose.yml` | `./infra/docker-compose.yml` | `<TBD T6/T7>` |
-| Production domain | `alanshalem.com` (+ `www` redirect) | `wearemaking.com.ar` | `ting.com.ar` (+ `api.ting.com.ar` alias) |
+| Service name | `blog` | `site` | `stack` |
+| Compose Path | `./infra/docker-compose.yml` | `./infra/docker-compose.yml` | `./infra/docker-compose.yml` |
+| Production domain | `alanshalem.com` (+ `www` redirect) | `wearemaking.com.ar` | `ting.com.ar` (+ `www` redirect) |
 | Staging domain | `staging.alanshalem.com` | `staging.wearemaking.com.ar` | `staging.ting.com.ar` |
 | DNS | Hostinger hPanel | Cloudflare (grey cloud) | Cloudflare (grey cloud) |
 | Production middlewares | `alanshalem-production-proxy-secret@file` | `wearemaking-production-proxy-secret@file` | `ting-production-proxy-secret@file` |
 | Staging middlewares | `alanshalem-staging-proxy-secret@file`, `alanshalem-staging-auth@file` | `wearemaking-staging-proxy-secret@file`, `wearemaking-staging-auth@file` | `ting-staging-proxy-secret@file`, `ting-staging-auth@file` |
-| Data to back up | SQLite + media | none | Postgres + `<TBD T6/T7>` |
-| Deploys | GitHub deploy workflow: staging after a green CI on `master`, production on a tag (Autodeploy off) | same as the blog (branch `main`) | `<TBD T6/T7>` |
+| Data to back up | SQLite + media | SQLite + CVs (manual backup, its release guide section 12) | none (by decision) |
+| Deploys | GitHub deploy workflow: staging after a green CI on `master`, production on a tag (Autodeploy off) | same as the blog (branch `main`) | same as the blog (branch `main`; staging after a green backend CI) |
