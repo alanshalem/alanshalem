@@ -19,3 +19,9 @@ CVE-2025-6020 exp:2027-01-26
 # decompress attacker-supplied data; the builder only reads its own pnpm store and the API's JSON. Remove it with the
 # first node:22-slim digest that ships deb12u1 (Dependabot proposes it).
 CVE-2026-124851 exp:2026-12-31
+
+# zlib1g 1:1.2.13.dfsg-1 in the builder image, from the same node:22.23.5-slim digest (Debian 12). Fixed in deb12u1;
+# checked on 2026-12-01: node:22-slim still points at the pinned digest. The flaw is in gz_vacate (the gzFile writer):
+# Node links its own zlib (node:zlib, the precompression), not the system library, and the builder writes no gzFile
+# with it. Remove it with the first node:22-slim digest that ships deb12u1 (Dependabot proposes it).
+CVE-2026-85091 exp:2026-12-31
