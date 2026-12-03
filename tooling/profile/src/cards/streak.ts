@@ -42,7 +42,9 @@ function heatmap(t: Typesetter, contributions: Record<string, number>, today: st
   }
   const paths = levels
     .map((d, level) =>
-      d ? `<path d="${d}" fill="${level === 0 ? color.surfaceAlt : color.accent}"${level ? ` fill-opacity="${num(LEVEL_OPACITY[level]!)}"` : ''}/>` : '',
+      d
+        ? `<path d="${d}" fill="${level === 0 ? color.surfaceAlt : color.accent}"${level ? ` fill-opacity="${num(LEVEL_OPACITY[level]!)}"` : ''}/>`
+        : '',
     )
     .join('');
   return months + paths;

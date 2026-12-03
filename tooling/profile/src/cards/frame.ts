@@ -13,7 +13,8 @@ export const box = (x: number, y: number, width: number, height: number, fill: s
   rect(x + 0.5, y + 0.5, width - 1, height - 1, `fill="${fill}" stroke="${color.border}"`);
 
 /** The whole card. */
-export const frame = (width: number, height: number, fill: string = color.surface): string => box(0, 0, width, height, fill);
+export const frame = (width: number, height: number, fill: string = color.surface): string =>
+  box(0, 0, width, height, fill);
 
 /** Small accent square that leads an item (project features, this blog's technologies). */
 export const MARKER = 6;

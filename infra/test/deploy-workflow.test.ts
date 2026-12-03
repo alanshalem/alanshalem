@@ -10,7 +10,8 @@ const deploy = existsSync(new URL(`../../${path}`, import.meta.url)) ? read(path
 const ci = read('.github/workflows/ci.yml');
 
 /** Lines without comments or blank lines. */
-const code = (text: string): string[] => text.split('\n').filter((line) => line.trim() !== '' && !line.trim().startsWith('#'));
+const code = (text: string): string[] =>
+  text.split('\n').filter((line) => line.trim() !== '' && !line.trim().startsWith('#'));
 const indent = (line: string): number => line.length - line.trimStart().length;
 
 /** The block under the `key:` line at that indentation, as text (without the key line). */
@@ -67,7 +68,9 @@ describe('ci.yml publish never repoints a published tag', () => {
       publish,
       /if output=\$\(docker manifest inspect "\$image" 2>&1 >\/dev\/null\); then\n\s+echo "\$image already published, not overwritten"[^\n]*\n\s+exit 0\n/,
     );
-    const guard = /elif ! grep -qi '[^']+' <<<"\$output"; then\n\s+echo "::error::[^\n]+"\n\s+exit 1\n\s+fi/.exec(publish);
+    const guard = /elif ! grep -qi '[^']+' <<<"\$output"; then\n\s+echo "::error::[^\n]+"\n\s+exit 1\n\s+fi/.exec(
+      publish,
+    );
     assert.ok(guard, 'a failure other than "not found" must fail the step');
     assert.ok(guard.index < publish.indexOf('docker push'), 'the guard runs before the push');
     assert.match(publish, /trap 'docker logout ghcr\.io' EXIT/);
@@ -83,7 +86,10 @@ describe('deploy.yml triggers', () => {
   const on = block(deploy, 'on');
 
   it('a green CI run of a push to master deploys staging', () => {
-    assert.match(block(on, 'workflow_run', 2), /^ {4}workflows: \[CI\]\n {4}types: \[completed\]\n {4}branches: \[master\]$/);
+    assert.match(
+      block(on, 'workflow_run', 2),
+      /^ {4}workflows: \[CI\]\n {4}types: \[completed\]\n {4}branches: \[master\]$/,
+    );
     // The name it listens to is the CI workflow's name.
     assert.match(ci, /^name: CI$/m);
     const plan = block(block(deploy, 'jobs'), 'plan', 2);
@@ -97,14 +103,23 @@ describe('deploy.yml triggers', () => {
 
   it('only a commit whose whole CI run on master passed is deployed (the images job publishes on its own)', () => {
     assert.match(deploy, /actions\/workflows\/ci\.yml\/runs\?head_sha=\$sha&branch=master&event=push&status=success/);
-    assert.match(deploy, /gh run list --workflow CI --branch master --status success --limit 1 --json headSha -q '\.\[0\]\.headSha'/);
+    assert.match(
+      deploy,
+      /gh run list --workflow CI --branch master --status success --limit 1 --json headSha -q '\.\[0\]\.headSha'/,
+    );
   });
 
   it('a rollback by hand may deploy a tag whose CI run GitHub deleted (retention), never a tag push', () => {
     // Waived only when no CI run of the commit is left at all (a failed run still blocks), only for a production
     // dispatch, and the next step still requires the three images to pull anonymously.
-    assert.match(deploy, /any=\$\(gh api "repos\/\$GITHUB_REPOSITORY\/actions\/workflows\/ci\.yml\/runs\?head_sha=\$sha&branch=master&event=push&per_page=1"/);
-    assert.match(deploy, /if \[ "\$EVENT" = workflow_dispatch \] && \[ "\$environment" = production \] && \[ "\$any" = 0 \]; then\n\s+echo "::notice::[^\n]*retention[^\n]*images[^\n]*"/);
+    assert.match(
+      deploy,
+      /any=\$\(gh api "repos\/\$GITHUB_REPOSITORY\/actions\/workflows\/ci\.yml\/runs\?head_sha=\$sha&branch=master&event=push&per_page=1"/,
+    );
+    assert.match(
+      deploy,
+      /if \[ "\$EVENT" = workflow_dispatch \] && \[ "\$environment" = production \] && \[ "\$any" = 0 \]; then\n\s+echo "::notice::[^\n]*retention[^\n]*images[^\n]*"/,
+    );
     assert.doesNotMatch(caseBranch(deploy, 'push'), /any=|waive/);
   });
 
@@ -112,13 +127,22 @@ describe('deploy.yml triggers', () => {
     const fromCi = caseBranch(deploy, 'workflow_run');
     assert.match(fromCi, /head=\$\(gh api "repos\/\$GITHUB_REPOSITORY\/commits\/master" --jq '\.sha'\)/);
     // Commits without CI on top ([skip ci], the profile images) do not supersede: the newest CI run of master decides.
-    assert.match(fromCi, /newest=\$\(gh api "repos\/\$GITHUB_REPOSITORY\/actions\/workflows\/ci\.yml\/runs\?branch=master&event=push&per_page=1"/);
-    assert.match(fromCi, /if \[ "\$head" != "\$sha" \] && \[ "\$newest" != "\$sha" \]; then\n\s+echo "::notice::[^\n]*superseded by a newer master commit[^\n]*"\n\s+echo "deploy=false" >>"\$GITHUB_OUTPUT"\n\s+exit 0\n/);
+    assert.match(
+      fromCi,
+      /newest=\$\(gh api "repos\/\$GITHUB_REPOSITORY\/actions\/workflows\/ci\.yml\/runs\?branch=master&event=push&per_page=1"/,
+    );
+    assert.match(
+      fromCi,
+      /if \[ "\$head" != "\$sha" \] && \[ "\$newest" != "\$sha" \]; then\n\s+echo "::notice::[^\n]*superseded by a newer master commit[^\n]*"\n\s+echo "deploy=false" >>"\$GITHUB_OUTPUT"\n\s+exit 0\n/,
+    );
     assert.doesNotMatch(caseBranch(deploy, 'workflow_dispatch'), /superseded/);
     // Skipped means skipped: neither the image check nor the deploy job runs.
     const jobs = block(deploy, 'jobs');
     assert.match(block(jobs, 'deploy', 2), /^ {4}if: needs\.plan\.outputs\.deploy == 'true'$/m);
-    assert.match(block(jobs, 'plan', 2), /- name: The three images exist in GHCR\n\s+if: steps\.plan\.outputs\.deploy == 'true'/);
+    assert.match(
+      block(jobs, 'plan', 2),
+      /- name: The three images exist in GHCR\n\s+if: steps\.plan\.outputs\.deploy == 'true'/,
+    );
     assert.match(deploy, /echo "deploy=true"/);
   });
 
@@ -146,12 +170,21 @@ describe('deploy.yml jobs', () => {
   it('the deploy runs in the GitHub environment the plan picked (staging or production), one at a time', () => {
     const job = block(jobs, 'deploy', 2);
     assert.match(job, /^ {4}environment: \$\{\{ needs\.plan\.outputs\.environment \}\}$/m);
-    assert.match(job, /^ {6}group: deploy-\$\{\{ needs\.plan\.outputs\.environment \}\}\n {6}cancel-in-progress: false$/m);
+    assert.match(
+      job,
+      /^ {6}group: deploy-\$\{\{ needs\.plan\.outputs\.environment \}\}\n {6}cancel-in-progress: false$/m,
+    );
     // Longer than its own waits (another deploy, then this one, then the smoke test): the job reports its own error.
     const timeout = Number(/^ {4}timeout-minutes: (\d+)$/m.exec(job)?.[1]);
-    const waits = [...job.matchAll(/deadline=\$\(\(SECONDS \+ (\d+) \* 60\)\)/g)].reduce((sum, m) => sum + Number(m[1]), 0);
+    const waits = [...job.matchAll(/deadline=\$\(\(SECONDS \+ (\d+) \* 60\)\)/g)].reduce(
+      (sum, m) => sum + Number(m[1]),
+      0,
+    );
     assert.ok(waits >= 30, `waits ${waits}`);
-    assert.ok(timeout > waits + 5, `timeout-minutes ${timeout} must exceed the ${waits} minutes of waits plus the smoke test`);
+    assert.ok(
+      timeout > waits + 5,
+      `timeout-minutes ${timeout} must exceed the ${waits} minutes of waits plus the smoke test`,
+    );
     // The plan only ever names these two environments.
     const named = new Set([...deploy.matchAll(/\benvironment=(\w+)/g)].map((m) => m[1]));
     assert.deepEqual([...named].sort(), ['production', 'staging']);
@@ -181,7 +214,11 @@ describe('deploy.yml jobs', () => {
 
   it('each run is titled with its version and environment, so the release guide can watch the right one', () => {
     assert.match(deploy, /^run-name: >-\n/m);
-    for (const title of ["'Deploy {0} to {1}', inputs.ref, inputs.environment", "'Deploy {0} to production', github.ref_name", "'Deploy sha-{0} to staging', github.event.workflow_run.head_sha"]) {
+    for (const title of [
+      "'Deploy {0} to {1}', inputs.ref, inputs.environment",
+      "'Deploy {0} to production', github.ref_name",
+      "'Deploy sha-{0} to staging', github.event.workflow_run.head_sha",
+    ]) {
       assert.ok(deploy.includes(`format(${title})`), title);
     }
     assert.match(read('docs/release-guide.md'), /select\(\.displayTitle == \\"Deploy v2026\.11\.27 to production\\"\)/);
@@ -201,7 +238,10 @@ describe('deploy.yml secrets', () => {
 
   it('secrets only reach a step through its env, and only the Dokploy key', () => {
     const lines = deploy.split('\n').filter((line) => line.includes('secrets.'));
-    assert.deepEqual(lines.map((line) => line.trim()), ['DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}']);
+    assert.deepEqual(
+      lines.map((line) => line.trim()),
+      ['DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}'],
+    );
   });
 
   it('no expression inside a script: inputs and event data arrive as environment variables (no injection)', () => {

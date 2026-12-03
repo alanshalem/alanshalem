@@ -38,7 +38,9 @@ describe('parseRss', () => {
       <item><title>No date</title><link>https://a.example/z</link><pubDate>someday</pubDate></item>
       <item><title>Script</title><link>javascript:alert(1)</link><pubDate>Tue, 03 Nov 2026 00:00:00 GMT</pubDate></item>
     </channel></rss>`;
-    assert.deepEqual(parseRss(xml), [{ title: 'Café — ok', url: 'https://a.example/x', date: '2026-11-03T00:00:00.000Z' }]);
+    assert.deepEqual(parseRss(xml), [
+      { title: 'Café — ok', url: 'https://a.example/x', date: '2026-11-03T00:00:00.000Z' },
+    ]);
   });
 
   it('a document without items gives an empty list', () => {

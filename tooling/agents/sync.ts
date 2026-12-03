@@ -68,7 +68,9 @@ function main(args: string[]): number {
   const written = differences.filter(({ kind }) => kind !== 'stale');
   for (const { path } of written) console.log(`wrote ${path}`);
   for (const { path } of removed) console.log(`removed ${path}`);
-  console.log(`agents:sync: ${count(skills, 'skill')}; ${count(written.length, 'file')} written, ${removed.length} removed`);
+  console.log(
+    `agents:sync: ${count(skills, 'skill')}; ${count(written.length, 'file')} written, ${removed.length} removed`,
+  );
   return 0;
 }
 

@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Service that rebuilds the static Astro site when the API reports changes.",
-  "engines": { "node": ">=26" },
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "start": "node src/server.ts",
     "test": "node --test \"test/*.test.ts\"",

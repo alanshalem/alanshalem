@@ -27,7 +27,7 @@ describe('replaceMarked', () => {
   });
 
   it('content with "$" is inserted literally (not as a replacement pattern)', () => {
-    assert.match(replaceMarked(readme, 'BLOG-POSTS', "costs $& and $1"), /costs \$& and \$1/);
+    assert.match(replaceMarked(readme, 'BLOG-POSTS', 'costs $& and $1'), /costs \$& and \$1/);
   });
 });
 
@@ -48,7 +48,11 @@ describe('postsMarkdown', () => {
 
   it('escapes what Markdown or HTML would interpret in the title, and the link parentheses and spaces', () => {
     const markdown = postsMarkdown([
-      { title: 'A [link] *bold* <b>x</b> `c` _u_ \\ |', url: 'https://example.com/a (b)/', date: '2026-11-25T00:00:00.000Z' },
+      {
+        title: 'A [link] *bold* <b>x</b> `c` _u_ \\ |',
+        url: 'https://example.com/a (b)/',
+        date: '2026-11-25T00:00:00.000Z',
+      },
     ]);
     assert.equal(
       markdown,

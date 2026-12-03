@@ -119,7 +119,8 @@ describe('validateSkill: description (1-1024 characters) and compatibility (1-50
 });
 
 describe(`validateSkill: body (not empty, at most ${MAX_BODY_LINES} lines)`, () => {
-  const withBodyLines = (count: number): string => skill('name: my-skill\ndescription: Does X.', 'line\n'.repeat(count));
+  const withBodyLines = (count: number): string =>
+    skill('name: my-skill\ndescription: Does X.', 'line\n'.repeat(count));
 
   it(`${MAX_BODY_LINES} lines pass, ${MAX_BODY_LINES + 1} fail`, () => {
     assert.deepEqual(check(withBodyLines(MAX_BODY_LINES)), []);
@@ -137,13 +138,21 @@ describe('validateSkill: relative links stay inside the skill directory and exis
   const linking = (target: string): string => skill('name: my-skill\ndescription: Does X.', `See [it](${target}).\n`);
 
   it('an existing reference file, a heading anchor, a web link and an e-mail pass', () => {
-    for (const target of ['references/rules.md', 'references/rules.md#part', '#title', 'https://agentskills.io', 'mailto:a@b.c']) {
+    for (const target of [
+      'references/rules.md',
+      'references/rules.md#part',
+      '#title',
+      'https://agentskills.io',
+      'mailto:a@b.c',
+    ]) {
       assert.deepEqual(check(linking(target), 'my-skill', ['references/rules.md']), [], target);
     }
   });
 
   it('a missing file', () => {
-    assert.deepEqual(check(linking('references/missing.md')), ['link "references/missing.md" points to a file that does not exist']);
+    assert.deepEqual(check(linking('references/missing.md')), [
+      'link "references/missing.md" points to a file that does not exist',
+    ]);
   });
 
   it('a link that leaves the skill directory (copies live in other folders)', () => {

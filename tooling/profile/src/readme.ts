@@ -21,7 +21,10 @@ const COMING_SOON = '<sub>The blog is on its way — new posts will show up here
 
 /** What GitHub would read as Markdown or HTML in a link text. */
 const escapeMarkdown = (text: string): string =>
-  text.replace(/[\\`*_[\]|]/g, '\\$&').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  text
+    .replace(/[\\`*_[\]|]/g, '\\$&')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 
 /** What would cut the link destination `(...)` short. The rest of the URL comes already encoded from the feed. */
 const escapeUrl = (url: string): string =>

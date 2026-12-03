@@ -76,7 +76,8 @@ export function validateSkill({ dirName, skillMd, files }: SkillInput): string[]
 
   for (const key of ['license', 'compatibility', 'allowed-tools']) {
     const value = fields[key];
-    if (value !== undefined && (typeof value !== 'string' || value.trim() === '')) problems.push(`${key} must be a non-empty string`);
+    if (value !== undefined && (typeof value !== 'string' || value.trim() === ''))
+      problems.push(`${key} must be a non-empty string`);
   }
   const compatibility = fields['compatibility'];
   if (typeof compatibility === 'string' && length(compatibility) > MAX_COMPATIBILITY_LENGTH) {

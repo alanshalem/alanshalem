@@ -59,7 +59,10 @@ describe('createTypesetter', () => {
     const width = measure('Hi', display);
     assert.match(t.text('Hi', 100, 50, display), /transform="translate\(100 50\) scale\(0\.1\)"/);
     assert.match(t.text('Hi', 100, 50, display, 'end'), new RegExp(`translate\\(${+(100 - width).toFixed(2)} 50\\)`));
-    assert.match(t.text('Hi', 100, 50, display, 'middle'), new RegExp(`translate\\(${+(100 - width / 2).toFixed(2)} 50\\)`));
+    assert.match(
+      t.text('Hi', 100, 50, display, 'middle'),
+      new RegExp(`translate\\(${+(100 - width / 2).toFixed(2)} 50\\)`),
+    );
   });
 
   it('the color goes on the group; without visible glyphs it emits nothing', () => {

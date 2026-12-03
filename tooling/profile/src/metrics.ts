@@ -111,5 +111,10 @@ export const TROPHIES: readonly Trophy[] = [
   { key: 'issues', label: 'Issues', value: (d) => d.issues, thresholds: [1, 10, 25, 50, 100, 200] },
   { key: 'repos', label: 'Repos', value: (d) => d.repos, thresholds: [1, 10, 20, 30, 50, 100] },
   { key: 'followers', label: 'Followers', value: (d) => d.followers, thresholds: [1, 10, 25, 50, 100, 200] },
-  { key: 'years', label: 'Years', value: (d) => fullYearsBetween(d.createdAt, d.fetchedAt), thresholds: [1, 2, 3, 5, 7, 10] },
+  {
+    key: 'years',
+    label: 'Years',
+    value: (d) => fullYearsBetween(d.createdAt, d.fetchedAt),
+    thresholds: [1, 2, 3, 5, 7, 10],
+  },
 ];
