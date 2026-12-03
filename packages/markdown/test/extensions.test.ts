@@ -18,8 +18,7 @@ describe('footnotes', () => {
   it('a numbered reference with an id and a closing section linking back to the text', () => {
     assert.equal(
       html('Texto[^1] fin.\n\n[^1]: La nota.'),
-      `<p>Texto${ref('1', 1)} fin.</p>\n` +
-        section([`<li id="fn-1"><p>La nota. ${backref('fnref-1')}</p></li>`]),
+      `<p>Texto${ref('1', 1)} fin.</p>\n` + section([`<li id="fn-1"><p>La nota. ${backref('fnref-1')}</p></li>`]),
     );
   });
 
@@ -62,7 +61,9 @@ describe('footnotes', () => {
   });
 
   it('the note text accepts inline formatting', () => {
-    assert.ok(html('a[^1]\n\n[^1]: con **negrita** y `código`').includes('con <strong>negrita</strong> y <code>código</code>'));
+    assert.ok(
+      html('a[^1]\n\n[^1]: con **negrita** y `código`').includes('con <strong>negrita</strong> y <code>código</code>'),
+    );
   });
 
   it('a footnote in a title stays out of the id and the table of contents text', () => {
@@ -95,8 +96,14 @@ describe('callouts', () => {
   it('titles per kind and language (es by default)', () => {
     const title = (kind: string, lang?: 'es' | 'en'): string =>
       /<p class="callout-title">([^<]*)<\/p>/.exec(html(`> [!${kind}]\n> x`, lang ? { lang } : {}))?.[1] ?? '';
-    assert.deepEqual(['NOTE', 'TIP', 'WARNING'].map((k) => title(k)), ['Nota', 'Puntos clave', 'Advertencia']);
-    assert.deepEqual(['NOTE', 'TIP', 'WARNING'].map((k) => title(k, 'en')), ['Note', 'Key takeaways', 'Warning']);
+    assert.deepEqual(
+      ['NOTE', 'TIP', 'WARNING'].map((k) => title(k)),
+      ['Nota', 'Puntos clave', 'Advertencia'],
+    );
+    assert.deepEqual(
+      ['NOTE', 'TIP', 'WARNING'].map((k) => title(k, 'en')),
+      ['Note', 'Key takeaways', 'Warning'],
+    );
   });
 
   it('the marker is case-insensitive', () => {
@@ -174,10 +181,7 @@ describe('smart typography', () => {
   const smart = (md: string, lang: 'es' | 'en' = 'es'): string => html(md, { smartTypography: true, lang });
 
   it('quotes, dashes, ellipsis and apostrophes', () => {
-    assert.equal(
-      smart(`"Hola" -- dijo --- 'bien'... don't`),
-      '<p>“Hola” – dijo — ‘bien’… don’t</p>',
-    );
+    assert.equal(smart(`"Hola" -- dijo --- 'bien'... don't`), '<p>“Hola” – dijo — ‘bien’… don’t</p>');
   });
 
   it('nested quotes and quotes around emphasis or opening signs', () => {
@@ -196,10 +200,7 @@ describe('smart typography', () => {
   });
 
   it('never in URLs or attributes', () => {
-    assert.equal(
-      smart('[x--y](/a--b "t\'s")'),
-      '<p><a href="/a--b" title="t&#39;s">x–y</a></p>',
-    );
+    assert.equal(smart('[x--y](/a--b "t\'s")'), '<p><a href="/a--b" title="t&#39;s">x–y</a></p>');
     assert.equal(
       smart('<https://x.com/a--b>'),
       '<p><a href="https://x.com/a--b" rel="noopener noreferrer">https://x.com/a--b</a></p>',

@@ -43,7 +43,8 @@ function glueSlots(html: string): string {
     let end = slot.lastIndex;
     while (isGlued(html[end])) end += 1;
     const word = html.slice(start, end);
-    out += html.slice(done, start) + (word.length > match[0].length ? `<span class="math-nowrap">${word}</span>` : word);
+    out +=
+      html.slice(done, start) + (word.length > match[0].length ? `<span class="math-nowrap">${word}</span>` : word);
     done = slot.lastIndex = end;
   }
   return out + html.slice(done);
@@ -74,7 +75,9 @@ export function createFormulas(render: MathRenderer): Formulas {
             display ? `<div class="math-display" tabindex="0">${render(tex, true)}</div>` : render(tex, false),
           ),
     textHtml: (withSlots) =>
-      formulas.length === 0 ? withSlots : fill(withSlots, (tex, display) => (display ? ` ${escapeHtml(tex)} ` : escapeHtml(tex))),
+      formulas.length === 0
+        ? withSlots
+        : fill(withSlots, (tex, display) => (display ? ` ${escapeHtml(tex)} ` : escapeHtml(tex))),
   };
 }
 

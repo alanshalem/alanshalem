@@ -23,7 +23,9 @@ function topLevelElements(html: string): number {
   const VOID = new Set(['hr', 'br', 'img', 'input', 'source']);
   let depth = 0;
   let count = 0;
-  for (const [, closing, tag = ''] of html.replace(/\n<section class="footnotes"[\s\S]*$/, '').matchAll(/<(\/?)([a-z][a-z0-9]*)\b[^>]*>/g)) {
+  for (const [, closing, tag = ''] of html
+    .replace(/\n<section class="footnotes"[\s\S]*$/, '')
+    .matchAll(/<(\/?)([a-z][a-z0-9]*)\b[^>]*>/g)) {
     if (closing) depth -= 1;
     else {
       if (depth === 0) count += 1;
@@ -36,8 +38,27 @@ function topLevelElements(html: string): number {
 describe('blockStartLines', () => {
   it('heading, multi-line paragraph, list, code with a blank line, lazy quote, table and rule', () => {
     const source = [
-      '# T', '', 'párrafo', 'sigue', '', '- a', '- b', '', '```', 'x', '', 'y', '```',
-      '> cita', 'perezosa', '', '| a | b |', '| - | - |', '| 1 | 2 |', '', '---',
+      '# T',
+      '',
+      'párrafo',
+      'sigue',
+      '',
+      '- a',
+      '- b',
+      '',
+      '```',
+      'x',
+      '',
+      'y',
+      '```',
+      '> cita',
+      'perezosa',
+      '',
+      '| a | b |',
+      '| - | - |',
+      '| 1 | 2 |',
+      '',
+      '---',
     ].join('\n');
     assert.deepEqual(blockStartLines(source), [0, 2, 5, 8, 13, 16, 20]);
   });
@@ -91,7 +112,10 @@ describe('renderMarkdown: blockStarts and text from the same pass', () => {
   });
 
   it('text follows the options: typography, figures and callout language', () => {
-    const { text } = renderMarkdown('"hola" -- y...\n\n![a](/a.png "Pie")\n\n> [!NOTE]\n> x', { ...POST_BODY_RENDER_OPTIONS, lang: 'en' });
+    const { text } = renderMarkdown('"hola" -- y...\n\n![a](/a.png "Pie")\n\n> [!NOTE]\n> x', {
+      ...POST_BODY_RENDER_OPTIONS,
+      lang: 'en',
+    });
     assert.equal(text, '“hola” – y… Pie Note x');
   });
 
@@ -111,7 +135,8 @@ describe('renderMarkdown: blockStarts and text from the same pass', () => {
 
 /** A stand-in for the real math renderer (the line bookkeeping does not depend on its output). */
 const MATH: RenderOptions = {
-  math: (tex, display) => (display ? `<math display="block">${escapeHtml(tex)}</math>` : `<math>${escapeHtml(tex)}</math>`),
+  math: (tex, display) =>
+    display ? `<math display="block">${escapeHtml(tex)}</math>` : `<math>${escapeHtml(tex)}</math>`,
 };
 
 /** The elements the admin measures: the top-level ones and every <li>, both without the footnotes section. */
@@ -122,7 +147,18 @@ function anchorElements(html: string): number {
 
 describe('renderMarkdown: anchorLines, every top-level block and every list item', () => {
   it('nested lists: each item, at any depth, anchors at its marker line (the list and its first item share one)', () => {
-    const md = ['### Bloque IV', '', '1. uno', '   - a', '   - b', '2. dos', '   - c', '     - d', '', '### Bloque V'].join('\n');
+    const md = [
+      '### Bloque IV',
+      '',
+      '1. uno',
+      '   - a',
+      '   - b',
+      '2. dos',
+      '   - c',
+      '     - d',
+      '',
+      '### Bloque V',
+    ].join('\n');
     const result = renderMarkdown(md, POST_BODY_RENDER_OPTIONS);
     assert.deepEqual(result.blockStarts, [0, 2, 9], 'blockStarts keeps its meaning');
     assert.deepEqual(result.anchorLines, [0, 2, 2, 3, 4, 5, 6, 7, 9]);
@@ -163,7 +199,11 @@ describe('renderMarkdown: anchorLines, every top-level block and every list item
     for (const md of samples) {
       const { html, anchorLines } = renderMarkdown(md, { ...POST_BODY_RENDER_OPTIONS, ...MATH });
       assert.equal(anchorLines.length, anchorElements(html), md);
-      assert.deepEqual(anchorLines, [...anchorLines].sort((a, b) => a - b), md);
+      assert.deepEqual(
+        anchorLines,
+        [...anchorLines].sort((a, b) => a - b),
+        md,
+      );
     }
   });
 

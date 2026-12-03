@@ -124,7 +124,9 @@ class FakeElement {
 
 const matches = (element: FakeElement, simple: string): boolean => {
   const [tag, ...classes] = simple.split('.');
-  return (tag === '' || element.tagName === tag) && classes.every((name) => element.className.split(' ').includes(name));
+  return (
+    (tag === '' || element.tagName === tag) && classes.every((name) => element.className.split(' ').includes(name))
+  );
 };
 
 class FakeDocument {
@@ -154,7 +156,8 @@ function page(...sources: string[]): { root: FakeElement; figures: FakeElement[]
 
 const asRoot = (element: FakeElement): ParentNode => element as unknown as ParentNode;
 const sourceOf = (item: FakeElement): FakeElement => item.querySelector('.diagram-source')!;
-const svgOf = (item: FakeElement): FakeElement | null => item.querySelector(':scope > .diagram-render')?.querySelector('svg') ?? null;
+const svgOf = (item: FakeElement): FakeElement | null =>
+  item.querySelector(':scope > .diagram-render')?.querySelector('svg') ?? null;
 
 /** A Mermaid stand-in: draws `<svg><text>source</text></svg>`, refuses the sources in `failing`, records everything. */
 function stubMermaid(options: { failing?: string[]; beforeAnswer?: (source: string) => Promise<void> | void } = {}) {
@@ -238,7 +241,10 @@ describe('createDiagramRenderer: drawing the figures of a page', () => {
     root.append(drawnBefore);
 
     assert.equal(renderer.applyCached(asRoot(root)), 2);
-    assert.deepEqual(figures.map((item) => item.dataset.diagram), ['rendered', undefined, undefined]);
+    assert.deepEqual(
+      figures.map((item) => item.dataset.diagram),
+      ['rendered', undefined, undefined],
+    );
     assert.equal(sourceOf(figures[1]!).hidden, false);
     assert.equal(renderer.applyCached(asRoot(page().root)), 0, 'no figure: nothing waits');
   });
@@ -310,6 +316,8 @@ describe('createDiagramRenderer: drawing the figures of a page', () => {
     assert.equal(mermaid.stats.initialized, 1);
     assert.deepEqual(mermaid.stats.rendered, ['flowchart A', 'flowchart B', 'flowchart C']);
     assert.equal(mermaid.stats.maxActive, 1);
-    assert.ok(figures.every((item) => item.dataset.diagram === 'rendered' && item.querySelectorAll('svg').length === 1));
+    assert.ok(
+      figures.every((item) => item.dataset.diagram === 'rendered' && item.querySelectorAll('svg').length === 1),
+    );
   });
 });

@@ -8,5 +8,7 @@
     "./tokens.css": "./src/tokens.css",
     "./prose.css": "./src/prose.css"
   },
-  "files": ["src"]
+  "files": [
+    "src"
+  ]
 }

@@ -15,7 +15,8 @@ describe('scrollable regions are keyboard focusable (WCAG 2.1.1)', () => {
 
   it('the table sits in a named focusable region, in the post language', () => {
     const table = '| a | b |\n|---|---|\n| 1 | 2 |';
-    const wrap = (label: string): string => `<div class="table-wrap" tabindex="0" role="region" aria-label="${label}"><table>`;
+    const wrap = (label: string): string =>
+      `<div class="table-wrap" tabindex="0" role="region" aria-label="${label}"><table>`;
     assert.ok(html(table).startsWith(wrap('Tabla')), 'no language: Spanish');
     assert.ok(html(table, { lang: 'es' }).startsWith(wrap('Tabla')));
     assert.ok(html(table, { lang: 'en' }).startsWith(wrap('Table')));
@@ -33,7 +34,10 @@ describe('minHeadingLevel: the page title is the only h1 ("## section, ### subse
 
   it('the table of contents levels are the HTML ones', () => {
     const { headings } = renderMarkdown('# A\n\n## B\n\n### C\n\n#### D', options);
-    assert.deepEqual(headings.map((heading) => heading.level), [2, 2, 3, 4]);
+    assert.deepEqual(
+      headings.map((heading) => heading.level),
+      [2, 2, 3, 4],
+    );
   });
 
   it('inside a quote too, and clamped to 1..6', () => {
@@ -51,8 +55,16 @@ describe('minHeadingLevel: the page title is the only h1 ("## section, ### subse
 
 describe('POST_BODY_RENDER_OPTIONS: the post body options, shared by the site and the preview', () => {
   it('standard headings, figures, smart typography and diagrams; each post adds its language', () => {
-    assert.deepEqual(markdown.POST_BODY_RENDER_OPTIONS, { minHeadingLevel: 2, smartTypography: true, figures: true, diagrams: true });
-    const { html: out } = renderMarkdown('# A\n\n## B\n\n### C\n\n"x"', { ...markdown.POST_BODY_RENDER_OPTIONS, lang: 'en' });
+    assert.deepEqual(markdown.POST_BODY_RENDER_OPTIONS, {
+      minHeadingLevel: 2,
+      smartTypography: true,
+      figures: true,
+      diagrams: true,
+    });
+    const { html: out } = renderMarkdown('# A\n\n## B\n\n### C\n\n"x"', {
+      ...markdown.POST_BODY_RENDER_OPTIONS,
+      lang: 'en',
+    });
     assert.equal(out, '<h2 id="a">A</h2>\n<h2 id="b">B</h2>\n<h3 id="c">C</h3>\n<p>“x”</p>');
   });
 });

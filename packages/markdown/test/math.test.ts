@@ -59,13 +59,19 @@ describe('inline math: $...$', () => {
     assert.equal(html('`$x$` y'), '<p><code>$x$</code> y</p>');
     assert.equal(html('```\n$x$\n```'), '<pre tabindex="0"><code>$x$</code></pre>');
     assert.equal(html('[a](/b?$x$)'), '<p><a href="/b?$x$">a</a></p>');
-    assert.equal(html('<https://e.com/$x$>'), '<p><a href="https://e.com/$x$" rel="noopener noreferrer">https://e.com/$x$</a></p>');
+    assert.equal(
+      html('<https://e.com/$x$>'),
+      '<p><a href="https://e.com/$x$" rel="noopener noreferrer">https://e.com/$x$</a></p>',
+    );
     assert.equal(html('ver https://e.com/$x$ ok'), '<p>ver https://e.com/$x$ ok</p>');
     assert.equal(html('$a `b$` c'), '<p>$a <code>b$</code> c</p>');
   });
 
   it('text written against a formula never wraps away from it (a line may break around an inline <math>)', () => {
-    assert.equal(html('en ($x$), y $y$. Fin'), `<p>en ${glued(`(${inline('x')}),`)} y ${glued(`${inline('y')}.`)} Fin</p>`);
+    assert.equal(
+      html('en ($x$), y $y$. Fin'),
+      `<p>en ${glued(`(${inline('x')}),`)} y ${glued(`${inline('y')}.`)} Fin</p>`,
+    );
     assert.equal(html('"$x$" y'), `<p>${glued(`&quot;${inline('x')}&quot;`)} y</p>`);
     assert.equal(html('*$x$*:'), `<p><em>${inline('x')}</em>:</p>`);
     assert.equal(html('$x$ y'), `<p>${inline('x')} y</p>`);
@@ -129,7 +135,11 @@ describe('the math function', () => {
   it('is called once per formula, with display set only for display math', () => {
     const calls: Array<[string, boolean]> = [];
     renderMarkdown('$a$ y $b$\n\n$$\nc\n$$', { math: (tex, isDisplay) => (calls.push([tex, isDisplay]), '') });
-    assert.deepEqual(calls, [['a', false], ['b', false], ['c', true]]);
+    assert.deepEqual(calls, [
+      ['a', false],
+      ['b', false],
+      ['c', true],
+    ]);
   });
 
   it('is never called for Markdown without math', () => {
@@ -151,7 +161,8 @@ describe('without the math option, $ renders exactly as before', () => {
   });
 
   it('Markdown without $ renders byte for byte the same with and without the option', () => {
-    const md = '## T\n\n"Hola" -- *x* `c` [a](/b)\n\n- a\n- b\n\n> [!NOTE]\n> n[^1]\n\n[^1]: nota\n\n| a |\n|---|\n| 1 |';
+    const md =
+      '## T\n\n"Hola" -- *x* `c` [a](/b)\n\n- a\n- b\n\n> [!NOTE]\n> n[^1]\n\n[^1]: nota\n\n| a |\n|---|\n| 1 |';
     const plain = renderMarkdown(md, POST_BODY_RENDER_OPTIONS);
     assert.deepEqual(renderMarkdown(md, { ...POST_BODY_RENDER_OPTIONS, math: fakeMath }), plain);
   });
@@ -179,7 +190,10 @@ describe('formulas in plain paths', () => {
   });
 
   it('an image alt carries the TeX; a figure caption renders the formula', () => {
-    assert.equal(html('![una $x$ imagen](/a.png)'), '<p><img src="/a.png" alt="una x imagen" loading="lazy" decoding="async"></p>');
+    assert.equal(
+      html('![una $x$ imagen](/a.png)'),
+      '<p><img src="/a.png" alt="una x imagen" loading="lazy" decoding="async"></p>',
+    );
     const result = renderMarkdown('![a $x$](/a.png "pie con $y$")', { ...POST_BODY_RENDER_OPTIONS, ...MATH });
     assert.equal(
       result.html,
@@ -199,7 +213,10 @@ describe('formulas in plain paths', () => {
 
   it('without the option, headings and alt keep the $ text exactly as before', () => {
     assert.equal(renderMarkdown('## Energía $E=mc^2$').headings[0]?.text, 'Energía $E=mc^2$');
-    assert.equal(html('![una $x$ imagen](/a.png)', {}), '<p><img src="/a.png" alt="una $x$ imagen" loading="lazy" decoding="async"></p>');
+    assert.equal(
+      html('![una $x$ imagen](/a.png)', {}),
+      '<p><img src="/a.png" alt="una $x$ imagen" loading="lazy" decoding="async"></p>',
+    );
   });
 });
 

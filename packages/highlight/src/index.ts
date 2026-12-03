@@ -39,8 +39,29 @@ import yaml from 'highlight.js/lib/languages/yaml';
  */
 
 const LANGUAGES = {
-  bash, c, cpp, csharp, css, diff, dockerfile, go, ini, java, javascript, json, markdown, plaintext, powershell, python,
-  r, rust, shell, sql, typescript, xml, yaml,
+  bash,
+  c,
+  cpp,
+  csharp,
+  css,
+  diff,
+  dockerfile,
+  go,
+  ini,
+  java,
+  javascript,
+  json,
+  markdown,
+  plaintext,
+  powershell,
+  python,
+  r,
+  rust,
+  shell,
+  sql,
+  typescript,
+  xml,
+  yaml,
 } as const;
 
 /** The highlighted languages, by their canonical name (each also answers to its aliases). */

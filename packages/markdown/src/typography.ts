@@ -46,7 +46,8 @@ function smartenSegment(segment: string, before: string | undefined): string {
     // Looks at the converted output: after “ or ‘ it opens, after ” or ’ it closes (nested quotes).
     const previous = out.length > 0 ? out[out.length - 1] : before;
     if (char === '"') out += opensQuote(previous) ? '“' : '”';
-    else if (char === "'") out += isWordChar(previous) && isWordChar(text[i + 1]) ? '’' : opensQuote(previous) ? '‘' : '’';
+    else if (char === "'")
+      out += isWordChar(previous) && isWordChar(text[i + 1]) ? '’' : opensQuote(previous) ? '‘' : '’';
     else out += char;
   }
   return out;

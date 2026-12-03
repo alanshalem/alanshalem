@@ -16,8 +16,22 @@ const DEFAULT_LANG: Lang = 'es';
 
 // One single table: adding a language or a callout kind is adding a row or a key here.
 const LABELS: Record<Lang, Labels> = {
-  es: { note: 'Nota', tip: 'Puntos clave', warning: 'Advertencia', footnotes: 'Notas al pie', backToText: 'Volver al texto', table: 'Tabla' },
-  en: { note: 'Note', tip: 'Key takeaways', warning: 'Warning', footnotes: 'Footnotes', backToText: 'Back to text', table: 'Table' },
+  es: {
+    note: 'Nota',
+    tip: 'Puntos clave',
+    warning: 'Advertencia',
+    footnotes: 'Notas al pie',
+    backToText: 'Volver al texto',
+    table: 'Tabla',
+  },
+  en: {
+    note: 'Note',
+    tip: 'Key takeaways',
+    warning: 'Warning',
+    footnotes: 'Footnotes',
+    backToText: 'Back to text',
+    table: 'Table',
+  },
 };
 
 /** The texts of the requested language; an unknown language (e.g. from untyped JS) falls back to Spanish. */
