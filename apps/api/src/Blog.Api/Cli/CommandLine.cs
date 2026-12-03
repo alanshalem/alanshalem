@@ -17,15 +17,15 @@ internal static class CommandLine
     /// <returns>The exit code of the requested mode, or null if the arguments request none.</returns>
     public static async Task<int?> RunAsync(
         string[] args, TextReader input, TextWriter output, TextWriter error, Func<ConsoleKeyInfo>? readHiddenKey = null) => args switch
-    {
-        ["hash-password"] => HashPasswordCommand.Run(input, output, error, readHiddenKey),
-        ["healthcheck"] => await HealthCheckCommand.RunAsync(
-            HealthCheckCommand.ReadyUrl, new HttpClientHandler(), HealthCheckCommand.RequestTimeout, error),
-        ["backup", var directory] => await BackupCommand.RunAsync(
-            directory, ConfiguredConnectionString(), DateTime.UtcNow, output, error, CancellationToken.None),
-        ["backup", ..] => Usage(error, "Usage: backup <dir>"),
-        _ => null,
-    };
+        {
+            ["hash-password"] => HashPasswordCommand.Run(input, output, error, readHiddenKey),
+            ["healthcheck"] => await HealthCheckCommand.RunAsync(
+                HealthCheckCommand.ReadyUrl, new HttpClientHandler(), HealthCheckCommand.RequestTimeout, error),
+            ["backup", var directory] => await BackupCommand.RunAsync(
+                directory, ConfiguredConnectionString(), DateTime.UtcNow, output, error, CancellationToken.None),
+            ["backup", ..] => Usage(error, "Usage: backup <dir>"),
+            _ => null,
+        };
 
     private static int Usage(TextWriter error, string usage)
     {
