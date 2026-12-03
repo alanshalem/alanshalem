@@ -1,0 +1,25 @@
+# The API's C# rules, on top of the repository's .editorconfig (whitespace, LF, four spaces in C#). `dotnet format`
+# reads them, and the build reports analyzer warnings as errors in CI (-warnaserror) with AnalysisLevel set in
+# Directory.Build.props.
+
+[*.cs]
+# Rules of the recommended analyzer set the code does not follow yet: lowered to suggestions (shown in the editor, never
+# failing the build) until a later decision. Listed in docs/README.md, "Formatting and linting".
+dotnet_diagnostic.CA1001.severity = suggestion
+dotnet_diagnostic.CA1305.severity = suggestion
+dotnet_diagnostic.CA1711.severity = suggestion
+dotnet_diagnostic.CA1848.severity = suggestion
+dotnet_diagnostic.CA1859.severity = suggestion
+dotnet_diagnostic.CA1861.severity = suggestion
+dotnet_diagnostic.CA1870.severity = suggestion
+dotnet_diagnostic.CA1873.severity = suggestion
+dotnet_diagnostic.CA2026.severity = suggestion
+
+# Test names are sentences with underscores (Subject_does_this_when_that).
+[tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none
+
+# EF Core migrations are generated (with a byte order mark): never formatted or analyzed by hand.
+[src/Blog.Infrastructure/Persistence/Migrations/**.cs]
+generated_code = true
+charset = unset

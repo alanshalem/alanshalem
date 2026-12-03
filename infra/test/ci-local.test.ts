@@ -1,0 +1,251 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { describe, it } from 'node:test';
+
+// `pnpm ci:local` (scripts/ci-local.ts) runs the same steps as the CI workflow, in the same order, with the same
+// commands, working directories and environment. This test reads .github/workflows/ci.yml and compares: changing a
+// step on one side only fails here. GitHub-only steps (checkout, actions, runner setup) and values that are GitHub
+// expressions (`${{ ... }}`, which ci:local derives itself) are the only differences allowed.
+const root = new URL('../../', import.meta.url);
+const read = (path: string): string =>
+  existsSync(new URL(path, root)) ? readFileSync(new URL(path, root), 'utf8') : '';
+
+interface Step {
+  name?: string;
+  run?: string;
+  uses?: string;
+  workingDirectory?: string;
+  env?: Record<string, string>;
+}
+
+const indentOf = (line: string): number => line.length - line.trimStart().length;
+const isComment = (line: string): boolean => line.trim().startsWith('#');
+const scalar = (value: string): string =>
+  value
+    .replace(/\s+#.*$/, '')
+    .trim()
+    .replace(/^(['"])(.*)\1$/, '$2');
+
+/**
+ * The steps of every job of a workflow, in order. A small reader for the subset of YAML the workflows use: block and
+ * folded scalars, nested maps, and anchors/aliases for maps (env) and whole steps.
+ */
+function workflowSteps(text: string): Map<string, Step[]> {
+  const lines = text.split('\n');
+  const anchors = new Map<string, unknown>();
+  const jobs = new Map<string, Step[]>();
+
+  /** The `key: value` map indented at `depth`, from line `start`; returns the map and the next line. */
+  function map(start: number, depth: number): [Record<string, string>, number] {
+    const result: Record<string, string> = {};
+    let index = start;
+    for (; index < lines.length; index++) {
+      const line = lines[index]!;
+      if (line.trim() === '' || isComment(line)) continue;
+      if (indentOf(line) < depth) break;
+      const match = /^\s*([\w-]+):\s*(.*)$/.exec(line);
+      if (match) result[match[1]!] = scalar(match[2]!);
+    }
+    return [result, index];
+  }
+
+  /** A block (`|`) or folded (`>-`) scalar starting after line `start`, deeper than `depth`. */
+  function block(start: number, depth: number, folded: boolean): [string, number] {
+    const body: string[] = [];
+    let index = start;
+    for (; index < lines.length; index++) {
+      const line = lines[index]!;
+      if (line.trim() !== '' && indentOf(line) <= depth) break;
+      body.push(line);
+    }
+    while (body.length > 0 && body.at(-1)!.trim() === '') body.pop();
+    const margin = Math.min(...body.filter((line) => line.trim() !== '').map(indentOf));
+    const dedented = body.map((line) => line.slice(margin));
+    return [folded ? dedented.join(' ') : dedented.join('\n'), index];
+  }
+
+  /** One step: its mapping lines are indented at `depth`. */
+  function step(start: number, depth: number): [Step, number] {
+    const found: Step = {};
+    let index = start;
+    while (index < lines.length) {
+      const line = lines[index]!;
+      if (line.trim() === '' || isComment(line)) {
+        index++;
+        continue;
+      }
+      if (indentOf(line) < depth) break;
+      const match = /^\s*([\w-]+):\s*(.*)$/.exec(line)!;
+      const [key, value] = [match[1]!, match[2]!.replace(/\s+#.*$/, '').trim()];
+      index++;
+      if (value === '|' || value === '|-' || value === '>-' || value === '>') {
+        const [text, next] = block(index, depth, value.startsWith('>'));
+        index = next;
+        if (key === 'run') found.run = text;
+        continue;
+      }
+      if (value === '' || value.startsWith('&')) {
+        const [nested, next] = map(index, depth + 2);
+        index = next;
+        if (value.startsWith('&')) anchors.set(value.slice(1), nested);
+        if (key === 'env') found.env = nested;
+        continue;
+      }
+      if (value.startsWith('*')) {
+        if (key === 'env') found.env = anchors.get(value.slice(1)) as Record<string, string>;
+        continue;
+      }
+      if (key === 'name') found.name = scalar(value);
+      if (key === 'run') found.run = scalar(value);
+      if (key === 'uses') found.uses = scalar(value);
+      if (key === 'working-directory') found.workingDirectory = scalar(value);
+    }
+    return [found, index];
+  }
+
+  let job: Step[] | undefined;
+  let inJobs = false;
+  for (let index = 0; index < lines.length;) {
+    const line = lines[index]!;
+    if (/^\S/.test(line)) inJobs = line.startsWith('jobs:');
+    const header = inJobs ? /^ {2}([\w-]+):\s*$/.exec(line) : null;
+    if (header) {
+      job = [];
+      jobs.set(header[1]!, job);
+      index++;
+      continue;
+    }
+    const item = /^(\s*)- (.*)$/.exec(line);
+    if (job && item && indentOf(line) === 6) {
+      const depth = indentOf(line) + 2;
+      const first = item[2]!.trim();
+      if (first.startsWith('*')) {
+        job.push(anchors.get(first.slice(1)) as Step);
+        index++;
+        continue;
+      }
+      // `- &anchor` opens the step on the next line; `- key: value` has its first key on this line.
+      const anchor = first.startsWith('&') ? first.slice(1) : undefined;
+      if (!anchor) lines[index] = `${' '.repeat(depth)}${first}`;
+      const [found, next] = step(anchor ? index + 1 : index, depth);
+      if (anchor) anchors.set(anchor, found);
+      job.push(found);
+      index = next;
+      continue;
+    }
+    index++;
+  }
+  return jobs;
+}
+
+/** A step as both sides must agree on: GitHub expressions in env are left out (ci:local derives them). */
+function comparable(step: Step): Step {
+  const env = Object.fromEntries(Object.entries(step.env ?? {}).filter(([, value]) => !value.includes('${{')));
+  const result: Step = {};
+  if (step.name !== undefined) result.name = step.name;
+  result.run = step.run?.trimEnd();
+  if (step.workingDirectory !== undefined) result.workingDirectory = step.workingDirectory;
+  if (Object.keys(env).length > 0) result.env = env;
+  return result;
+}
+
+interface Local {
+  jobs: Record<string, { requires: string[]; steps: Step[] }>;
+  ciOnly: Record<string, string>;
+  ciSetupSteps: string[];
+}
+const scriptUrl = new URL('scripts/ci-local.ts', root);
+const local = async (): Promise<Local> => {
+  assert.ok(existsSync(scriptUrl), 'missing scripts/ci-local.ts');
+  return (await import(scriptUrl.href)) as Local;
+};
+const ci = workflowSteps(read('.github/workflows/ci.yml'));
+
+describe('ci:local mirrors the CI workflow', () => {
+  it('reads the workflow (guard for the reader itself)', () => {
+    assert.deepEqual([...ci.keys()], ['node', 'dotnet', 'infra', 'images', 'security']);
+    assert.equal(ci.get('node')!.at(-1)!.run, 'pnpm agents:check');
+    assert.equal(ci.get('infra')![1]!.env!.SITE_ADDRESS, 'blog.example.com');
+  });
+
+  it('every CI job is either run by ci:local or declared CI-only with a reason', async () => {
+    const { jobs, ciOnly } = await local();
+    assert.deepEqual([...Object.keys(jobs), ...Object.keys(ciOnly)].sort(), [...ci.keys()].sort());
+    for (const reason of Object.values(ciOnly)) assert.ok(reason.length > 20, reason);
+  });
+
+  it('each mirrored job runs the same steps, in the same order, as the workflow', async () => {
+    const { jobs, ciSetupSteps } = await local();
+    for (const [name, job] of Object.entries(jobs)) {
+      const expected = ci
+        .get(name)!
+        .filter((step) => step.uses === undefined && !ciSetupSteps.includes(step.name ?? ''))
+        .map(comparable);
+      assert.deepEqual(job.steps.map(comparable), expected, name);
+    }
+  });
+
+  it('the Node job checks formatting, lints, typechecks, tests and builds for production', async () => {
+    const runs = (await local()).jobs.node!.steps.map((step) => step.run);
+    for (const command of [
+      'pnpm format:check',
+      'pnpm lint',
+      'pnpm typecheck',
+      'pnpm test',
+      'pnpm --filter @blog/admin build',
+    ]) {
+      assert.ok(runs.includes(command), command);
+    }
+  });
+
+  it('is a root script', () => {
+    const manifest = JSON.parse(read('package.json')) as { scripts?: Record<string, string> };
+    assert.equal(manifest.scripts?.['ci:local'], 'node scripts/ci-local.ts');
+  });
+});
+
+describe('CI checks only the changed files and caches what it downloads', () => {
+  it('format and lint steps get the base commit, and their checkouts have the history to find it', () => {
+    const text = read('.github/workflows/ci.yml');
+    for (const [job, run] of [
+      ['node', 'pnpm format:check'],
+      ['node', 'pnpm lint'],
+      ['dotnet', 'node scripts/changed-files.mjs dotnet-format'],
+    ] as const) {
+      const step = ci.get(job)!.find((candidate) => candidate.run === run);
+      assert.ok(step, `${job}: ${run}`);
+      assert.equal(
+        step.env?.CHANGED_SINCE,
+        '${{ github.event.pull_request.base.sha || github.event.before }}',
+        `${job}: ${run}`,
+      );
+    }
+    const checkouts = text.match(/uses: actions\/checkout@[^\n]*\n(?:\s+#.*\n)*\s+with:\n(?:\s+[\w-]+:.*\n)+/g) ?? [];
+    assert.equal(checkouts.filter((checkout) => /fetch-depth: 0/.test(checkout)).length, 3, 'node, dotnet, security');
+  });
+
+  it('the NuGet packages of the dotnet job are cached between runs, keyed on the package versions', () => {
+    const dotnet = ci.get('dotnet')!;
+    const cache = dotnet.findIndex((step) => step.name === 'NuGet cache');
+    const build = dotnet.findIndex((step) => step.name === 'dotnet build -warnaserror && dotnet test');
+    assert.ok(cache >= 0 && build > cache, 'the cache is restored before the build');
+    assert.match(dotnet[cache]!.uses ?? '', /^actions\/cache@[0-9a-f]{40}$/);
+    assert.match(
+      read('.github/workflows/ci.yml'),
+      /- name: NuGet cache\n.*\n\s+with:\n\s+path: \$\{\{ runner\.temp \}\}\/nuget\n\s+key: nuget-\$\{\{ hashFiles\('apps\/api\/Directory\.Packages\.props', 'apps\/api\/\*\*\/\*\.csproj'\) \}\}\n/,
+    );
+    assert.equal(dotnet[build]!.env?.NUGET_CACHE, '${{ runner.temp }}/nuget');
+    // Locally the same command keeps the packages in a Docker volume instead (no NUGET_CACHE): never in your own
+    // NuGet folder.
+    assert.match(dotnet[build]!.run ?? '', /--volume "\$\{NUGET_CACHE:-blog-ci-nuget\}:\/root\/\.nuget\/packages"/);
+  });
+
+  it('the pnpm store is cached by setup-node once pnpm exists', () => {
+    const node = ci.get('node')!;
+    const pnpm = node.findIndex((step) => step.name === 'pnpm from packageManager');
+    const cache = node.findIndex((step) => step.name === 'pnpm store cache');
+    assert.ok(pnpm >= 0 && cache > pnpm, 'the cache step comes after pnpm is installed');
+    assert.match(node[cache]!.uses ?? '', /^actions\/setup-node@[0-9a-f]{40}$/);
+    assert.match(read('.github/workflows/ci.yml'), /- name: pnpm store cache\n(?:.*\n){0,3}\s+cache: pnpm\n/);
+  });
+});

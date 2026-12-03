@@ -65,7 +65,7 @@ barely works at rest and the site stays up even if the API goes down.
 | `tooling/profile` | Generator of the profile README images (`assets/profile/`); run by the `profile.yml` Action. |
 | `tooling/agents` | Copies the skills to each agent and checks them (`pnpm agents:sync`, `pnpm agents:check`). |
 | `.agents/skills` | Agent skills (single source; `.claude/skills` and `.github/skills` are generated copies). General context: `AGENTS.md`. |
-| `.github/workflows` | `ci.yml` (everything in "How to verify", on every push and PR; on `master` it also publishes the images to GHCR), `deploy.yml` (deploys those images: staging after a green CI on `master`, production on a tag; [release guide](release-guide.md)), `dependabot-auto-merge.yml` and `profile.yml` (profile images, daily). |
+| `.github/workflows` | `ci.yml` (everything in "How to verify", on every push and PR; on `master` it also publishes the images to GHCR), `deploy.yml` (deploys those images: staging after a green CI on `master`, production on a tag; [release guide](release-guide.md)), `dependabot-auto-merge.yml` and `profile.yml` (profile images, daily). `PULL_REQUEST_TEMPLATE.md` and `dependabot.yml` sit next to them. |
 
 ## Local development
 
@@ -90,6 +90,39 @@ pnpm dev:admin          # http://localhost:5173/admin/
 # Public site
 pnpm build:web
 ```
+
+## Formatting and linting
+
+`pnpm install` also installs two git hooks (Husky). They run through Git's own shell, so they work the same from
+PowerShell, Git Bash or an editor:
+
+- **pre-commit** runs lint-staged on the staged files only (a few seconds): Prettier formats TypeScript, JavaScript,
+  Astro, JSON and YAML, ESLint lints TypeScript and JavaScript (it never rewrites code), and
+  `dotnet format whitespace` formats the staged C# of the API. A lint error stops the commit.
+- **commit-msg** requires a [Conventional Commit](https://www.conventionalcommits.org/) (`type(scope): summary`, see
+  `AGENTS.md`), checked by commitlint.
+
+| Tool | Config | Matches the current code |
+|---|---|---|
+| Editors | `.editorconfig` (+ `apps/api/.editorconfig` for C# analyzers) | UTF-8, LF, two spaces; four in C#; tabs in shell scripts and the Caddyfile |
+| Line endings | `.gitattributes` | `* text=auto eol=lf`; images, fonts, videos and PDFs are binary |
+| Prettier | `.prettierrc.json`, `.prettierignore` | 120 columns, single quotes (double in the compose files), trailing commas, `prettier-plugin-astro` |
+| ESLint | `eslint.config.mjs` | typescript-eslint recommended, without type information; `_name` marks an unused value |
+| commitlint | `commitlint.config.mjs` | `@commitlint/config-conventional`; summaries may start with a proper noun, body lines are not wrapped |
+| .NET analyzers | `AnalysisLevel` `11.0-recommended` in `apps/api/Directory.Build.props` | CI builds with `-warnaserror` |
+
+The existing code was not reformatted: a file is formatted the first time a commit touches it, and CI and
+`pnpm ci:local` check only the files a change touches ("How to verify"). Pending decisions (the
+rules stay off, or the files untouched, until the owner decides):
+
+- Prettier skips Markdown (it would realign every table) and CSS (the hand-aligned one-line rules of `tokens.css`).
+- .NET analyzer rules the code does not follow yet are lowered to suggestions in `apps/api/.editorconfig`: CA1001,
+  CA1305, CA1711, CA1848, CA1859, CA1861, CA1870, CA1873, CA2026. CA1707 (underscores in names) is off in the tests,
+  whose names are sentences.
+- Known findings that block a commit touching the file: ESLint `no-unused-vars` in `apps/admin/src/editor/commands.ts`
+  (`start` and `end`), `dotnet format whitespace` in `apps/api/src/Blog.Api/Cli/CommandLine.cs` (the switch
+  expression of `RunAsync`).
+- Astro components are formatted but not linted (no Astro ESLint plugin).
 
 ## Development with Docker
 
@@ -150,11 +183,41 @@ docker compose -f docker-compose.yml -f compose.local.yml --env-file local.env r
 
 ## How to verify
 
-The same as CI (`.github/workflows/ci.yml`, on every push and PR to `master`), from the repo root:
+One command runs the CI workflow's `node`, `dotnet` and `infra` jobs on your machine, with the same steps, commands and
+environment (`scripts/ci-local.ts`; `infra/test/ci-local.test.ts` fails if it and `.github/workflows/ci.yml` drift
+apart):
 
 ```bash
-# Node (typecheck, tests of every workspace + profile + skills + infra, admin build, skills in sync)
+pnpm ci:local               # node, dotnet and infra, in order; the exit code is 1 if any job failed
+pnpm ci:local node          # one job (or several: pnpm ci:local node infra)
+pnpm ci:local --list        # the steps, without running them
+```
+
+It runs each step with bash, like GitHub: Git Bash on Windows (found next to git), so it works the same from
+PowerShell. There it sets `MSYS_NO_PATHCONV=1`, without which Git Bash rewrites the Linux paths of `docker run`
+(`/src`, `$PWD/apps/api:/src:ro`) into Windows ones; set it yourself to run those commands by hand in Git Bash. The
+`dotnet` and `infra` jobs need Docker, and `infra` also needs `jq`; a job whose tools are missing fails up front,
+naming them. The `dotnet` job keeps the NuGet packages in the Docker volume `blog-ci-nuget` (CI caches them with
+`actions/cache`), never in your own NuGet folder. The `images` and `security` jobs stay in CI (image scans and publishing, the whole history and
+online advisories).
+
+Formatting and lint only look at the files changed against the base branch: committed on your branch since it left
+`origin/master`, plus uncommitted edits to tracked files (a new file counts once `git add`ed). In CI the base is the
+pull request's base or, on a push, the previous tip (`CHANGED_SINCE`).
+
+```bash
+pnpm format:check   # Prettier --check on the changed files
+pnpm lint           # ESLint on the changed TypeScript and JavaScript
+node scripts/changed-files.mjs dotnet-format   # dotnet format whitespace --verify-no-changes on the changed C# (Docker)
+```
+
+The same steps by hand, from the repo root:
+
+```bash
+# Node (format and lint of the changed files, typecheck, tests of every workspace + profile + skills + infra, admin
+# build, skills in sync)
 pnpm install --frozen-lockfile
+pnpm format:check && pnpm lint
 pnpm typecheck && pnpm test && pnpm --filter @blog/admin build && pnpm agents:check
 
 # API: in the dev target of its Dockerfile (SDK + the pinned ffmpeg 9.1), so the ffmpeg tests run too. The code is
@@ -185,7 +248,11 @@ a published fix); on a push to `master` it publishes each scanned image to GHCR 
 `ghcr.io/alanshalem/blog-<service>:sha-<commit>` (never overwritten), the images staging and production run. It
 looks for secrets in the whole history with gitleaks and runs `dotnet list package --vulnerable --include-transitive`
 with the pinned SDK. Dependabot (`.github/dependabot.yml`) proposes new versions of
-pnpm, NuGet, base images and actions every week. Every action is pinned by SHA and every image by digest.
+pnpm, NuGet, base images and actions every week, grouped and after a 7-day cooldown; it never proposes a Node major
+(`node` image, `@types/node`: moved by hand, together) nor FluentAssertions ≥ 8, AutoMapper ≥ 15 or ImageSharp ≥ 3
+(commercial licenses). Every action is pinned by SHA and every image by digest, tokens are
+read-only unless a job asks for more, and checkouts drop the token (`infra/test/workflow-security.test.ts`). A new
+push cancels the stale run of the same branch, the Node job caches the pnpm store and the .NET job the NuGet packages.
 
 On Windows the backup script tests are skipped (they are for Linux) and, without Developer Mode, so are the builder
 tests that create symlinks; in CI (Linux) they all run.

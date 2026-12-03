@@ -1,0 +1,26 @@
+# Editor settings for every file of the repo. They mirror the current code so saving a file changes nothing but the
+# line you edited; .gitattributes stores every text file with LF whatever the editor writes.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# C# keeps four spaces (XML project files keep the default two).
+[*.cs]
+indent_size = 4
+
+# Shell scripts and the Caddyfile are indented with tabs.
+[*.sh]
+indent_style = tab
+
+[Caddyfile]
+indent_style = tab
+
+# Two trailing spaces are a hard line break in Markdown (packages/markdown honors them).
+[*.md]
+trim_trailing_whitespace = false

@@ -32,7 +32,7 @@ Admin ─► API ─► SQLite ; publish ─► durable rebuild request ─► b
 | `packages/diagrams` | Mermaid runtime shared by the site (loaded only on pages with a diagram) and the admin preview (lazy) | TypeScript, Mermaid |
 | `packages/tokens` | Design tokens (`tokens.css`, the single source) and `.prose` styles | CSS |
 | `infra` | `docker-compose.yml` (VPS), `compose.dokploy.yml` (behind Dokploy's Traefik: production + staging), `compose.local.yml` + `local.env` (local prod copy), `compose.dev.yml`, `caddy/Caddyfile`, `backup.sh` / `restore.sh`, guard tests in `test/` | Docker, Caddy 2, Dokploy |
-| `.github` | project `README.md`, `workflows/ci.yml` (CI), `workflows/profile.yml` (profile images), `dependabot.yml` | GitHub Actions |
+| `.github` | project `README.md`, `workflows/ci.yml` (CI), `workflows/profile.yml` (profile images), `dependabot.yml`, `PULL_REQUEST_TEMPLATE.md` | GitHub Actions |
 | `tooling` | `dev-watch.ts` (polling watcher), `agents/` (skill sync + check), `profile/` (profile README SVG generator) | Node |
 | `docs/design` | `DESIGN-SYSTEM.md` (tokens live only in `packages/tokens`) | — |
 
@@ -47,6 +47,8 @@ pnpm install                      # commit pnpm-lock.yaml; Docker builds use --f
 pnpm test                         # every workspace (markdown, math, web, admin, builder) + test:profile/agents/infra
 pnpm typecheck                    # tsc / astro check
 pnpm agents:check                 # skill copies in sync
+pnpm format:check && pnpm lint    # Prettier and ESLint on the files changed against origin/master
+pnpm ci:local                     # the CI jobs node, dotnet and infra on your machine (scripts/ci-local.ts)
 cd apps/api && dotnet build -warnaserror && dotnet test   # --filter "Category!=Ffmpeg" skips the real-ffmpeg tests
 cd apps/api && dotnet run --project src/Blog.Api   # API on :5090
 pnpm dev:admin                    # http://localhost:5173/admin/ (proxies /api and /media to :5090)
@@ -73,11 +75,12 @@ tag → production (`alanshalem.com`) with the same images, rollback = the workf
 VPS operations step by step (every system on the VPS, a check per phase): `docs/vps-guide.md`. Releases (PR → staging → tag → production, hotfix, rollback, one-time setup): `docs/release-guide.md`.
 
 **How to verify = CI.** `.github/workflows/ci.yml` runs on every push and PR to `master` (read-only, actions pinned by
-SHA): jobs `node` (install, typecheck, `pnpm test`, admin build, `agents:check`), `dotnet` (`-warnaserror` build + all
-tests inside the `dev` target of `apps/api/Dockerfile`, real ffmpeg), `infra` (`docker compose config -q` for the three
+SHA): jobs `node` (install, Prettier and ESLint on the changed files, typecheck, `pnpm test`, admin build,
+`agents:check`), `dotnet` (`dotnet format` on the changed C#, `-warnaserror` build + all tests inside the `dev` target
+of `apps/api/Dockerfile`, real ffmpeg), `infra` (`docker compose config -q` for the three
 stacks, `caddy validate`), `images` (build the three production images, Trivy, publish to GHCR on `master`) and `security` (gitleaks over the full
-history, `pnpm audit --prod`, vulnerable NuGet packages). The same commands to run locally are in `docs/README.md`
-"How to verify"; the VPS runbook (deploy, update, rollback, backups, monitoring) is its "Operations" section.
+history, `pnpm audit --prod`, vulnerable NuGet packages). `pnpm ci:local` runs the `node`, `dotnet` and `infra` jobs locally with the same steps (a test
+keeps it equal to `ci.yml`); the commands are in `docs/README.md` "How to verify"; the VPS runbook (deploy, update, rollback, backups, monitoring) is its "Operations" section.
 
 ## Non-negotiable rules
 
@@ -139,7 +142,7 @@ history, `pnpm audit --prod`, vulnerable NuGet packages). The same commands to r
 ## Before you finish
 
 - [ ] Failing test first, now green; focused suite, then `pnpm test` / `pnpm typecheck` / `dotnet test` as touched; the
-      CI jobs you touched reproduced locally (README "How to verify").
+      CI jobs you touched reproduced locally (`pnpm ci:local`, README "How to verify").
 - [ ] Both languages covered (dictionary keys, `En` fields, routes); accessible names and keyboard path checked.
 - [ ] Infra changes run for real (Caddy validated, compose brought up), not only text-tested.
 - [ ] Docs that describe the change updated in the same commit (README, `DESIGN-SYSTEM.md`, skills + `node
@@ -149,7 +152,9 @@ history, `pnpm audit --prod`, vulnerable NuGet packages). The same commands to r
 ## Commits and review
 
 - Conventional Commits in English: `type(scope): summary` — scopes used: `api`, `web`, `admin`, `markdown`, `infra`,
-  `dev`, `a11y`, `i18n`, `ux`. Body bullets say what changed and why.
+  `dev`, `a11y`, `i18n`, `ux`. Body bullets say what changed and why. Git hooks (Husky) enforce it: commit-msg runs
+  commitlint, pre-commit formats and lints the staged files (README "Formatting and linting"). Pull requests follow
+  `.github/PULL_REQUEST_TEMPLATE.md`.
 - One task = one commit, small enough for native review (< ~2000 lines); risky work (schema/migrations, background
   jobs, infra/security) goes alone. Any split for review must compile and pass on its own.
 - Never commit, push or publish without the user's decision. Skill `commit-and-review`.

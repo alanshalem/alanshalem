@@ -84,7 +84,8 @@ all tests in the API dev image, real ffmpeg), **infra** (`docker compose config 
 **images** (builds the three production images from the VPS compose, scans them with Trivy and, on `master`, publishes
 them to GHCR as `blog-<service>:sha-<commit>`) and **security**
 (gitleaks over the full history, `pnpm audit --prod`, vulnerable NuGet packages). `.github/workflows/profile.yml` only
-refreshes the profile images. `.github/dependabot.yml` proposes npm, NuGet, Docker, compose and actions updates weekly.
+refreshes the profile images. `.github/dependabot.yml` proposes npm, NuGet, Docker, compose and actions updates weekly
+(grouped, 7-day cooldown; Node majors and forbidden licenses ignored).
 A red CI is a failed task, not a flaky one: reproduce it locally with the README commands.
 
 ## Delivery (build once, deploy many)

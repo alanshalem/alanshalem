@@ -1,5 +1,7 @@
 # Continuous integration: the same commands that are run by hand before committing (project README, "How to
 # verify"). One job per topic, in parallel; only the images job publishes (GHCR, master only), none uses repo secrets.
+# `pnpm ci:local` (scripts/ci-local.ts) runs the steps of the node, dotnet and infra jobs on your machine, and a test
+# (infra/test/ci-local.test.ts) fails if a step changes here and not there.
 name: CI
 
 on:
@@ -28,6 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0 # the base commit, to format-check and lint only the files the change touches
           persist-credentials: false
 
       # The Node of the production images (apps/builder/Dockerfile, the same as infra/caddy/Dockerfile: a test in
@@ -57,7 +60,26 @@ jobs:
           npm install -g "$corepack"
           corepack enable
 
+      # The pnpm store, cached by setup-node now that pnpm exists (the key is pnpm-lock.yaml): installs reuse the
+      # packages that did not change instead of downloading them again.
+      - name: pnpm store cache
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          cache: pnpm
+
       - run: pnpm install --frozen-lockfile
+
+      # Only the files changed against the base branch (the pull request's base, or the previous tip on a push): the
+      # existing code is not reformatted in bulk. scripts/changed-files.mjs falls back to origin/master.
+      - name: Prettier (files changed against the base branch)
+        run: pnpm format:check
+        env: &changed-since
+          CHANGED_SINCE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      - name: ESLint (files changed against the base branch)
+        run: pnpm lint
+        env: *changed-since
+
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm --filter @blog/admin build
@@ -70,6 +92,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0 # the base commit, to check the formatting of only the C# the change touches
           persist-credentials: false
 
       # The `dev` target of apps/api/Dockerfile: the SDK and ffmpeg 9.1 (SVT-AV1 + x264) pinned by digest, the same as
@@ -77,12 +100,31 @@ jobs:
       - name: API dev image (SDK + ffmpeg)
         run: docker build --target dev --tag blog-api-dev apps/api
 
+      # `dotnet format whitespace --verify-no-changes` on the C# changed against the base branch, with the SDK of the
+      # image (read-only mount, no restore needed). The runner's own Node runs the plain-JavaScript helper.
+      - name: dotnet format (C# changed against the base branch)
+        run: node scripts/changed-files.mjs dotnet-format
+        env: *changed-since
+
+      # The NuGet packages the restore downloads, kept between runs in a runner folder the build mounts (the key changes
+      # with the package versions; a near match is restored and topped up).
+      - name: NuGet cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/nuget
+          key: nuget-${{ hashFiles('apps/api/Directory.Packages.props', 'apps/api/**/*.csproj') }}
+          restore-keys: nuget-
+
       # The same command the README gives for your PC: the API mounted read-only and copied inside without bin/, obj/ or
       # the development database (nothing writes to the repo, and on Windows building on the mounted folder fails while
-      # copying files). --no-build: the tests run the same binaries that built without warnings.
+      # copying files). --no-build: the tests run the same binaries that built without warnings. The NuGet packages go
+      # to the cached folder in CI and to a Docker volume on your PC (ci:local), never to your own NuGet folder.
       - name: dotnet build -warnaserror && dotnet test
+        env:
+          NUGET_CACHE: ${{ runner.temp }}/nuget
         run: >-
-          docker run --rm --volume "$PWD/apps/api:/src:ro" blog-api-dev sh -euc
+          docker run --rm --volume "$PWD/apps/api:/src:ro" --volume "${NUGET_CACHE:-blog-ci-nuget}:/root/.nuget/packages"
+          blog-api-dev sh -euc
           'mkdir /tmp/api && tar -C /src --exclude=bin --exclude=obj --exclude=./src/Blog.Api/data -cf - . | tar -C /tmp/api -xf - &&
           cd /tmp/api && dotnet build -warnaserror && dotnet test --no-build'
 
