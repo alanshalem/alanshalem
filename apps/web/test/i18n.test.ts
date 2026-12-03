@@ -100,10 +100,16 @@ describe('ES | EN switcher', () => {
     ]);
   });
   it('without a translation: the other language home', () => {
-    assert.deepEqual(switcherLinks('es', { es: '/es/articulos/solo/' }).map((l) => l.href), ['/es/articulos/solo/', '/en/']);
+    assert.deepEqual(
+      switcherLinks('es', { es: '/es/articulos/solo/' }).map((l) => l.href),
+      ['/es/articulos/solo/', '/en/'],
+    );
   });
   it('accepts another fallback target (topic → the other language topics index)', () => {
-    assert.deepEqual(switcherLinks('en', { en: '/en/topics/net/' }, paths.tags).map((l) => l.href), ['/es/temas/', '/en/topics/net/']);
+    assert.deepEqual(
+      switcherLinks('en', { en: '/en/topics/net/' }, paths.tags).map((l) => l.href),
+      ['/es/temas/', '/en/topics/net/'],
+    );
   });
 });
 

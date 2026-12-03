@@ -49,7 +49,10 @@ describe('toBlogPost: body Markdown extensions in the post language', () => {
   });
   it('a lone image with a title is a figure with a caption, and still serves as the cover', () => {
     const post = toBlogPost(apiPost({ body: '![Faro](/media/faro.jpg "Faro de noche")' }));
-    assert.match(post.html, /^<figure><img src="\/media\/faro\.jpg" alt="Faro"[^>]*><figcaption>Faro de noche<\/figcaption><\/figure>$/);
+    assert.match(
+      post.html,
+      /^<figure><img src="\/media\/faro\.jpg" alt="Faro"[^>]*><figcaption>Faro de noche<\/figcaption><\/figure>$/,
+    );
     assert.equal(post.cover.kind === 'image' && post.cover.src, '/media/faro.jpg');
   });
   it('smart typography: quotes, dashes and ellipses, never inside code', () => {
@@ -84,7 +87,11 @@ describe('toBlogPost: standard body headings ("## section, ### subsection")', ()
     const toc = postsModule.tocEntries(toBlogPost(apiPost({ body })).headings);
     assert.deepEqual(
       toc.map(({ level, id }) => [level, id]),
-      [[2, 'intro'], [2, 'seccion'], [3, 'subseccion']],
+      [
+        [2, 'intro'],
+        [2, 'seccion'],
+        [3, 'subseccion'],
+      ],
     );
   });
 });
@@ -108,15 +115,27 @@ describe('posts and topics per language', () => {
   const en1 = toBlogPost(apiPost({ id: 'c', slug: 'c', lang: 'en', tags: ['Performance'] }));
 
   it('postsIn filters by language without changing the order', () => {
-    assert.deepEqual(postsIn([es1, en1, es2], 'es').map((p) => p.slug), ['a', 'b']);
-    assert.deepEqual(postsIn([es1, en1, es2], 'en').map((p) => p.slug), ['c']);
+    assert.deepEqual(
+      postsIn([es1, en1, es2], 'es').map((p) => p.slug),
+      ['a', 'b'],
+    );
+    assert.deepEqual(
+      postsIn([es1, en1, es2], 'en').map((p) => p.slug),
+      ['c'],
+    );
   });
   it('tagsOf: the topics of those posts, by count and then by name', () => {
     assert.deepEqual(
       tagsOf([es1, es2]).map(({ tag, posts }) => [tag.slug, posts.length]),
-      [['net', 2], ['rendimiento', 1]],
+      [
+        ['net', 2],
+        ['rendimiento', 1],
+      ],
     );
-    assert.deepEqual(tagsOf([en1]).map(({ tag }) => tag.name), ['Performance']);
+    assert.deepEqual(
+      tagsOf([en1]).map(({ tag }) => tag.name),
+      ['Performance'],
+    );
   });
 });
 
@@ -147,13 +166,19 @@ describe('postsByYear: archive grouped by year in the site time zone', () => {
     const posts = [at('c', '2027-03-01T12:00:00Z'), at('b', '2026-06-01T12:00:00Z'), at('a', '2026-02-01T12:00:00Z')];
     assert.deepEqual(
       postsModule.postsByYear(posts).map(({ year, posts: inYear }) => [year, inYear.map((p) => p.slug)]),
-      [[2027, ['c']], [2026, ['b', 'a']]],
+      [
+        [2027, ['c']],
+        [2026, ['b', 'a']],
+      ],
     );
   });
 
   it('a post published on New Year’s Eve night in Buenos Aires belongs to the old year', () => {
     // 2027-01-01 02:30 UTC = 2026-12-31 23:30 in America/Argentina/Buenos_Aires.
-    assert.deepEqual(postsModule.postsByYear([at('x', '2027-01-01T02:30:00Z')]).map(({ year }) => year), [2026]);
+    assert.deepEqual(
+      postsModule.postsByYear([at('x', '2027-01-01T02:30:00Z')]).map(({ year }) => year),
+      [2026],
+    );
   });
 
   it('no posts, no years', () => {
@@ -166,7 +191,10 @@ describe('readNextFor: the newest other posts in the same language', () => {
   const all = [post('a', 'es'), post('x', 'en'), post('b', 'es'), post('c', 'es'), post('d', 'es'), post('e', 'es')];
 
   it('skips the post itself and other languages, and keeps at most 3 in order', () => {
-    assert.deepEqual(postsModule.readNextFor(all, all[2]!).map((p) => p.slug), ['a', 'c', 'd']);
+    assert.deepEqual(
+      postsModule.readNextFor(all, all[2]!).map((p) => p.slug),
+      ['a', 'c', 'd'],
+    );
     assert.deepEqual(postsModule.readNextFor(all, all[1]!), []);
   });
 });
@@ -179,8 +207,14 @@ describe('homeSections: featured, latest row, numbered list and topics of the ho
   it('the newest is featured, the next 3 form the row and the next 4 the list, with no repeats', () => {
     const { featured, latest, more, topics } = postsModule.homeSections(many);
     assert.equal(featured?.slug, 'p0');
-    assert.deepEqual(latest.map((p) => p.slug), ['p1', 'p2', 'p3']);
-    assert.deepEqual(more.map((p) => p.slug), ['p4', 'p5', 'p6', 'p7']);
+    assert.deepEqual(
+      latest.map((p) => p.slug),
+      ['p1', 'p2', 'p3'],
+    );
+    assert.deepEqual(
+      more.map((p) => p.slug),
+      ['p4', 'p5', 'p6', 'p7'],
+    );
     assert.equal(topics.length, 8);
   });
 

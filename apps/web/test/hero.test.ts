@@ -2,7 +2,14 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import * as heroModule from '../src/lib/hero.ts';
-import { localizeHeroImage, orderHeroImages, resolveHero, toHeroSlide, type ApiHeroImage, type HeroSlide } from '../src/lib/hero.ts';
+import {
+  localizeHeroImage,
+  orderHeroImages,
+  resolveHero,
+  toHeroSlide,
+  type ApiHeroImage,
+  type HeroSlide,
+} from '../src/lib/hero.ts';
 import {
   HERO_ELEMENT_IDS,
   HERO_PLAYING_CLASS,
@@ -32,8 +39,14 @@ const heroVideo = (n: number, overrides: Partial<ApiHeroImage> = {}): ApiHeroIma
 describe('orderHeroImages: the gallery goes by ascending createdAt', () => {
   it('oldest first, without mutating the input', () => {
     const input = [heroImage(3), heroImage(1), heroImage(2)];
-    assert.deepEqual(orderHeroImages(input).map((h) => h.id), ['h1', 'h2', 'h3']);
-    assert.deepEqual(input.map((h) => h.id), ['h3', 'h1', 'h2']);
+    assert.deepEqual(
+      orderHeroImages(input).map((h) => h.id),
+      ['h1', 'h2', 'h3'],
+    );
+    assert.deepEqual(
+      input.map((h) => h.id),
+      ['h3', 'h1', 'h2'],
+    );
   });
 });
 
@@ -189,11 +202,7 @@ describe('index picker (pure function)', () => {
 
   it('without a valid last seen one (first visit, empty storage or a smaller gallery) it picks among all', () => {
     for (const last of [NaN, -1, 7, 4]) {
-      assert.deepEqual(
-        new Set(RANDOMS.map((r) => pickHeroIndex(4, last, r))),
-        new Set([0, 1, 2, 3]),
-        `last=${last}`,
-      );
+      assert.deepEqual(new Set(RANDOMS.map((r) => pickHeroIndex(4, last, r))), new Set([0, 1, 2, 3]), `last=${last}`);
     }
   });
 
@@ -314,7 +323,8 @@ function runRotation(slides: HeroSlide[], storage: object, viewer: Viewer = {}) 
 }
 
 /** What the button shows: the CSS shows "❚❚ Pause" with the state class and "▶ Play" without it. */
-const toggleLabel = (toggle: FakeToggle): 'pause' | 'play' => (toggle.classes.has(HERO_PLAYING_CLASS) ? 'pause' : 'play');
+const toggleLabel = (toggle: FakeToggle): 'pause' | 'play' =>
+  toggle.classes.has(HERO_PLAYING_CLASS) ? 'pause' : 'play';
 
 const slides = [1, 2, 3].map((n) => toHeroSlide(heroImage(n)));
 

@@ -78,7 +78,7 @@ describe('media guard: a failing image or video never looks broken', () => {
     assert.equal(hero.style.display, 'none');
   });
 
-  it('ignores errors that are not from media (scripts, links) and a <picture>\'s <source>', () => {
+  it("ignores errors that are not from media (scripts, links) and a <picture>'s <source>", () => {
     const script = element('SCRIPT');
     const picture = element('PICTURE');
     const source = element('SOURCE', picture);

@@ -30,7 +30,11 @@ describe('rssXml: one feed per language', () => {
     assert.match(xml, /<atom:link href="https:\/\/blog\.test\/en\/rss\.xml" rel="self"/);
   });
   it('a CSS stylesheet of the language to view it in a browser (feed readers ignore it)', () => {
-    assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<?xml-stylesheet type="text/css" href="/en/rss.css"?>\n<rss '));
+    assert.ok(
+      xml.startsWith(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<?xml-stylesheet type="text/css" href="/en/rss.css"?>\n<rss ',
+      ),
+    );
   });
   it('items with the language absolute URL, escaped text and absolute body URLs', () => {
     assert.match(xml, /<link>https:\/\/blog\.test\/en\/articles\/hello\/<\/link>/);
@@ -68,8 +72,14 @@ describe('rssStylesheet: the feed readable in a browser', () => {
   it('starts from the site tokens and explains what it is, in the feed language', () => {
     const es = rssStylesheet('es', TOKENS);
     assert.ok(es.startsWith(TOKENS));
-    assert.match(es, /content: "Esto es un feed RSS: copiá la dirección de esta página en tu lector de feeds para recibir los artículos nuevos\.";/);
-    assert.match(rssStylesheet('en', TOKENS), /content: "This is an RSS feed: copy this page's address into your feed reader to get new articles\.";/);
+    assert.match(
+      es,
+      /content: "Esto es un feed RSS: copiá la dirección de esta página en tu lector de feeds para recibir los artículos nuevos\.";/,
+    );
+    assert.match(
+      rssStylesheet('en', TOKENS),
+      /content: "This is an RSS feed: copy this page's address into your feed reader to get new articles\.";/,
+    );
   });
 
   it('shows each article title, date and summary; hides the full HTML and the technical data', () => {

@@ -81,7 +81,8 @@ export const switcherLinks = (
   current: Lang,
   alternates: Alternates,
   fallback: (lang: Lang) => string = paths.home,
-): LanguageLink[] => LANGS.map((lang) => ({ lang, href: alternates[lang] ?? fallback(lang), current: lang === current }));
+): LanguageLink[] =>
+  LANGS.map((lang) => ({ lang, href: alternates[lang] ?? fallback(lang), current: lang === current }));
 
 /**
  * <link rel="alternate" hreflang> (and its sitemap counterpart): only when the page exists in every language;
@@ -112,7 +113,8 @@ const es = {
   // Accessible name of the RSS link: starts with the visible text (WCAG 2.5.3) and says what it is.
   rssLabel: 'RSS: feed de artículos nuevos',
   // What reads above the feed when opened in a browser (lib/feeds.ts, rssStylesheet).
-  rssIntro: 'Esto es un feed RSS: copiá la dirección de esta página en tu lector de feeds para recibir los artículos nuevos.',
+  rssIntro:
+    'Esto es un feed RSS: copiá la dirección de esta página en tu lector de feeds para recibir los artículos nuevos.',
   home: 'Inicio',
   contact: 'Contacto',
   explore: 'Explorar',
@@ -241,7 +243,10 @@ export function navCurrent(currentPath: string, href: string): 'page' | 'true' |
 
 // One formatter per language, built once: Intl.DateTimeFormat is costly to build and every card uses it.
 const DATE_FORMATTERS = Object.fromEntries(
-  LANGS.map((lang) => [lang, new Intl.DateTimeFormat(LOCALES[lang].intl, { dateStyle: 'long', timeZone: SITE_TIME_ZONE })]),
+  LANGS.map((lang) => [
+    lang,
+    new Intl.DateTimeFormat(LOCALES[lang].intl, { dateStyle: 'long', timeZone: SITE_TIME_ZONE }),
+  ]),
 ) as Record<Lang, Intl.DateTimeFormat>;
 
 export const formatDate = (lang: Lang, date: Date): string => DATE_FORMATTERS[lang].format(date);

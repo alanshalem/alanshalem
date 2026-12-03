@@ -81,10 +81,7 @@ export function contactLinks(settings: SiteSettings): Array<{ label: string; hre
   return links.filter((link): link is { label: string; href: string } => Boolean(link.href));
 }
 
-const getApiSettings = oncePerBuild(() =>
-  getInternal<ApiSettings>('/api/internal/settings', 'the site settings'),
-);
+const getApiSettings = oncePerBuild(() => getInternal<ApiSettings>('/api/internal/settings', 'the site settings'));
 
 /** One request per build for both languages; each page resolves its own. */
-export const getSettings = async (lang: Lang): Promise<SiteSettings> =>
-  toSiteSettings(await getApiSettings(), lang);
+export const getSettings = async (lang: Lang): Promise<SiteSettings> => toSiteSettings(await getApiSettings(), lang);

@@ -32,10 +32,13 @@ describe('oncePerBuild', () => {
 
   it('in development a failure is not cached: the next call tries again', async () => {
     let fail = true;
-    const get = oncePerBuild(async () => {
-      if (fail) throw new Error('API down');
-      return 'ok';
-    }, () => true);
+    const get = oncePerBuild(
+      async () => {
+        if (fail) throw new Error('API down');
+        return 'ok';
+      },
+      () => true,
+    );
 
     await assert.rejects(get(), /API down/);
     fail = false;

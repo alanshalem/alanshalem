@@ -27,7 +27,10 @@ function block(start: string): string {
 
 /** Lines that are directives (no comments), so an explanation is never mistaken for the rule. */
 const directives = (text: string): string[] =>
-  text.split('\n').map((line) => line.trim()).filter((line) => line !== '' && !line.startsWith('#'));
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line !== '' && !line.startsWith('#'));
 
 /** The directives of `text` joined back into text, for multi-line patterns. */
 const directiveText = (text: string): string => directives(text).join('\n');
@@ -38,12 +41,22 @@ test('/api/internal answers 404 inside handle /api/*, before the reverse_proxy',
   assert.ok(directives(api).includes('respond @internal 404'), 'respond @internal 404 missing inside handle /api/*');
   // Directives are searched at the start of a line: the block's comments also mention reverse_proxy.
   const directive = (name: string): number => api.search(new RegExp(String.raw`^\s*${name}\b`, 'm'));
-  assert.ok(directive('respond @internal 404') >= 0 && directive('respond @internal 404') < directive('reverse_proxy'), 'the 404 must come before the proxy');
-  assert.ok(!directives(caddy.slice(0, caddy.indexOf(block('handle /api/* {')))).some((line) => line.includes('respond @internal')));
+  assert.ok(
+    directive('respond @internal 404') >= 0 && directive('respond @internal 404') < directive('reverse_proxy'),
+    'the 404 must come before the proxy',
+  );
+  assert.ok(
+    !directives(caddy.slice(0, caddy.indexOf(block('handle /api/* {')))).some((line) =>
+      line.includes('respond @internal'),
+    ),
+  );
 });
 
 test('the admin allows blob: previews and /media is cached forever and allows video', () => {
-  assert.match(directiveText(block('handle_path /admin/* {')), /img-src 'self' data: blob: https:; media-src 'self' blob:/);
+  assert.match(
+    directiveText(block('handle_path /admin/* {')),
+    /img-src 'self' data: blob: https:; media-src 'self' blob:/,
+  );
   const media = directiveText(block('handle_path /media/* {'));
   assert.match(media, /max-age=31536000, immutable/);
   assert.match(media, /media-src 'self'/);
@@ -59,13 +72,20 @@ test('admin: hashed assets are cached forever and the rest (the SPA index.html) 
   // not overlap, so the order no longer matters.
   assert.ok(admin.includes('@html not path /assets/*'));
   assert.ok(admin.includes('header @html Cache-Control "no-cache"'));
-  assert.deepEqual(admin.filter((line) => /^header Cache-Control\b/.test(line)), [], 'no Cache-Control without a matcher in the admin');
+  assert.deepEqual(
+    admin.filter((line) => /^header Cache-Control\b/.test(line)),
+    [],
+    'no Cache-Control without a matcher in the admin',
+  );
 });
 
 test('admin: served precompressed (br/gzip made when building the image), without compressing on every request', () => {
   const admin = block('handle_path /admin/* {');
   assert.match(directiveText(admin), /file_server \{\s*precompressed br gzip\s*\}/);
-  assert.ok(!directives(admin).some((line) => line.startsWith('encode')), 'with the .br/.gz already made, encode is redundant');
+  assert.ok(
+    !directives(admin).some((line) => line.startsWith('encode')),
+    'with the .br/.gz already made, encode is redundant',
+  );
   // Without the .br/.gz files, `precompressed` compresses nothing: the image has to generate them with the same
   // function the builder uses for the site.
   const dockerfile = readFileSync(new URL('../../../infra/caddy/Dockerfile', import.meta.url), 'utf8');
@@ -79,10 +99,17 @@ test('error responses (404 of /media, /_astro or pages) are never cached and car
   assert.ok(topLevel.includes('header Cache-Control "no-store"'), 'a 404 inherited the immutable of /media or /_astro');
   // Error routes do not go through the site directives: the security headers come from a snippet both import.
   assert.ok(topLevel.includes('import security'));
-  assert.match(caddy, /^\{\$SITE_ADDRESS:localhost\} \{\n\timport security$/m, 'the site imports the snippet as its first directive');
+  assert.match(
+    caddy,
+    /^\{\$SITE_ADDRESS:localhost\} \{\n\timport security$/m,
+    'the site imports the snippet as its first directive',
+  );
   const security = directives(block('(security) {'));
   for (const header of ['Strict-Transport-Security', 'X-Content-Type-Options', 'X-Frame-Options', '-Server']) {
-    assert.ok(security.some((line) => line.startsWith(header)), header);
+    assert.ok(
+      security.some((line) => line.startsWith(header)),
+      header,
+    );
   }
 });
 
@@ -95,7 +122,8 @@ test('/api/admin/* is never stored in any cache, even if the API sends its own C
 
 test('API health check: usable a few seconds after starting and without flapping on one failed check', () => {
   const proxy = directives(block('reverse_proxy api:8080 {'));
-  const value = (name: string): string | undefined => proxy.find((line) => line.startsWith(`${name} `))?.split(/\s+/)[1];
+  const value = (name: string): string | undefined =>
+    proxy.find((line) => line.startsWith(`${name} `))?.split(/\s+/)[1];
   assert.equal(value('health_uri'), '/api/health');
   // With 30 s, if the first check failed while the API was starting, /api answered 503 for ~30 s.
   assert.equal(value('health_interval'), '2s');
@@ -118,8 +146,10 @@ test('the root redirects by the browser language: English → /en/, otherwise �
   assert.equal(english, String.raw`(?i)^\s*en\b`);
   // The same expression in JS (Go's `(?i)` = the i flag) to pin what goes in and what does not.
   const prefersEnglish = new RegExp((english ?? '').replace(/^\(\?i\)/, ''), 'i');
-  for (const header of ['en', 'en-US,en;q=0.9', ' EN-gb', 'en;q=0.8,es']) assert.ok(prefersEnglish.test(header), header);
-  for (const header of ['english-fake', 'eng', 'es-AR,en;q=0.9', 'fr,en']) assert.ok(!prefersEnglish.test(header), header);
+  for (const header of ['en', 'en-US,en;q=0.9', ' EN-gb', 'en;q=0.8,es'])
+    assert.ok(prefersEnglish.test(header), header);
+  for (const header of ['english-fake', 'eng', 'es-AR,en;q=0.9', 'fr,en'])
+    assert.ok(!prefersEnglish.test(header), header);
   assert.match(root, /^redir @english \/en\/ 302$/m);
   // `redir /es/ 302` does NOT work: Caddy takes /es/ as a path matcher, not as the target. It needs the wildcard.
   assert.match(root, /^redir \* \/es\/ 302$/m);
@@ -131,7 +161,11 @@ test('a missing admin asset gives a 404, not the SPA index.html with an immutabl
   const admin = directiveText(block('handle_path /admin/* {'));
   // `try_files` does NOT accept a matcher (Caddy takes `@x` as one more file and still falls into index.html): it
   // takes a `rewrite` with a matcher that excludes /assets/* and whatever does exist.
-  assert.match(admin, /@spa \{\s*not path \/assets\/\*\s*not file\s*\}/, '@spa matcher: not /assets/* and the file does not exist');
+  assert.match(
+    admin,
+    /@spa \{\s*not path \/assets\/\*\s*not file\s*\}/,
+    '@spa matcher: not /assets/* and the file does not exist',
+  );
   assert.match(admin, /^rewrite @spa \/index\.html$/m);
   assert.doesNotMatch(admin, /^try_files\b/m, 'no try_files (it does not accept a matcher)');
 });
@@ -149,7 +183,10 @@ test('404 by the URL language; without a prefix, by the browser language with th
   // @english as the root redirect), otherwise the main one. The rewrites of one block are mutually exclusive and Caddy
   // tries the path ones first, then the one with a matcher, then `*`: that one is the rest.
   assert.ok(notFound.includes(`rewrite @english ${paths.notFound('en')}`), 'unprefixed + English → the English 404');
-  assert.ok(notFound.includes(`rewrite * ${paths.notFound(DEFAULT_LANG)}`), 'unprefixed otherwise → the main language 404');
+  assert.ok(
+    notFound.includes(`rewrite * ${paths.notFound(DEFAULT_LANG)}`),
+    'unprefixed otherwise → the main language 404',
+  );
   const rewrites = notFound.filter((line) => line.startsWith('rewrite '));
   assert.equal(rewrites.length, LANGS.length + 2);
   assert.ok(!rewrites.some((line) => line.endsWith(' /404.html')), 'the bilingual /404.html is never served');

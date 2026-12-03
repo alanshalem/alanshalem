@@ -51,7 +51,8 @@ export interface BlogPost {
 const TOC_MAX_LEVEL = 3;
 
 /** The body headings that go into the side table of contents, in order. */
-export const tocEntries = (headings: readonly Heading[]): Heading[] => headings.filter((heading) => heading.level <= TOC_MAX_LEVEL);
+export const tocEntries = (headings: readonly Heading[]): Heading[] =>
+  headings.filter((heading) => heading.level <= TOC_MAX_LEVEL);
 
 /** A post's public route: its language sets the prefix and the segment (/es/articulos/, /en/articles/). */
 export const postPath = (post: Pick<BlogPost, 'lang' | 'slug'>): string => paths.post(post.lang, post.slug);
@@ -102,16 +103,15 @@ export function toBlogPost(apiPost: ApiPost): BlogPost {
 
 async function loadPosts(): Promise<BlogPost[]> {
   const apiPosts = await getInternal<ApiPost[]>('/api/internal/posts', 'the published posts');
-  return apiPosts
-    .map(toBlogPost)
-    .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
+  return apiPosts.map(toBlogPost).sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
 }
 
 /** Every published post in every language, newest first. */
 export const getPosts: () => Promise<BlogPost[]> = oncePerBuild(loadPosts);
 
 /** The posts of one language, in the same order. */
-export const postsIn = (posts: readonly BlogPost[], lang: Lang): BlogPost[] => posts.filter((post) => post.lang === lang);
+export const postsIn = (posts: readonly BlogPost[], lang: Lang): BlogPost[] =>
+  posts.filter((post) => post.lang === lang);
 
 /** "Keep reading" under a post: how many of the newest posts of its language it suggests. */
 const READ_NEXT_COUNT = 3;

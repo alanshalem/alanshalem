@@ -55,18 +55,16 @@ const proseHtml = responsiveProseHtml(post.html, await getMediaIndex());
   <header class="article-hero">
     <CoverMedia cover={post.cover} ratio="hero" eager />
     <div class="article-hero-body">
-      {
-        post.tags.length > 0 && (
-          <p class="eyebrow">
-            {post.tags.map((tag, i) => (
-              <>
-                {i > 0 && ' · '}
-                <a href={paths.tag(lang, tag.slug)}>{tag.name}</a>
-              </>
-            ))}
-          </p>
-        )
-      }
+      {post.tags.length > 0 && (
+        <p class="eyebrow">
+          {post.tags.map((tag, i) => (
+            <>
+              {i > 0 && ' · '}
+              <a href={paths.tag(lang, tag.slug)}>{tag.name}</a>
+            </>
+          ))}
+        </p>
+      )}
       <h1>{post.title}</h1>
       {post.description && <p class="article-dek">{post.description}</p>}
       <p class="meta">
@@ -76,66 +74,58 @@ const proseHtml = responsiveProseHtml(post.html, await getMediaIndex());
     </div>
   </header>
 
-  {
-    image?.alt && (
-      // The text is the cover's alt, which the screen reader already read on the image: the strip is visual only.
-      <aside class="image-strip" aria-hidden="true">
-        <span class="eyebrow">{t.aboutImage}</span>
-        <span>{image.alt}</span>
-      </aside>
-    )
-  }
+  {image?.alt && (
+    // The text is the cover's alt, which the screen reader already read on the image: the strip is visual only.
+    <aside class="image-strip" aria-hidden="true">
+      <span class="eyebrow">{t.aboutImage}</span>
+      <span>{image.alt}</span>
+    </aside>
+  )}
 
   <div class="paper reading">
     <div class="reading-grid">
-      {
-        toc.length > 1 && (
-          <nav class="toc" aria-label={t.tocNav}>
-            <p class="toc-label">{t.tocLabel}</p>
-            <ol>
-              {toc.map((heading) => (
-                <li class={`toc-level-${heading.level}`}>
-                  <a href={`#${heading.id}`}>{heading.text}</a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        )
-      }
+      {toc.length > 1 && (
+        <nav class="toc" aria-label={t.tocNav}>
+          <p class="toc-label">{t.tocLabel}</p>
+          <ol>
+            {toc.map((heading) => (
+              <li class={`toc-level-${heading.level}`}>
+                <a href={`#${heading.id}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
       <article class="prose" set:html={proseHtml} />
       {hasDiagram(post.html) && <Diagrams />}
-      {
-        post.tags.length > 0 && (
-          <footer class="end-matter">
-            <p class="end-label">{t.topics}</p>
-            <ul class="tag-list">
-              {post.tags.map((tag) => (
-                <li>
-                  <a href={paths.tag(lang, tag.slug)}>{tag.name}</a>
-                </li>
-              ))}
-            </ul>
-          </footer>
-        )
-      }
+      {post.tags.length > 0 && (
+        <footer class="end-matter">
+          <p class="end-label">{t.topics}</p>
+          <ul class="tag-list">
+            {post.tags.map((tag) => (
+              <li>
+                <a href={paths.tag(lang, tag.slug)}>{tag.name}</a>
+              </li>
+            ))}
+          </ul>
+        </footer>
+      )}
     </div>
   </div>
 
-  {
-    readNext.length > 0 && (
-      <section class="section" aria-labelledby="read-next-title">
-        <div class="section-head">
-          <h2 id="read-next-title">{t.readNext}</h2>
-          <a href={paths.posts(lang)}>{t.allPosts}</a>
-        </div>
-        <div class="card-grid card-grid--row">
-          {readNext.map((other) => (
-            <PostCard post={other} />
-          ))}
-        </div>
-      </section>
-    )
-  }
+  {readNext.length > 0 && (
+    <section class="section" aria-labelledby="read-next-title">
+      <div class="section-head">
+        <h2 id="read-next-title">{t.readNext}</h2>
+        <a href={paths.posts(lang)}>{t.allPosts}</a>
+      </div>
+      <div class="card-grid card-grid--row">
+        {readNext.map((other) => (
+          <PostCard post={other} />
+        ))}
+      </div>
+    </section>
+  )}
 </BaseLayout>
 
 <script>
