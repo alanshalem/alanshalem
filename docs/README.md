@@ -91,6 +91,38 @@ pnpm dev:admin          # http://localhost:5173/admin/
 pnpm build:web
 ```
 
+## Formatting and linting
+
+`pnpm install` also installs two git hooks (Husky). They run through Git's own shell, so they work the same from
+PowerShell, Git Bash or an editor:
+
+- **pre-commit** runs lint-staged on the staged files only (a few seconds): Prettier formats TypeScript, JavaScript,
+  Astro, JSON and YAML, ESLint lints TypeScript and JavaScript (it never rewrites code), and
+  `dotnet format whitespace` formats the staged C# of the API. A lint error stops the commit.
+- **commit-msg** requires a [Conventional Commit](https://www.conventionalcommits.org/) (`type(scope): summary`, see
+  `AGENTS.md`), checked by commitlint.
+
+| Tool | Config | Matches the current code |
+|---|---|---|
+| Editors | `.editorconfig` (+ `apps/api/.editorconfig` for C# analyzers) | UTF-8, LF, two spaces; four in C#; tabs in shell scripts and the Caddyfile |
+| Line endings | `.gitattributes` | `* text=auto eol=lf`; images, fonts, videos and PDFs are binary |
+| Prettier | `.prettierrc.json`, `.prettierignore` | 120 columns, single quotes (double in the compose files), trailing commas, `prettier-plugin-astro` |
+| ESLint | `eslint.config.mjs` | typescript-eslint recommended, without type information; `_name` marks an unused value |
+| commitlint | `commitlint.config.mjs` | `@commitlint/config-conventional`; summaries may start with a proper noun, body lines are not wrapped |
+| .NET analyzers | `AnalysisLevel` `11.0-recommended` in `apps/api/Directory.Build.props` | CI builds with `-warnaserror` |
+
+The existing code was not reformatted: a file is formatted the first time a commit touches it. Pending decisions (the
+rules stay off, or the files untouched, until the owner decides):
+
+- Prettier skips Markdown (it would realign every table) and CSS (the hand-aligned one-line rules of `tokens.css`).
+- .NET analyzer rules the code does not follow yet are lowered to suggestions in `apps/api/.editorconfig`: CA1001,
+  CA1305, CA1711, CA1848, CA1859, CA1861, CA1870, CA1873, CA2026. CA1707 (underscores in names) is off in the tests,
+  whose names are sentences.
+- Known findings that block a commit touching the file: ESLint `no-unused-vars` in `apps/admin/src/editor/commands.ts`
+  (`start` and `end`), `dotnet format whitespace` in `apps/api/src/Blog.Api/Cli/CommandLine.cs` (the switch
+  expression of `RunAsync`).
+- Astro components are formatted but not linted (no Astro ESLint plugin).
+
 ## Development with Docker
 
 No .NET, Node or ffmpeg to install: only Docker. From the repo root:

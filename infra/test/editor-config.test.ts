@@ -38,7 +38,20 @@ describe('.gitattributes', () => {
   });
 
   it('marks every binary format the repo stores or may store as binary', () => {
-    for (const extension of ['png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'ico', 'woff', 'woff2', 'mp4', 'webm', 'pdf']) {
+    for (const extension of [
+      'png',
+      'jpg',
+      'jpeg',
+      'gif',
+      'webp',
+      'avif',
+      'ico',
+      'woff',
+      'woff2',
+      'mp4',
+      'webm',
+      'pdf',
+    ]) {
       assert.ok(rules.includes(`*.${extension} binary`), `*.${extension} binary`);
     }
   });

@@ -5,5 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <Deterministic>true</Deterministic>
+    <!-- The recommended .NET analyzers, pinned to the SDK major so an SDK update adds no rule by surprise. CI builds
+         with -warnaserror; rules the code does not follow yet are lowered in .editorconfig. -->
+    <AnalysisLevel>11.0-recommended</AnalysisLevel>
   </PropertyGroup>
 </Project>

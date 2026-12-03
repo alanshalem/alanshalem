@@ -1,0 +1,15 @@
+# Prettier formats only staged files (lint-staged) and, in CI, only the files changed against the base branch.
+# It also skips everything in .gitignore.
+
+# Generated: written by tools, never by hand.
+pnpm-lock.yaml
+assets/
+.claude/skills/
+.github/skills/
+tooling/profile/fonts/
+apps/api/.config/
+
+# Not formatted for now: the current files keep a hand-made layout Prettier would rewrite (aligned Markdown tables,
+# one-line CSS rules with double quotes). Listed in docs/README.md, "Formatting and linting", for a later decision.
+*.md
+*.css

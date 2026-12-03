@@ -1,0 +1,2 @@
+# The commit message must be a Conventional Commit (commitlint.config.mjs).
+commitlint --edit "$1"
