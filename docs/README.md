@@ -194,8 +194,11 @@ pnpm ci:local --list        # the steps, without running them
 ```
 
 It runs each step with bash, like GitHub: Git Bash on Windows (found next to git), so it works the same from
-PowerShell. The `dotnet` and `infra` jobs need Docker, and `infra` also needs `jq`; a job whose tools are missing fails
-up front, naming them. The `images` and `security` jobs stay in CI (image scans and publishing, the whole history and
+PowerShell. There it sets `MSYS_NO_PATHCONV=1`, without which Git Bash rewrites the Linux paths of `docker run`
+(`/src`, `$PWD/apps/api:/src:ro`) into Windows ones; set it yourself to run those commands by hand in Git Bash. The
+`dotnet` and `infra` jobs need Docker, and `infra` also needs `jq`; a job whose tools are missing fails up front,
+naming them. The `dotnet` job keeps the NuGet packages in the Docker volume `blog-ci-nuget` (CI caches them with
+`actions/cache`), never in your own NuGet folder. The `images` and `security` jobs stay in CI (image scans and publishing, the whole history and
 online advisories).
 
 Formatting and lint only look at the files changed against the base branch: committed on your branch since it left
@@ -247,7 +250,7 @@ looks for secrets in the whole history with gitleaks and runs `dotnet list packa
 with the pinned SDK. Dependabot (`.github/dependabot.yml`) proposes new versions of
 pnpm, NuGet, base images and actions every week. Every action is pinned by SHA and every image by digest, tokens are
 read-only unless a job asks for more, and checkouts drop the token (`infra/test/workflow-security.test.ts`). A new
-push cancels the stale run of the same branch, and the Node job caches the pnpm store.
+push cancels the stale run of the same branch, the Node job caches the pnpm store and the .NET job the NuGet packages.
 
 On Windows the backup script tests are skipped (they are for Linux) and, without Developer Mode, so are the builder
 tests that create symlinks; in CI (Linux) they all run.

@@ -204,7 +204,7 @@ describe('ci:local mirrors the CI workflow', () => {
   });
 });
 
-describe('CI checks only the files changed against the base branch', () => {
+describe('CI checks only the changed files and caches what it downloads', () => {
   it('format and lint steps get the base commit, and their checkouts have the history to find it', () => {
     const text = read('.github/workflows/ci.yml');
     for (const [job, run] of [
@@ -222,6 +222,22 @@ describe('CI checks only the files changed against the base branch', () => {
     }
     const checkouts = text.match(/uses: actions\/checkout@[^\n]*\n(?:\s+#.*\n)*\s+with:\n(?:\s+[\w-]+:.*\n)+/g) ?? [];
     assert.equal(checkouts.filter((checkout) => /fetch-depth: 0/.test(checkout)).length, 3, 'node, dotnet, security');
+  });
+
+  it('the NuGet packages of the dotnet job are cached between runs, keyed on the package versions', () => {
+    const dotnet = ci.get('dotnet')!;
+    const cache = dotnet.findIndex((step) => step.name === 'NuGet cache');
+    const build = dotnet.findIndex((step) => step.name === 'dotnet build -warnaserror && dotnet test');
+    assert.ok(cache >= 0 && build > cache, 'the cache is restored before the build');
+    assert.match(dotnet[cache]!.uses ?? '', /^actions\/cache@[0-9a-f]{40}$/);
+    assert.match(
+      read('.github/workflows/ci.yml'),
+      /- name: NuGet cache\n.*\n\s+with:\n\s+path: \$\{\{ runner\.temp \}\}\/nuget\n\s+key: nuget-\$\{\{ hashFiles\('apps\/api\/Directory\.Packages\.props', 'apps\/api\/\*\*\/\*\.csproj'\) \}\}\n/,
+    );
+    assert.equal(dotnet[build]!.env?.NUGET_CACHE, '${{ runner.temp }}/nuget');
+    // Locally the same command keeps the packages in a Docker volume instead (no NUGET_CACHE): never in your own
+    // NuGet folder.
+    assert.match(dotnet[build]!.run ?? '', /--volume "\$\{NUGET_CACHE:-blog-ci-nuget\}:\/root\/\.nuget\/packages"/);
   });
 
   it('the pnpm store is cached by setup-node once pnpm exists', () => {

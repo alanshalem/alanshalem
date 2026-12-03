@@ -106,12 +106,25 @@ jobs:
         run: node scripts/changed-files.mjs dotnet-format
         env: *changed-since
 
+      # The NuGet packages the restore downloads, kept between runs in a runner folder the build mounts (the key changes
+      # with the package versions; a near match is restored and topped up).
+      - name: NuGet cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/nuget
+          key: nuget-${{ hashFiles('apps/api/Directory.Packages.props', 'apps/api/**/*.csproj') }}
+          restore-keys: nuget-
+
       # The same command the README gives for your PC: the API mounted read-only and copied inside without bin/, obj/ or
       # the development database (nothing writes to the repo, and on Windows building on the mounted folder fails while
-      # copying files). --no-build: the tests run the same binaries that built without warnings.
+      # copying files). --no-build: the tests run the same binaries that built without warnings. The NuGet packages go
+      # to the cached folder in CI and to a Docker volume on your PC (ci:local), never to your own NuGet folder.
       - name: dotnet build -warnaserror && dotnet test
+        env:
+          NUGET_CACHE: ${{ runner.temp }}/nuget
         run: >-
-          docker run --rm --volume "$PWD/apps/api:/src:ro" blog-api-dev sh -euc
+          docker run --rm --volume "$PWD/apps/api:/src:ro" --volume "${NUGET_CACHE:-blog-ci-nuget}:/root/.nuget/packages"
+          blog-api-dev sh -euc
           'mkdir /tmp/api && tar -C /src --exclude=bin --exclude=obj --exclude=./src/Blog.Api/data -cf - . | tar -C /tmp/api -xf - &&
           cd /tmp/api && dotnet build -warnaserror && dotnet test --no-build'
 

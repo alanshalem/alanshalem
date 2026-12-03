@@ -8,8 +8,9 @@
 //   pnpm ci:local --list          the steps, without running them
 //
 // Every step runs with bash (`bash --noprofile --norc -eo pipefail -c`), like a GitHub `run:` step: Git Bash on Windows
-// (found next to git), so it works the same from PowerShell. A failing step stops its job; the other jobs still run, as
-// in CI, and the exit code is 1 if any job failed.
+// (found next to git), so it works the same from PowerShell. There MSYS_NO_PATHCONV=1 keeps Git Bash from rewriting
+// Linux paths such as `/src` or `$PWD/apps/api:/src:ro` into Windows ones, which breaks every `docker run`. A failing
+// step stops its job; the other jobs still run, as in CI, and the exit code is 1 if any job failed.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -72,7 +73,8 @@ export const jobs: Record<string, Job> = {
       {
         name: 'dotnet build -warnaserror && dotnet test',
         run:
-          `docker run --rm --volume "$PWD/apps/api:/src:ro" blog-api-dev sh -euc ` +
+          `docker run --rm --volume "$PWD/apps/api:/src:ro" --volume "\${NUGET_CACHE:-blog-ci-nuget}:/root/.nuget/packages" ` +
+          `blog-api-dev sh -euc ` +
           `'mkdir /tmp/api && tar -C /src --exclude=bin --exclude=obj --exclude=./src/Blog.Api/data -cf - . | tar -C /tmp/api -xf - && ` +
           `cd /tmp/api && dotnet build -warnaserror && dotnet test --no-build'`,
       },
@@ -194,7 +196,7 @@ function main(args: string[]): number {
       const start = performance.now();
       const result = spawnSync(bash, ['--noprofile', '--norc', '-eo', 'pipefail', '-c', step.run], {
         cwd: join(root, step.workingDirectory ?? ''),
-        env: { ...process.env, ...step.env },
+        env: { ...process.env, ...(process.platform === 'win32' ? { MSYS_NO_PATHCONV: '1' } : {}), ...step.env },
         stdio: 'inherit',
       });
       const status = result.status ?? 1;
