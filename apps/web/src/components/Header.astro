@@ -1,5 +1,14 @@
 ---
-import { LANGUAGE_NAMES, navCurrent, navLinks, paths, switcherLinks, ui, type Alternates, type Lang } from '../lib/i18n.ts';
+import {
+  LANGUAGE_NAMES,
+  navCurrent,
+  navLinks,
+  paths,
+  switcherLinks,
+  ui,
+  type Alternates,
+  type Lang,
+} from '../lib/i18n.ts';
 import { getSettings } from '../lib/settings.ts';
 
 interface Props {
@@ -28,7 +37,9 @@ const links = navLinks(lang).map((item) => ({
 ---
 
 <header class:list={['site-header', { 'site-header--overlay': overlay }]}>
-  <a class="brand" href={paths.home(lang)}>{settings.name}</a>
+  <a class="brand" href={paths.home(lang)}>
+    {settings.name}
+  </a>
 
   {/*
     In the HTML in the order it is seen (WCAG 2.4.3), with no `order` in the CSS. Desktop: links · ES | EN.
@@ -38,26 +49,30 @@ const links = navLinks(lang).map((item) => ({
   */}
   <div class="header-tools">
     <nav class="site-nav site-nav--bar" aria-label={t.mainNav}>
-      {links.map(({ label, ...attributes }) => <a {...attributes}>{label}</a>)}
+      {links.map(({ label, ...attributes }) => (
+        <a {...attributes}>{label}</a>
+      ))}
     </nav>
     <nav class="lang-switch" aria-label={t.languageNav}>
-      {
-        languages.map((link) => (
-          <a
-            href={link.href}
-            hreflang={link.lang}
-            lang={link.lang}
-            title={LANGUAGE_NAMES[link.lang]}
-            aria-current={link.current ? 'true' : undefined}
-          >
-            {link.lang.toUpperCase()}
-          </a>
-        ))
-      }
+      {languages.map((link) => (
+        <a
+          href={link.href}
+          hreflang={link.lang}
+          lang={link.lang}
+          title={LANGUAGE_NAMES[link.lang]}
+          aria-current={link.current ? 'true' : undefined}
+        >
+          {link.lang.toUpperCase()}
+        </a>
+      ))}
     </nav>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label={t.menu}>☰</button>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label={t.menu}>
+      ☰
+    </button>
     <nav id="site-nav" class="site-nav site-nav--menu" aria-label={t.mainNav}>
-      {links.map(({ label, ...attributes }) => <a {...attributes}>{label}</a>)}
+      {links.map(({ label, ...attributes }) => (
+        <a {...attributes}>{label}</a>
+      ))}
     </nav>
   </div>
 </header>
