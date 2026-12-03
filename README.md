@@ -32,9 +32,11 @@
 
 ### Latest writing
 
+<!-- prettier-ignore-start -->
 <!-- BLOG-POSTS:START -->
 <sub>The blog is on its way — new posts will show up here.</sub>
 <!-- BLOG-POSTS:END -->
+<!-- prettier-ignore-end -->
 
 ### Say hi
 
