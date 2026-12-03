@@ -12,7 +12,8 @@ const rules = (issues: readonly LintIssue[]) => issues.map((issue) => issue.rule
 
 describe('reviewer: body', () => {
   it('a post without problems has no warnings', () => {
-    const body = '## Uno\n\n### Dos\n\nTexto[^1] con [link](https://x.com) y ![foto](/a.webp).\n\n> [!TIP]\n> ok\n\n[^1]: nota';
+    const body =
+      '## Uno\n\n### Dos\n\nTexto[^1] con [link](https://x.com) y ![foto](/a.webp).\n\n> [!TIP]\n> ok\n\n[^1]: nota';
     assert.deepEqual(lintBody(body), []);
   });
 
@@ -68,7 +69,11 @@ describe('reviewer: body', () => {
 
   it('misspelled callout marker ("[!NOTA]"); lowercase is valid', () => {
     assert.deepEqual(lintBody('> [!NOTA]\n> x\n\n> [!note]\n> y'), [
-      { rule: 'calloutUnknown', target: { line: 0 }, params: { marker: '[!NOTA]', kinds: '[!NOTE], [!TIP], [!WARNING]' } },
+      {
+        rule: 'calloutUnknown',
+        target: { line: 0 },
+        params: { marker: '[!NOTA]', kinds: '[!NOTE], [!TIP], [!WARNING]' },
+      },
     ]);
   });
 
@@ -90,7 +95,11 @@ describe('reviewer: title and summary (SEO)', () => {
     assert.deepEqual(rules(lintPost({ title: 'T', summary: '  ', body: '' })), ['summaryEmpty']);
     const summary = 'y'.repeat(META_DESCRIPTION_MAX + 5);
     assert.deepEqual(lintPost({ title: 'T', summary, body: '' }), [
-      { rule: 'summaryTooLong', target: { field: 'summary' }, params: { length: META_DESCRIPTION_MAX + 5, max: META_DESCRIPTION_MAX } },
+      {
+        rule: 'summaryTooLong',
+        target: { field: 'summary' },
+        params: { length: META_DESCRIPTION_MAX + 5, max: META_DESCRIPTION_MAX },
+      },
     ]);
   });
 
@@ -112,8 +121,14 @@ describe('reviewer: messages in both languages', () => {
       message: '“#II.” isn’t a heading: add a space after #.',
     });
     const [one] = lintBody('# Sección');
-    assert.equal(describeIssue(one!, i18nFor('es')).message, 'Usá ## para secciones: el # es el título del post (un # en el texto se publica como ##).');
-    assert.equal(describeIssue(one!, i18nFor('en')).message, 'Use ## for sections: # is the post title (a # in the text is published as ##).');
+    assert.equal(
+      describeIssue(one!, i18nFor('es')).message,
+      'Usá ## para secciones: el # es el título del post (un # en el texto se publica como ##).',
+    );
+    assert.equal(
+      describeIssue(one!, i18nFor('en')).message,
+      'Use ## for sections: # is the post title (a # in the text is published as ##).',
+    );
     const [summary] = lintPost({ title: 'T', summary: '', body: '' });
     assert.equal(describeIssue(summary!, i18nFor('en')).where, 'Summary');
   });

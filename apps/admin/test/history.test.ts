@@ -27,7 +27,10 @@ describe('diffLines: line diff (LCS), from the revision to the current state', (
 
   it('keeps the longest common subsequence (does not over-mark)', () => {
     const result = diffLines('x\na\nb\nc\ny', 'a\nz\nb\nc');
-    assert.deepEqual(result.filter((line) => line.kind === 'same').map((line) => line.text), ['a', 'b', 'c']);
+    assert.deepEqual(
+      result.filter((line) => line.kind === 'same').map((line) => line.text),
+      ['a', 'b', 'c'],
+    );
     assert.deepEqual(result, [removed('x'), same('a'), added('z'), same('b'), same('c'), removed('y')]);
   });
 
@@ -51,7 +54,10 @@ describe('diffLines: line diff (LCS), from the revision to the current state', (
     assert.equal(result.filter((line) => line.kind === 'removed').length, size);
     assert.equal(result.filter((line) => line.kind === 'added').length, size);
     // Every removed line before the added ones.
-    assert.equal(result.findIndex((line) => line.kind === 'added'), size + 1);
+    assert.equal(
+      result.findIndex((line) => line.kind === 'added'),
+      size + 1,
+    );
   });
 });
 
@@ -138,7 +144,10 @@ describe('restoreConfirmation: warns if unsaved changes are lost (like the leave
       restoreConfirmation(3, false, i18nFor('es').t),
       '¿Restaurar la versión 3? Lo que está guardado ahora queda en el historial.',
     );
-    assert.equal(restoreConfirmation(3, false, i18nFor('en').t), 'Restore version 3? What’s saved now stays in the history.');
+    assert.equal(
+      restoreConfirmation(3, false, i18nFor('en').t),
+      'Restore version 3? What’s saved now stays in the history.',
+    );
   });
 
   it('with unsaved changes: warns they are replaced', () => {

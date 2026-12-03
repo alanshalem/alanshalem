@@ -24,7 +24,11 @@ const FLOWCHART = [
 /** Every .ts/.tsx file under apps/admin/src. */
 const sources = (dir = new URL('../src/', import.meta.url)): URL[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
-    entry.isDirectory() ? sources(new URL(`${entry.name}/`, dir)) : /\.tsx?$/.test(entry.name) ? [new URL(entry.name, dir)] : [],
+    entry.isDirectory()
+      ? sources(new URL(`${entry.name}/`, dir))
+      : /\.tsx?$/.test(entry.name)
+        ? [new URL(entry.name, dir)]
+        : [],
   );
 
 describe('the preview renders code and diagrams like the page', () => {
@@ -33,7 +37,10 @@ describe('the preview renders code and diagrams like the page', () => {
     const preview = renderPreview(markdown, 'es');
     assert.equal(preview.html, renderMarkdown(markdown, postBodyOptions('es')).html);
     assert.match(preview.html, /<code class="language-python"><span class="hljs-keyword">import<\/span> math<\/code>/);
-    assert.match(preview.html, /<figure class="diagram"><pre class="diagram-source" tabindex="0"><code class="language-mermaid">flowchart LR/);
+    assert.match(
+      preview.html,
+      /<figure class="diagram"><pre class="diagram-source" tabindex="0"><code class="language-mermaid">flowchart LR/,
+    );
     assert.match(preview.html, /<code class="language-cobol">DISPLAY &quot;X&quot;.<\/code>/);
     assert.ok(hasDiagram(preview.html));
   });
@@ -89,6 +96,9 @@ describe('the diagram theme is read from the preview element shown now', () => {
   });
 
   it('the hook gives the renderer that reader', () => {
-    assert.match(read('../src/editor/useDiagrams.ts'), /createDiagramRenderer\(loadMermaid, previewTokenReader\(previewRef\)\)/);
+    assert.match(
+      read('../src/editor/useDiagrams.ts'),
+      /createDiagramRenderer\(loadMermaid, previewTokenReader\(previewRef\)\)/,
+    );
   });
 });

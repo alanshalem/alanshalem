@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { renderPreview } from '../src/editor/preview.ts';
-import { META_DESCRIPTION_MAX, postPath, SEO_TITLE_MAX, sharePreview, siteNameFor, truncate, type ShareInput } from '../src/posts/seo.ts';
+import {
+  META_DESCRIPTION_MAX,
+  postPath,
+  SEO_TITLE_MAX,
+  sharePreview,
+  siteNameFor,
+  truncate,
+  type ShareInput,
+} from '../src/posts/seo.ts';
 
 /* Share preview: the same derivation as the site (apps/web: BaseLayout, posts.ts, cover.ts). */
 
@@ -38,11 +46,16 @@ describe('sharePreview', () => {
   });
 
   it('image = the cover; if none, the first image of the text; otherwise none (small card)', () => {
-    const cover = sharePreview(input({ coverUrl: '/media/tapa.webp', coverAlt: 'Tapa', body: '![otra](/media/otra.webp)' }));
+    const cover = sharePreview(
+      input({ coverUrl: '/media/tapa.webp', coverAlt: 'Tapa', body: '![otra](/media/otra.webp)' }),
+    );
     assert.deepEqual(cover.image, { src: 'https://blog.example/media/tapa.webp', alt: 'Tapa' });
     assert.equal(cover.largeCard, true);
     const fromBody = sharePreview(input({ body: 'Texto\n\n![Un gato & perro](img/gato.webp)' }));
-    assert.deepEqual(fromBody.image, { src: 'https://blog.example/es/articulos/mi-post/img/gato.webp', alt: 'Un gato & perro' });
+    assert.deepEqual(fromBody.image, {
+      src: 'https://blog.example/es/articulos/mi-post/img/gato.webp',
+      alt: 'Un gato & perro',
+    });
     const none = sharePreview(input({ coverUrl: 'javascript:alert(1)' }));
     assert.equal(none.image, null);
     assert.equal(none.largeCard, false);

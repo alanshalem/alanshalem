@@ -11,7 +11,12 @@ import { i18nFor } from '../src/i18n/i18n.ts';
 /* One action registry feeds the toolbar, the palette, the shortcuts and the help. */
 
 const key = (k: string, extra: Partial<KeyLike> = {}): KeyLike => ({
-  key: k, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, ...extra,
+  key: k,
+  ctrlKey: false,
+  metaKey: false,
+  shiftKey: false,
+  altKey: false,
+  ...extra,
 });
 const ids = (actions: readonly EditorAction[]): string[] => actions.map((action) => action.id);
 
@@ -26,16 +31,39 @@ describe('action registry', () => {
 
   it('the toolbar has every previous formatting command, in the same order, plus the site Markdown, views, original, focus, palette and help', () => {
     assert.deepEqual(ids(actions.filter((action) => action.toolbar)), [
-      'bold', 'italic', 'strike', 'code', 'heading', 'subheading', 'bulletList', 'numberedList', 'quote',
-      'link', 'codeBlock', 'table', 'rule', 'image', 'figure', 'footnote', 'callout.note',
-      'view.editor', 'view.split', 'view.preview', 'compare', 'focus', 'palette', 'help',
+      'bold',
+      'italic',
+      'strike',
+      'code',
+      'heading',
+      'subheading',
+      'bulletList',
+      'numberedList',
+      'quote',
+      'link',
+      'codeBlock',
+      'table',
+      'rule',
+      'image',
+      'figure',
+      'footnote',
+      'callout.note',
+      'view.editor',
+      'view.split',
+      'view.preview',
+      'compare',
+      'focus',
+      'palette',
+      'help',
     ]);
   });
 
   it('the palette lists every action except the typing ones (Enter, Tab, Esc, paste as plain text)', () => {
     const palette = ids(actions.filter(inPalette));
-    for (const id of ['bold', 'rule', 'image', 'view.cycle', 'focus', 'find', 'replace', 'help']) assert.ok(palette.includes(id), id);
-    for (const id of ['continueList', 'indent', 'outdent', 'plainPaste', 'dismiss', 'palette']) assert.ok(!palette.includes(id), id);
+    for (const id of ['bold', 'rule', 'image', 'view.cycle', 'focus', 'find', 'replace', 'help'])
+      assert.ok(palette.includes(id), id);
+    for (const id of ['continueList', 'indent', 'outdent', 'plainPaste', 'dismiss', 'palette'])
+      assert.ok(!palette.includes(id), id);
   });
 
   it('the requested shortcuts: Ctrl+F, Ctrl+H, Ctrl+P, Ctrl+K, Ctrl+/, Ctrl+Shift+V', () => {
@@ -89,7 +117,11 @@ describe('shortcuts', () => {
     assert.ok(command);
     const edit = command({ value: '', start: 0, end: 0 });
     assert.ok(edit);
-    assert.deepEqual(applyEditToState({ value: '', start: 0, end: 0 }, edit), { value: '[text](url)', start: 1, end: 5 });
+    assert.deepEqual(applyEditToState({ value: '', start: 0, end: 0 }, edit), {
+      value: '[text](url)',
+      start: 1,
+      end: 5,
+    });
   });
 });
 
@@ -121,9 +153,18 @@ describe('fuzzy', () => {
 
   it('prefers consecutive letters and word starts; empty query = everything, in order', () => {
     const labels = ['Línea horizontal', 'Lista con viñetas', 'Negrita', 'Link'];
-    assert.deepEqual(fuzzyFilter(labels, 'lin', (label) => label), ['Línea horizontal', 'Link', 'Lista con viñetas']);
-    assert.deepEqual(fuzzyFilter(labels, 'neg', (label) => label), ['Negrita']);
-    assert.deepEqual(fuzzyFilter(labels, '', (label) => label), labels);
+    assert.deepEqual(
+      fuzzyFilter(labels, 'lin', (label) => label),
+      ['Línea horizontal', 'Link', 'Lista con viñetas'],
+    );
+    assert.deepEqual(
+      fuzzyFilter(labels, 'neg', (label) => label),
+      ['Negrita'],
+    );
+    assert.deepEqual(
+      fuzzyFilter(labels, '', (label) => label),
+      labels,
+    );
   });
 
   it('searches the translated palette texts', () => {
@@ -150,7 +191,14 @@ describe('editor view: persisted', () => {
   it('invalid stored values or blocked storage: the default, without errors', () => {
     assert.deepEqual(loadViewPrefs(storage({ [VIEW_STORAGE_KEY]: '{"view":"x","focus":1}' })), DEFAULT_VIEW_PREFS);
     assert.deepEqual(loadViewPrefs(storage({ [VIEW_STORAGE_KEY]: 'no-json' })), DEFAULT_VIEW_PREFS);
-    const broken = { getItem: (): string | null => { throw new Error('x'); }, setItem: (): void => { throw new Error('x'); } };
+    const broken = {
+      getItem: (): string | null => {
+        throw new Error('x');
+      },
+      setItem: (): void => {
+        throw new Error('x');
+      },
+    };
     assert.deepEqual(loadViewPrefs(broken), DEFAULT_VIEW_PREFS);
     assert.doesNotThrow(() => saveViewPrefs(broken, DEFAULT_VIEW_PREFS));
   });

@@ -326,8 +326,10 @@ describe('blockSpan: removing a block without leaving extra blank lines (the fai
 });
 
 describe('keyboard shortcuts', () => {
-  const key = (k: string, extra: Partial<{ ctrlKey: boolean; metaKey: boolean; shiftKey: boolean; altKey: boolean }> = {}) =>
-    commandForKey({ key: k, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, ...extra });
+  const key = (
+    k: string,
+    extra: Partial<{ ctrlKey: boolean; metaKey: boolean; shiftKey: boolean; altKey: boolean }> = {},
+  ) => commandForKey({ key: k, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, ...extra });
 
   it('Ctrl/Cmd + B, I, E, K', () => {
     assert.equal(key('b', { ctrlKey: true }), toggleBold);

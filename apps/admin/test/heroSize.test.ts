@@ -33,7 +33,10 @@ describe('heroGuidance: the guide the user sees', () => {
 describe('checkHeroSize', () => {
   it('1920×1080 or larger: passes without a warning (photo and video)', () => {
     assert.deepEqual(checkHeroSize({ width: 1920, height: 1080 }, es), { ok: true, warning: null });
-    assert.deepEqual(checkHeroSize({ width: 3840, height: 2160, durationSeconds: 15 }, es), { ok: true, warning: null });
+    assert.deepEqual(checkHeroSize({ width: 3840, height: 2160, durationSeconds: 15 }, es), {
+      ok: true,
+      warning: null,
+    });
   });
 
   it('portrait or square: rejects showing what was received and the ideal', () => {
@@ -70,8 +73,14 @@ describe('checkHeroSize', () => {
   });
 
   it('a video longer than 15 s: no longer rejected (it is trimmed in the editor before uploading)', () => {
-    assert.deepEqual(checkHeroSize({ width: 1920, height: 1080, durationSeconds: 16.1 }, es), { ok: true, warning: null });
-    assert.deepEqual(checkHeroSize({ width: 1920, height: 1080, durationSeconds: 600 }, es), { ok: true, warning: null });
+    assert.deepEqual(checkHeroSize({ width: 1920, height: 1080, durationSeconds: 16.1 }, es), {
+      ok: true,
+      warning: null,
+    });
+    assert.deepEqual(checkHeroSize({ width: 1920, height: 1080, durationSeconds: 600 }, es), {
+      ok: true,
+      warning: null,
+    });
   });
 
   it('in English: rejection and warning with the same sizes', () => {

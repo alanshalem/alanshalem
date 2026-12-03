@@ -131,7 +131,12 @@ describe('missingVersion: the chip of a missing version is the action that creat
 });
 
 describe('translationWarnings: "Sin traducir" and "Desactualizada" in the translation', () => {
-  const original = { title: 'Hola mundo', body: '# Hola\n\nTexto.', createdAt: '2026-11-20T10:00:00Z', contentUpdatedAt: '2026-11-21T10:00:00Z' };
+  const original = {
+    title: 'Hola mundo',
+    body: '# Hola\n\nTexto.',
+    createdAt: '2026-11-20T10:00:00Z',
+    contentUpdatedAt: '2026-11-21T10:00:00Z',
+  };
   const translation = (overrides: Partial<typeof original> = {}) => ({
     title: 'Hello world',
     body: '# Hello\n\nText.',
@@ -145,7 +150,9 @@ describe('translationWarnings: "Sin traducir" and "Desactualizada" in the transl
   });
 
   it('just created (copied content): untranslated', () => {
-    assert.deepEqual(translationWarnings(translation({ title: original.title, body: original.body }), original), ['untranslated']);
+    assert.deepEqual(translationWarnings(translation({ title: original.title, body: original.body }), original), [
+      'untranslated',
+    ]);
   });
 
   it('it is enough for the title or the body to stay equal (ignoring edge spaces)', () => {
@@ -154,7 +161,9 @@ describe('translationWarnings: "Sin traducir" and "Desactualizada" in the transl
   });
 
   it('the original content changed after the translation one: outdated', () => {
-    assert.deepEqual(translationWarnings(translation({ contentUpdatedAt: '2026-11-21T09:59:59Z' }), original), ['outdated']);
+    assert.deepEqual(translationWarnings(translation({ contentUpdatedAt: '2026-11-21T09:59:59Z' }), original), [
+      'outdated',
+    ]);
   });
 
   it('same content change date: not outdated', () => {
@@ -173,7 +182,13 @@ describe('translationWarnings: "Sin traducir" and "Desactualizada" in the transl
   it('publishing the original without changing its content does not mark the translation outdated', () => {
     const t = (hour: number) => `2026-11-25T${String(hour).padStart(2, '0')}:00:00Z`;
     // Original created at t0; translation created at t1 and edited at t2; original published at t3 unchanged.
-    const publishedOriginal = { title: 'Hola', body: 'Texto.', createdAt: t(0), contentUpdatedAt: t(0), updatedAt: t(3) };
+    const publishedOriginal = {
+      title: 'Hola',
+      body: 'Texto.',
+      createdAt: t(0),
+      contentUpdatedAt: t(0),
+      updatedAt: t(3),
+    };
     const upToDate = { title: 'Hello', body: 'Text.', createdAt: t(1), contentUpdatedAt: t(2), updatedAt: t(2) };
     assert.deepEqual(translationWarnings(upToDate, publishedOriginal), []);
   });
@@ -181,7 +196,13 @@ describe('translationWarnings: "Sin traducir" and "Desactualizada" in the transl
   it('publishing the translation does not clear a real "Desactualizada"', () => {
     const t = (hour: number) => `2026-11-25T${String(hour).padStart(2, '0')}:00:00Z`;
     // Translation created at t1; original edited at t2; translation published at t3 without catching up.
-    const editedOriginal = { title: 'Hola', body: 'Texto nuevo.', createdAt: t(0), contentUpdatedAt: t(2), updatedAt: t(2) };
+    const editedOriginal = {
+      title: 'Hola',
+      body: 'Texto nuevo.',
+      createdAt: t(0),
+      contentUpdatedAt: t(2),
+      updatedAt: t(2),
+    };
     const published = { title: 'Hello', body: 'Text.', createdAt: t(1), contentUpdatedAt: t(1), updatedAt: t(3) };
     assert.deepEqual(translationWarnings(published, editedOriginal), ['outdated']);
   });

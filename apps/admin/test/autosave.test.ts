@@ -17,7 +17,13 @@ describe('canAutosave', () => {
   });
 
   it('never: published, new, unchanged, untitled or with a save in progress (no overlapping requests)', () => {
-    for (const change of [{ published: true }, { exists: false }, { dirty: false }, { title: '  ' }, { saving: true }]) {
+    for (const change of [
+      { published: true },
+      { exists: false },
+      { dirty: false },
+      { title: '  ' },
+      { saving: true },
+    ]) {
       assert.equal(canAutosave({ ...draft, ...change }), false, JSON.stringify(change));
     }
   });
@@ -37,7 +43,10 @@ describe('saveStatusText', () => {
 
   it('unsaved changes: on a published post, it says it is saved by hand', () => {
     assert.equal(status({ kind: 'saved', at }, { dirty: true }), 'Cambios sin guardar');
-    assert.equal(status({ kind: 'idle' }, { dirty: true, published: true }), 'Cambios sin guardar · publicado: se guarda a mano');
+    assert.equal(
+      status({ kind: 'idle' }, { dirty: true, published: true }),
+      'Cambios sin guardar · publicado: se guarda a mano',
+    );
   });
 
   it('no changes and no saves this visit: as before', () => {
@@ -46,6 +55,9 @@ describe('saveStatusText', () => {
   });
 
   it('in English, with the language time format', () => {
-    assert.match(saveStatusText({ state: { kind: 'saved', at }, dirty: false, exists: true, published: false }, i18nFor('en')), /^Saved 2:05\sPM$/u);
+    assert.match(
+      saveStatusText({ state: { kind: 'saved', at }, dirty: false, exists: true, published: false }, i18nFor('en')),
+      /^Saved 2:05\sPM$/u,
+    );
   });
 });

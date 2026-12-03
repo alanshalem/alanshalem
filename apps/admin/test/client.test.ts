@@ -29,7 +29,18 @@ afterEach(() => {
 const json = (status: number, body: unknown): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
-const processing = { id: 'v1', status: 'processing', error: null, width: 1920, height: 1080, durationSeconds: 8, poster: null, sources: [], warnings: [], createdAt: '' };
+const processing = {
+  id: 'v1',
+  status: 'processing',
+  error: null,
+  width: 1920,
+  height: 1080,
+  durationSeconds: 8,
+  poster: null,
+  sources: [],
+  warnings: [],
+  createdAt: '',
+};
 
 describe('api.uploadVideo', () => {
   it('POSTs multipart to /api/admin/media/videos and returns the VideoAsset of the 202', async () => {
@@ -107,13 +118,23 @@ describe('api.createHeroImage', () => {
     await api.createHeroImage({ videoId: 'v1' }, { alt: 'Olas', credit: null, altEn: null });
     assert.equal(calls[0]?.url, '/api/admin/hero-images');
     assert.equal(calls[0]?.init.method, 'POST');
-    assert.deepEqual(JSON.parse(calls[0]?.init.body as string), { videoId: 'v1', alt: 'Olas', credit: null, altEn: null });
+    assert.deepEqual(JSON.parse(calls[0]?.init.body as string), {
+      videoId: 'v1',
+      alt: 'Olas',
+      credit: null,
+      altEn: null,
+    });
   });
 
   it('photo: still sends { mediaId, alt, credit }', async () => {
     respond = () => json(201, {});
     await api.createHeroImage({ mediaId: 'm1' }, { alt: 'Luna', credit: 'Foto: Alan', altEn: null });
-    assert.deepEqual(JSON.parse(calls[0]?.init.body as string), { mediaId: 'm1', alt: 'Luna', credit: 'Foto: Alan', altEn: null });
+    assert.deepEqual(JSON.parse(calls[0]?.init.body as string), {
+      mediaId: 'm1',
+      alt: 'Luna',
+      credit: 'Foto: Alan',
+      altEn: null,
+    });
   });
 });
 
@@ -175,7 +196,10 @@ describe('api.createHeroImage / api.updateHeroImage: English texts', () => {
 
 describe('errorMessage: the text a failed call shows', () => {
   it('an Error shows its own message (an ApiError carries the API text, already in the UI language)', () => {
-    assert.equal(errorMessage(new ApiError(409, 'Ya existe una versión en inglés.'), 'fallback'), 'Ya existe una versión en inglés.');
+    assert.equal(
+      errorMessage(new ApiError(409, 'Ya existe una versión en inglés.'), 'fallback'),
+      'Ya existe una versión en inglés.',
+    );
     assert.equal(errorMessage(new TypeError('Failed to fetch'), 'fallback'), 'Failed to fetch');
   });
 
@@ -233,7 +257,11 @@ describe('revision history and scheduled publishing (contract of 6c40950)', () =
 
   it('an API 400 arrives with its message as is (the `detail` already comes in the requested language)', async () => {
     respond = () =>
-      json(400, { title: 'Bad request', detail: 'The publication date has to be in the future.', code: 'post.scheduleInPast' });
+      json(400, {
+        title: 'Bad request',
+        detail: 'The publication date has to be in the future.',
+        code: 'post.scheduleInPast',
+      });
     await assert.rejects(api.schedulePost('p1', '2020-01-01T00:00:00Z'), (error: unknown) => {
       assert.ok(error instanceof ApiError);
       assert.equal(error.status, 400);
@@ -250,7 +278,15 @@ describe('post paths: one builder, encoded id', () => {
     const id = 'a/b?c';
     const base = '/api/admin/posts/a%2Fb%3Fc';
     await api.getPost(id);
-    await api.updatePost(id, { title: 't', slug: 's', summary: '', body: '', tags: [], coverUrl: null, coverAlt: null });
+    await api.updatePost(id, {
+      title: 't',
+      slug: 's',
+      summary: '',
+      body: '',
+      tags: [],
+      coverUrl: null,
+      coverAlt: null,
+    });
     await api.publishPost(id);
     await api.unpublishPost(id);
     await api.createTranslation(id, 'en');

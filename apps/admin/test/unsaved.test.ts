@@ -35,7 +35,12 @@ describe('leaveConfirmation: ask only if something would be lost', () => {
 
 describe('Ctrl/Cmd+S: one save shortcut for the editor and the settings', () => {
   const key = (k: string, extra: Partial<KeyLike> = {}): KeyLike => ({
-    key: k, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, ...extra,
+    key: k,
+    ctrlKey: false,
+    metaKey: false,
+    shiftKey: false,
+    altKey: false,
+    ...extra,
   });
 
   it('Ctrl+S and Cmd+S (also with Caps Lock)', () => {

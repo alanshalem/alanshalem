@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { codeBlocks, codeLanguageOf, decodeText, fencedBlock, MAX_CODE_FILE_BYTES, readCodeFile } from '../src/editor/codeFiles.ts';
+import {
+  codeBlocks,
+  codeLanguageOf,
+  decodeText,
+  fencedBlock,
+  MAX_CODE_FILE_BYTES,
+  readCodeFile,
+} from '../src/editor/codeFiles.ts';
 import { renderPreview } from '../src/editor/preview.ts';
 
 /* A text or code file pasted or dropped into the editor becomes a fenced block; nothing is uploaded. */
@@ -10,12 +17,34 @@ const utf8 = (text: string): Uint8Array => new TextEncoder().encode(text);
 describe('language of a code file (one extension map)', () => {
   it('maps the usual extensions to the fence language', () => {
     const cases: Array<[string, string]> = [
-      ['main.py', 'python'], ['app.js', 'javascript'], ['app.mjs', 'javascript'], ['types.ts', 'typescript'],
-      ['View.tsx', 'tsx'], ['View.jsx', 'jsx'], ['Program.cs', 'csharp'], ['deploy.sh', 'bash'], ['schema.sql', 'sql'],
-      ['data.json', 'json'], ['ci.yml', 'yaml'], ['ci.yaml', 'yaml'], ['README.md', 'markdown'], ['index.html', 'html'],
-      ['site.css', 'css'], ['main.go', 'go'], ['lib.rs', 'rust'], ['App.java', 'java'], ['main.c', 'c'],
-      ['main.cpp', 'cpp'], ['util.h', 'c'], ['app.rb', 'ruby'], ['index.php', 'php'], ['Main.kt', 'kotlin'],
-      ['App.swift', 'swift'], ['Cargo.toml', 'toml'], ['setup.ini', 'ini'], ['build.ps1', 'powershell'],
+      ['main.py', 'python'],
+      ['app.js', 'javascript'],
+      ['app.mjs', 'javascript'],
+      ['types.ts', 'typescript'],
+      ['View.tsx', 'tsx'],
+      ['View.jsx', 'jsx'],
+      ['Program.cs', 'csharp'],
+      ['deploy.sh', 'bash'],
+      ['schema.sql', 'sql'],
+      ['data.json', 'json'],
+      ['ci.yml', 'yaml'],
+      ['ci.yaml', 'yaml'],
+      ['README.md', 'markdown'],
+      ['index.html', 'html'],
+      ['site.css', 'css'],
+      ['main.go', 'go'],
+      ['lib.rs', 'rust'],
+      ['App.java', 'java'],
+      ['main.c', 'c'],
+      ['main.cpp', 'cpp'],
+      ['util.h', 'c'],
+      ['app.rb', 'ruby'],
+      ['index.php', 'php'],
+      ['Main.kt', 'kotlin'],
+      ['App.swift', 'swift'],
+      ['Cargo.toml', 'toml'],
+      ['setup.ini', 'ini'],
+      ['build.ps1', 'powershell'],
     ];
     for (const [name, language] of cases) assert.equal(codeLanguageOf(name), language, name);
   });
@@ -88,7 +117,10 @@ describe('several files', () => {
 describe('reading a dropped file', () => {
   it('reads a code file into its block entry', async () => {
     const result = await readCodeFile(new File(['def f():\n    return 1\n'], 'f.py', { type: 'text/x-python' }));
-    assert.deepEqual(result, { ok: true, entry: { name: 'f.py', text: 'def f():\n    return 1\n', language: 'python' } });
+    assert.deepEqual(result, {
+      ok: true,
+      entry: { name: 'f.py', text: 'def f():\n    return 1\n', language: 'python' },
+    });
   });
 
   it('a text/* file of an unknown extension is plain text', async () => {
@@ -99,7 +131,12 @@ describe('reading a dropped file', () => {
   it('refuses a file over 256 KB without reading it', async () => {
     assert.equal(MAX_CODE_FILE_BYTES, 256 * 1024);
     let read = false;
-    const big = { name: 'big.json', type: 'application/json', size: MAX_CODE_FILE_BYTES + 1, arrayBuffer: async () => ((read = true), new ArrayBuffer(0)) };
+    const big = {
+      name: 'big.json',
+      type: 'application/json',
+      size: MAX_CODE_FILE_BYTES + 1,
+      arrayBuffer: async () => ((read = true), new ArrayBuffer(0)),
+    };
     assert.deepEqual(await readCodeFile(big), { ok: false, reason: 'tooLarge' });
     assert.equal(read, false);
   });

@@ -42,7 +42,10 @@ const heroImage = (id: string, createdAt: string): HeroImage => ({
   createdAt,
 });
 
-const fields = (overrides: Partial<HeroImageFields> = {}): HeroImageFields => ({ ...toHeroImageFields(), ...overrides });
+const fields = (overrides: Partial<HeroImageFields> = {}): HeroImageFields => ({
+  ...toHeroImageFields(),
+  ...overrides,
+});
 
 describe('validateHeroImage', () => {
   it('trims; an empty credit travels as null', () => {
@@ -58,7 +61,10 @@ describe('validateHeroImage', () => {
 
   it('the alt text is required (empty or only spaces)', () => {
     for (const alt of ['', '   ']) {
-      assert.deepEqual(validateHeroImage(fields({ alt }), es), { ok: false, errors: { alt: 'El texto alternativo es obligatorio.' } });
+      assert.deepEqual(validateHeroImage(fields({ alt }), es), {
+        ok: false,
+        errors: { alt: 'El texto alternativo es obligatorio.' },
+      });
     }
   });
 
@@ -109,7 +115,10 @@ describe('validateHeroImage', () => {
 
 describe('validateHeroImage in English', () => {
   it('required and length, with each field message', () => {
-    assert.deepEqual(validateHeroImage(fields({ alt: '' }), en), { ok: false, errors: { alt: 'The alt text is required.' } });
+    assert.deepEqual(validateHeroImage(fields({ alt: '' }), en), {
+      ok: false,
+      errors: { alt: 'The alt text is required.' },
+    });
     assert.deepEqual(validateHeroImage(fields({ alt: 'Luna', credit: 'c'.repeat(201), altEn: 'a'.repeat(301) }), en), {
       ok: false,
       errors: {
@@ -145,14 +154,21 @@ describe('thumbnailUrl: the smallest WebP variant', () => {
   });
 
   it('without WebP variants it uses the asset main URL', () => {
-    assert.equal(thumbnailUrl(media({ variants: [{ format: 'avif', width: 640, url: '/media/abc/640.avif' }] })), '/media/abc/1600.webp');
+    assert.equal(
+      thumbnailUrl(media({ variants: [{ format: 'avif', width: 640, url: '/media/abc/640.avif' }] })),
+      '/media/abc/1600.webp',
+    );
     assert.equal(thumbnailUrl(media()), '/media/abc/1600.webp');
   });
 });
 
 describe('inUploadOrder', () => {
   it('sorts by ascending upload date without mutating the list', () => {
-    const list = [heroImage('c', '2026-11-25T12:00:00Z'), heroImage('a', '2026-11-25T10:00:00Z'), heroImage('b', '2026-11-25T11:00:00Z')];
+    const list = [
+      heroImage('c', '2026-11-25T12:00:00Z'),
+      heroImage('a', '2026-11-25T10:00:00Z'),
+      heroImage('b', '2026-11-25T11:00:00Z'),
+    ];
     assert.deepEqual(
       inUploadOrder(list).map((image) => image.id),
       ['a', 'b', 'c'],

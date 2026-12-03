@@ -23,10 +23,20 @@ import {
 const es = i18nFor('es');
 const en = i18nFor('en');
 
-const form = (overrides: Partial<SettingsForm> = {}): SettingsForm => ({ ...emptySettingsForm(), name: 'Alan', ...overrides });
+const form = (overrides: Partial<SettingsForm> = {}): SettingsForm => ({
+  ...emptySettingsForm(),
+  name: 'Alan',
+  ...overrides,
+});
 
 describe('isImageUrl: /media/... path or http(s) URL', () => {
-  for (const ok of ['/media/abc.png', '/media/2026/11/x.webp', 'https://example.com/a.jpg', 'http://example.com/a', 'HTTPS://EXAMPLE.COM/A.PNG']) {
+  for (const ok of [
+    '/media/abc.png',
+    '/media/2026/11/x.webp',
+    'https://example.com/a.jpg',
+    'http://example.com/a',
+    'HTTPS://EXAMPLE.COM/A.PNG',
+  ]) {
     it(`accepts ${ok}`, () => assert.equal(isImageUrl(ok), true));
   }
   for (const bad of [
@@ -57,7 +67,14 @@ describe('isHttpUrl: only absolute http(s) URLs with a host', () => {
     assert.equal(isHttpUrl('http://x.com'), true);
   });
   it('rejects no scheme, other schemes, no host and /media paths', () => {
-    for (const bad of ['github.com/alan', 'ftp://x.com', 'mailto:a@b.com', 'https://', '/media/a.png', 'https://x.com/a b']) {
+    for (const bad of [
+      'github.com/alan',
+      'ftp://x.com',
+      'mailto:a@b.com',
+      'https://',
+      '/media/a.png',
+      'https://x.com/a b',
+    ]) {
       assert.equal(isHttpUrl(bad), false, bad);
     }
   });
@@ -86,7 +103,13 @@ describe('cleanOptional', () => {
 describe('validateSettings', () => {
   it('normalizes: trims everything and empty optionals travel as null', () => {
     const result = validateSettings(
-      form({ name: '  Alan  ', tagline: ' Notas ', bio: '  Hola **mundo**  ', email: ' me@example.com ', githubUrl: '   ' }),
+      form({
+        name: '  Alan  ',
+        tagline: ' Notas ',
+        bio: '  Hola **mundo**  ',
+        email: ' me@example.com ',
+        githubUrl: '   ',
+      }),
       es,
     );
     assert.deepEqual(result, {
@@ -149,7 +172,10 @@ describe('validateSettings', () => {
   });
 
   it('the hero photo is no longer a setting: the form has no heroImage* fields', () => {
-    assert.deepEqual(Object.keys(emptySettingsForm()).filter((key) => key.startsWith('heroImage')), []);
+    assert.deepEqual(
+      Object.keys(emptySettingsForm()).filter((key) => key.startsWith('heroImage')),
+      [],
+    );
     const result = validateSettings(form(), es);
     assert.deepEqual(result.ok && Object.keys(result.input).filter((key) => key.startsWith('heroImage')), []);
   });
@@ -163,7 +189,10 @@ describe('validateSettings: English texts (taglineEn and bioEn, same limits as t
   });
 
   it('the name is a single field for both languages: no nameEn field or value', () => {
-    assert.deepEqual(Object.keys(emptySettingsForm()).filter((key) => key.startsWith('name')), ['name']);
+    assert.deepEqual(
+      Object.keys(emptySettingsForm()).filter((key) => key.startsWith('name')),
+      ['name'],
+    );
     const result = validateSettings(form({ name: ' Alan ' }), es);
     assert.deepEqual(result.ok && Object.keys(result.input).filter((key) => key.startsWith('name')), ['name']);
     assert.equal(result.ok && result.input.name, 'Alan');
@@ -185,7 +214,10 @@ describe('validateSettings: English texts (taglineEn and bioEn, same limits as t
 
 describe('validateSettings and validateCover in English (the client messages are translated too)', () => {
   it('required, length and format', () => {
-    assert.deepEqual(validateSettings(form({ name: ' ' }), en), { ok: false, errors: { name: 'The name is required.' } });
+    assert.deepEqual(validateSettings(form({ name: ' ' }), en), {
+      ok: false,
+      errors: { name: 'The name is required.' },
+    });
     const result = validateSettings(
       form({ tagline: 'a'.repeat(201), bioEn: 'a'.repeat(2001), email: 'me@example', githubUrl: 'github.com/alan' }),
       en,
@@ -254,13 +286,24 @@ describe('validateCover', () => {
   });
 
   it('trims URL and alt; empty alt = null', () => {
-    assert.deepEqual(validateCover(' /media/p.jpg ', '  Un faro  ', es), { ok: true, coverUrl: '/media/p.jpg', coverAlt: 'Un faro' });
-    assert.deepEqual(validateCover('https://x.com/p.jpg', ' ', es), { ok: true, coverUrl: 'https://x.com/p.jpg', coverAlt: null });
+    assert.deepEqual(validateCover(' /media/p.jpg ', '  Un faro  ', es), {
+      ok: true,
+      coverUrl: '/media/p.jpg',
+      coverAlt: 'Un faro',
+    });
+    assert.deepEqual(validateCover('https://x.com/p.jpg', ' ', es), {
+      ok: true,
+      coverUrl: 'https://x.com/p.jpg',
+      coverAlt: null,
+    });
   });
 
   it('rejects the URLs the API rejects, with its message', () => {
     for (const bad of ['javascript:alert(1)', '//other.com/p.jpg', 'images/p.jpg']) {
-      assert.deepEqual(validateCover(bad, '', es), { ok: false, error: 'La portada debe ser una ruta /media/... o una URL http(s).' });
+      assert.deepEqual(validateCover(bad, '', es), {
+        ok: false,
+        error: 'La portada debe ser una ruta /media/... o una URL http(s).',
+      });
     }
   });
 
@@ -281,7 +324,13 @@ describe('messageFromProblem: API ProblemDetails errors', () => {
   });
   it('without detail, it uses the binding validation errors and otherwise the title', () => {
     assert.equal(
-      messageFromProblem({ title: 'One or more validation errors occurred.', errors: { name: ['Requerido.'], email: ['Inválido.', 'Muy largo.'] } }, 'x'),
+      messageFromProblem(
+        {
+          title: 'One or more validation errors occurred.',
+          errors: { name: ['Requerido.'], email: ['Inválido.', 'Muy largo.'] },
+        },
+        'x',
+      ),
       'Requerido. Inválido. Muy largo.',
     );
     assert.equal(messageFromProblem({ title: 'Conflicto' }, 'Error 409'), 'Conflicto');

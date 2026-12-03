@@ -18,17 +18,27 @@ const ranges = (text: string, query: string, options: Partial<SearchOptions> = {
 
 describe('findMatches', () => {
   it('case-insensitive by default; case-sensitive on request', () => {
-    assert.deepEqual(ranges('Hola hola HOLA', 'hola'), [[0, 4], [5, 9], [10, 14]]);
+    assert.deepEqual(ranges('Hola hola HOLA', 'hola'), [
+      [0, 4],
+      [5, 9],
+      [10, 14],
+    ]);
     assert.deepEqual(ranges('Hola hola HOLA', 'hola', { caseSensitive: true }), [[5, 9]]);
   });
 
   it('whole word, also with accented letters and ñ', () => {
-    assert.deepEqual(ranges('sol solo sol, girasol', 'sol', { wholeWord: true }), [[0, 3], [9, 12]]);
+    assert.deepEqual(ranges('sol solo sol, girasol', 'sol', { wholeWord: true }), [
+      [0, 3],
+      [9, 12],
+    ]);
     assert.deepEqual(ranges('año añoso', 'año', { wholeWord: true }), [[0, 3]]);
   });
 
   it('the searched text is literal (no regular expressions)', () => {
-    assert.deepEqual(ranges('a.b axb (x) a.b', 'a.b'), [[0, 3], [12, 15]]);
+    assert.deepEqual(ranges('a.b axb (x) a.b', 'a.b'), [
+      [0, 3],
+      [12, 15],
+    ]);
     assert.deepEqual(ranges('f(x) [y] $z', '(x)'), [[1, 4]]);
   });
 
@@ -38,7 +48,11 @@ describe('findMatches', () => {
 });
 
 describe('stepMatch: next / previous, wrapping around', () => {
-  const matches = [{ from: 0, to: 2 }, { from: 10, to: 12 }, { from: 20, to: 22 }];
+  const matches = [
+    { from: 0, to: 2 },
+    { from: 10, to: 12 },
+    { from: 20, to: 22 },
+  ];
 
   it('from the caret, the next one is the first that starts at or after it', () => {
     assert.equal(stepMatch(matches, { start: 5, end: 5 }, 1), 1);
@@ -90,9 +104,14 @@ describe('image upload marker', () => {
 
   it('spliceKeepingSelection replaces a range without moving what the user has selected', () => {
     const value = 'start [P] finish';
-    const keep = (start: number, end: number) => applyEditToState({ value, start, end }, spliceKeepingSelection({ value, start, end }, 6, 9, '![a](u)'));
+    const keep = (start: number, end: number) =>
+      applyEditToState({ value, start, end }, spliceKeepingSelection({ value, start, end }, 6, 9, '![a](u)'));
     assert.deepEqual(keep(2, 4), { value: 'start ![a](u) finish', start: 2, end: 4 }, 'before the range: unchanged');
     assert.deepEqual(keep(11, 13), { value: 'start ![a](u) finish', start: 15, end: 17 }, 'after: it shifts');
-    assert.deepEqual(keep(7, 7), { value: 'start ![a](u) finish', start: 13, end: 13 }, 'inside: at the end of the replacement');
+    assert.deepEqual(
+      keep(7, 7),
+      { value: 'start ![a](u) finish', start: 13, end: 13 },
+      'inside: at the end of the replacement',
+    );
   });
 });

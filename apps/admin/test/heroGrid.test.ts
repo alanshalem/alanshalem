@@ -75,20 +75,52 @@ describe('heroTiles: filtering without losing the order number', () => {
   it('Todas: all of them, numbered from 1 in upload order', () => {
     assert.deepEqual(
       heroTiles(images, 'all').map(({ image, number }) => [image.id, number]),
-      [['a', 1], ['b', 2], ['c', 3], ['d', 4], ['e', 5]],
+      [
+        ['a', 1],
+        ['b', 2],
+        ['c', 3],
+        ['d', 4],
+        ['e', 5],
+      ],
     );
   });
 
   it('Fotos, Videos and Sin inglés keep the number of the full list', () => {
-    assert.deepEqual(heroTiles(images, 'photo').map(({ image, number }) => [image.id, number]), [['a', 1], ['c', 3], ['e', 5]]);
-    assert.deepEqual(heroTiles(images, 'video').map(({ image, number }) => [image.id, number]), [['b', 2], ['d', 4]]);
-    assert.deepEqual(heroTiles(images, 'missingEn').map(({ image, number }) => [image.id, number]), [['b', 2], ['c', 3], ['e', 5]]);
+    assert.deepEqual(
+      heroTiles(images, 'photo').map(({ image, number }) => [image.id, number]),
+      [
+        ['a', 1],
+        ['c', 3],
+        ['e', 5],
+      ],
+    );
+    assert.deepEqual(
+      heroTiles(images, 'video').map(({ image, number }) => [image.id, number]),
+      [
+        ['b', 2],
+        ['d', 4],
+      ],
+    );
+    assert.deepEqual(
+      heroTiles(images, 'missingEn').map(({ image, number }) => [image.id, number]),
+      [
+        ['b', 2],
+        ['c', 3],
+        ['e', 5],
+      ],
+    );
   });
 
   it('each thumbnail knows whether it is a video and whether English is missing (the marks)', () => {
     assert.deepEqual(
       heroTiles(images, 'all').map(({ kind, missingEn }) => [kind, missingEn]),
-      [['photo', false], ['video', true], ['photo', true], ['video', false], ['photo', true]],
+      [
+        ['photo', false],
+        ['video', true],
+        ['photo', true],
+        ['video', false],
+        ['photo', true],
+      ],
     );
   });
 

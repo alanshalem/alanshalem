@@ -34,7 +34,10 @@ describe('t: interpolation', () => {
 
   it('numbers use the language format: at most one decimal, no thousands separator', () => {
     assert.equal(i18nFor('es').t('video.tooShort', { seconds: 0.6, min: 1 }), 'Dura 0,6 s: el mínimo es 1 s.');
-    assert.equal(i18nFor('en').t('video.tooShort', { seconds: 0.6, min: 1 }), 'It’s only 0.6 s long: the minimum is 1 s.');
+    assert.equal(
+      i18nFor('en').t('video.tooShort', { seconds: 0.6, min: 1 }),
+      'It’s only 0.6 s long: the minimum is 1 s.',
+    );
     assert.equal(
       i18nFor('es').t('validation.tooLong', { subject: 'La URL', max: 2048 }),
       'La URL no puede superar 2048 caracteres.',
@@ -50,8 +53,14 @@ describe('plural: one or other', () => {
   it('1 in singular; 0 and the rest in plural, in both languages', () => {
     const spanish = i18nFor('es');
     const english = i18nFor('en');
-    assert.deepEqual([0, 1, 2].map((count) => spanish.plural(count, 'posts.published')), ['0 publicados', '1 publicado', '2 publicados']);
-    assert.deepEqual([1, 3].map((count) => english.plural(count, 'posts.count')), ['1 post', '3 posts']);
+    assert.deepEqual(
+      [0, 1, 2].map((count) => spanish.plural(count, 'posts.published')),
+      ['0 publicados', '1 publicado', '2 publicados'],
+    );
+    assert.deepEqual(
+      [1, 3].map((count) => english.plural(count, 'posts.count')),
+      ['1 post', '3 posts'],
+    );
   });
 });
 
@@ -77,12 +86,17 @@ describe('formatDate and formatNumber per language (es-AR / en-US)', () => {
 describe('initial language: the stored one; otherwise the browser one (en* → en; the rest → es)', () => {
   const storage = (initial: Record<string, string> = {}) => {
     const data = new Map(Object.entries(initial));
-    return { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => void data.set(key, value) };
+    return {
+      getItem: (key: string) => data.get(key) ?? null,
+      setItem: (key: string, value: string) => void data.set(key, value),
+    };
   };
 
   it('with nothing stored the browser decides', () => {
-    for (const language of ['en', 'en-US', 'en-GB', 'EN-us']) assert.equal(loadUiLang(storage(), language), 'en', language);
-    for (const language of ['es', 'es-AR', 'pt-BR', 'fr', '']) assert.equal(loadUiLang(storage(), language), 'es', language);
+    for (const language of ['en', 'en-US', 'en-GB', 'EN-us'])
+      assert.equal(loadUiLang(storage(), language), 'en', language);
+    for (const language of ['es', 'es-AR', 'pt-BR', 'fr', ''])
+      assert.equal(loadUiLang(storage(), language), 'es', language);
   });
 
   it('the stored value beats the browser', () => {

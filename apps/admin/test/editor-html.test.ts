@@ -99,7 +99,9 @@ describe('htmlToMarkdown: inline', () => {
 describe('htmlToMarkdown: cleanup', () => {
   it('script, style, head and comments are removed with their content', () => {
     assert.equal(
-      md('<!--StartFragment--><style>p{color:red}</style><p>ok<script>alert("<p>x</p>")</script></p><!--EndFragment-->'),
+      md(
+        '<!--StartFragment--><style>p{color:red}</style><p>ok<script>alert("<p>x</p>")</script></p><!--EndFragment-->',
+      ),
       'ok',
     );
     assert.equal(md('<html><head><title>T</title></head><body><p>x</p></body></html>'), 'x');
