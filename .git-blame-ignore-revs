@@ -1,2 +1,29 @@
 # Formatting-only commits: `git blame` skips them (GitHub reads this file on its own; locally run
 # `git config blame.ignoreRevsFile .git-blame-ignore-revs` once). One full commit hash per line, with its summary above.
+
+# style(api): format the C# with dotnet format whitespace
+d324c120ed80b096eae6849dbbbcd236d06005f9
+
+# style: format the shared packages with Prettier
+f23cd8ea9e3f4fe8b289d60a9dc00db074553b22
+
+# style(admin): format the admin source with Prettier
+c3f1de2a4504506e56b4814401d0f1a4b899e968
+
+# style(admin): format admin.css with Prettier
+b2381bb148fcc65fb3e6c29076ea0c9a349cd736
+
+# style(admin): format the admin tests with Prettier
+c2dd22bd2a4571eb6dfc2de92f32816dac75ec51
+
+# style(web): format the site source, tests and byte-neutral Astro components with Prettier
+e66d931b3d9247a03d5f340e1e52da1caa64e7d0
+
+# style(dev): format the builder, tooling and infra tests with Prettier
+0d19f7ab91960b165c736b91baa04eb732d3a505
+
+# style(docs): format the docs and AGENTS.md with Prettier
+000d139abad0938a913f75c15785a504ab28e7f3
+
+# style(dev): format the skills with Prettier (sources and generated copies)
+6dac958f0e9a40734e155aa1c00a9eb05463dc3d
