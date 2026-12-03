@@ -12,7 +12,12 @@ import { pageTitle, type PageView } from '../src/navigation/pageTitle.ts';
 /* Accessibility by construction: pure rules the UI uses as they are. */
 
 const key = (k: string, extra: Partial<KeyLike> = {}): KeyLike => ({
-  key: k, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, ...extra,
+  key: k,
+  ctrlKey: false,
+  metaKey: false,
+  shiftKey: false,
+  altKey: false,
+  ...extra,
 });
 
 describe('WCAG 2.5.3: the accessible name starts with the visible text', () => {
@@ -81,7 +86,13 @@ describe('editor toolbar: a single Tab stop (roving tabindex) with arrows, Home 
 describe('hero thumbnail grid: one Tab stop and two-dimensional arrows', () => {
   // 7 thumbnails in 3 columns:  0 1 2 / 3 4 5 / 6
   it('left, right, Home and End: same as the editor toolbar (roving.ts)', () => {
-    for (const [k, from] of [['ArrowRight', 2], ['ArrowRight', 6], ['ArrowLeft', 0], ['Home', 4], ['End', 1]] as const) {
+    for (const [k, from] of [
+      ['ArrowRight', 2],
+      ['ArrowRight', 6],
+      ['ArrowLeft', 0],
+      ['Home', 4],
+      ['End', 1],
+    ] as const) {
       assert.equal(gridIndex(key(k), from, 7, 3), rovingIndex(key(k), from, 7), `${k} from ${from}`);
     }
   });
@@ -147,13 +158,10 @@ describe('WCAG 2.4.2: a different document title per view', () => {
 
   it('in Spanish', () => {
     const { t } = i18nFor('es');
-    assert.deepEqual(views.map((view) => pageTitle(view, t)), [
-      'Posts · Admin',
-      'Nuevo post · Admin',
-      'Editar: Hola mundo · Admin',
-      'Ajustes · Admin',
-      'Entrar · Admin',
-    ]);
+    assert.deepEqual(
+      views.map((view) => pageTitle(view, t)),
+      ['Posts · Admin', 'Nuevo post · Admin', 'Editar: Hola mundo · Admin', 'Ajustes · Admin', 'Entrar · Admin'],
+    );
   });
 
   it('in English', () => {
@@ -199,11 +207,25 @@ const contrast = (a: string, b: string): number => {
   const [high, low] = [luminance(resolve(a)), luminance(resolve(b))].sort((x, y) => y - x) as [number, number];
   return (high + 0.05) / (low + 0.05);
 };
+/**
+ * The top-level rules (not indented inside an at-rule), as [selector list, declaration block]. The selector list is
+ * whitespace-normalized, so a list split over several lines reads `a, b, c` as when it fits on one.
+ */
+const rules: Array<[string, string]> = [];
+for (const [, raw = '', body = ''] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  const lines = (raw.split(';').at(-1) ?? '').split('\n').filter((line) => line.trim() !== '');
+  if (lines.length === 0 || /^\s/.test(lines[0]!)) continue;
+  rules.push([lines.join(' ').replace(/\s+/g, ' ').trim(), body]);
+}
+/** The declaration block of the first top-level rule whose whole selector list is exactly `selector`. */
+const ruleBody = (selector: string): string => rules.find(([list]) => list === selector)?.[1] ?? '';
+
 /** The declarations of an admin.css rule by its exact selector (`.hero-tile-mark`). */
 const declarations = (selector: string): Map<string, string> => {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const body = new RegExp(`(?:^|\\n)${escaped} \\{([^}]*)\\}`).exec(css)?.[1] ?? '';
-  return new Map([...body.matchAll(/([\w-]+):\s*([^;]+);/g)].map(([, property = '', value = '']) => [property, value.trim()]));
+  const body = ruleBody(selector);
+  return new Map(
+    [...body.matchAll(/([\w-]+):\s*([^;]+);/g)].map(([, property = '', value = '']) => [property, value.trim()]),
+  );
 };
 
 /* WCAG 1.4.3: the hero thumbnail marks sit over the photo, so they carry their own solid background. */
@@ -228,7 +250,7 @@ describe('WCAG 1.4.3: marks over the hero thumbnails ≥ 4.5:1 (solid background
 /* WCAG 1.4.11: field borders are computed with the real tokens (tokens.css + admin.css). */
 describe('WCAG 1.4.11: input/select/textarea borders ≥ 3:1', () => {
   it('the fields rule uses --field-border', () => {
-    const rule = /input:not\(\[type='file'\]\), textarea, select \{[^}]*\}/.exec(css)?.[0] ?? '';
+    const rule = ruleBody("input:not([type='file']), textarea, select");
     assert.match(rule, /border: var\(--border-hairline\) solid var\(--field-border\)/);
   });
 
@@ -240,7 +262,7 @@ describe('WCAG 1.4.11: input/select/textarea borders ≥ 3:1', () => {
   }
 
   it('on focus the border changes (and differs from the resting one) over the focused background', () => {
-    const focus = /input:focus, textarea:focus, select:focus \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    const focus = ruleBody('input:focus, textarea:focus, select:focus');
     const border = /border-color: (var\([\w-]+\))/.exec(focus)?.[1] ?? '';
     assert.ok(border !== '' && resolve(border) !== resolve('var(--field-border)'), focus);
     assert.ok(contrast(border, 'var(--bg-surface-alt)') >= 3);

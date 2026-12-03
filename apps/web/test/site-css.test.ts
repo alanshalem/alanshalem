@@ -8,7 +8,8 @@ const css = readFileSync(new URL('../src/styles/site.css', import.meta.url), 'ut
 
 /** The declarations of the rule whose selector is exactly `selector`. */
 function declarations(selector: string): string {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // A selector list may be split over several lines: `a, b` also matches `a,\nb`.
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replaceAll(', ', ',\\s*');
   const rule = new RegExp(String.raw`(?:^|[}\s])${escaped}\s*\{([^}]*)\}`, 'm').exec(css);
   assert.ok(rule, `missing rule ${selector}`);
   return rule[1]!;
@@ -17,7 +18,10 @@ function declarations(selector: string): string {
 test('over the hero, the non-current language of the ES/EN switcher reads like the menu and the current one is marked like in the menu', () => {
   // text-tertiary is barely visible over a light photo. The menu uses text-primary over the overlay.
   assert.match(declarations('.site-header--overlay .lang-switch a'), /color:\s*var\(--text-primary\)/);
-  assert.match(declarations(".site-header--overlay .lang-switch a[aria-current='true']"), /text-decoration:\s*underline/);
+  assert.match(
+    declarations(".site-header--overlay .lang-switch a[aria-current='true']"),
+    /text-decoration:\s*underline/,
+  );
   // Design system: no shadows, not on text either.
   assert.doesNotMatch(css, /text-shadow/);
 });
@@ -70,5 +74,5 @@ test('header: links in the row from 900px and in the ☰ panel below that', () =
   // From 900px, the opposite: the row of links and neither ☰ nor panel (even if left open before widening the window).
   const wide = /@media \(min-width: 900px\) \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
   assert.match(wide, /\.site-nav--bar \{[^}]*display:\s*flex/);
-  assert.match(wide, /\.nav-toggle, \.nav-toggle\[aria-expanded='true'\] \+ \.site-nav--menu \{[^}]*display:\s*none/);
+  assert.match(wide, /\.nav-toggle,\s*\.nav-toggle\[aria-expanded='true'\] \+ \.site-nav--menu \{[^}]*display:\s*none/);
 });
