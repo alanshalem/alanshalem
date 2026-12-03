@@ -34,13 +34,14 @@ pnpm typecheck                              # tsc / astro check: run it too, tes
 
 | Job | Runs |
 |---|---|
-| `node` | `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, `pnpm --filter @blog/admin build`, `pnpm agents:check` (Node of the production image) |
-| `dotnet` | `dotnet build -warnaserror` + `dotnet test --no-build` inside the `dev` target of `apps/api/Dockerfile` (ffmpeg 9.1: the Ffmpeg tests run) |
+| `node` | `pnpm install --frozen-lockfile`, `pnpm format:check` and `pnpm lint` (changed files), `pnpm typecheck`, `pnpm test`, `pnpm --filter @blog/admin build`, `pnpm agents:check` (Node of the production image) |
+| `dotnet` | `dotnet format whitespace --verify-no-changes` on the changed C#, `dotnet build -warnaserror` + `dotnet test --no-build` inside the `dev` target of `apps/api/Dockerfile` (ffmpeg 9.1: the Ffmpeg tests run) |
 | `infra` | `docker compose config -q` (VPS with placeholder env, local copy, dev) and `caddy validate` with the pinned Caddy |
 | `images` | `docker compose build <service>` for api, builder, caddy + Trivy (CRITICAL/HIGH with a fix fails) |
 | `security` | `pnpm audit --prod --audit-level high`, `dotnet list package --vulnerable --include-transitive`, gitleaks over the full history |
 
-The exact local commands are in `docs/README.md` "How to verify" (the API one copies the code into the container,
+`pnpm ci:local` runs `node`, `dotnet` and `infra` on your machine with the same steps (`infra/test/ci-local.test.ts`
+keeps it equal to `ci.yml`). The exact local commands are in `docs/README.md` "How to verify" (the API one copies the code into the container,
 so Windows bind mounts and your `bin/`/`obj/` are not involved). A test that only passes on your machine is not done.
 
 ## node --test conventions (TypeScript, no test dependencies)

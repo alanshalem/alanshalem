@@ -19,6 +19,9 @@ build(infra): Caddy caching, security headers on errors, faster health, robust b
 
 - Types used: `feat`, `fix`, `refactor`, `build`, `test`, `perf`, `chore`, `ci`, `docs`. Scopes: `api`, `web`, `admin`,
   `markdown`, `infra`, `dev`, `a11y`, `i18n`, `ux` (comma-separated when a commit spans two).
+- The commit-msg hook (commitlint, `commitlint.config.mjs`) rejects a message that is not a Conventional Commit; the
+  pre-commit hook formats and lints the staged files (lint-staged). Pull requests fill
+  `.github/PULL_REQUEST_TEMPLATE.md`.
 - Body: wrapped bullets that say what changed and **why** (the bug, the measurement, the decision), plus how it was
   verified when it is not obvious ("verified with real Caddy and headless Chrome").
 - Tests and docs (README, DESIGN-SYSTEM.md, skills) travel in the same commit as the code they describe.

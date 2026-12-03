@@ -65,7 +65,7 @@ barely works at rest and the site stays up even if the API goes down.
 | `tooling/profile` | Generator of the profile README images (`assets/profile/`); run by the `profile.yml` Action. |
 | `tooling/agents` | Copies the skills to each agent and checks them (`pnpm agents:sync`, `pnpm agents:check`). |
 | `.agents/skills` | Agent skills (single source; `.claude/skills` and `.github/skills` are generated copies). General context: `AGENTS.md`. |
-| `.github/workflows` | `ci.yml` (everything in "How to verify", on every push and PR; on `master` it also publishes the images to GHCR), `deploy.yml` (deploys those images: staging after a green CI on `master`, production on a tag; [release guide](release-guide.md)), `dependabot-auto-merge.yml` and `profile.yml` (profile images, daily). |
+| `.github/workflows` | `ci.yml` (everything in "How to verify", on every push and PR; on `master` it also publishes the images to GHCR), `deploy.yml` (deploys those images: staging after a green CI on `master`, production on a tag; [release guide](release-guide.md)), `dependabot-auto-merge.yml` and `profile.yml` (profile images, daily). `PULL_REQUEST_TEMPLATE.md` and `dependabot.yml` sit next to them. |
 
 ## Local development
 
@@ -248,7 +248,9 @@ a published fix); on a push to `master` it publishes each scanned image to GHCR 
 `ghcr.io/alanshalem/blog-<service>:sha-<commit>` (never overwritten), the images staging and production run. It
 looks for secrets in the whole history with gitleaks and runs `dotnet list package --vulnerable --include-transitive`
 with the pinned SDK. Dependabot (`.github/dependabot.yml`) proposes new versions of
-pnpm, NuGet, base images and actions every week. Every action is pinned by SHA and every image by digest, tokens are
+pnpm, NuGet, base images and actions every week, grouped and after a 7-day cooldown; it never proposes a Node major
+(`node` image, `@types/node`: moved by hand, together) nor FluentAssertions ≥ 8, AutoMapper ≥ 15 or ImageSharp ≥ 3
+(commercial licenses). Every action is pinned by SHA and every image by digest, tokens are
 read-only unless a job asks for more, and checkouts drop the token (`infra/test/workflow-security.test.ts`). A new
 push cancels the stale run of the same branch, the Node job caches the pnpm store and the .NET job the NuGet packages.
 

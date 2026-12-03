@@ -205,7 +205,9 @@ the admin signs in again.
 
 ## 7. Dependabot pull requests
 
-Dependabot opens pull requests with updates every week.
+Dependabot opens pull requests with updates every week (`.github/dependabot.yml`: grouped, after a 7-day cooldown).
+It never proposes a Node major (the `node` image and `@types/node` move by hand, together) nor a library version with a
+commercial license (FluentAssertions ≥ 8, AutoMapper ≥ 15, ImageSharp ≥ 3).
 
 1. **Patch and minor** updates merge by themselves once CI is green (`.github/workflows/dependabot-auto-merge.yml`);
    staging then deploys them (section 2).

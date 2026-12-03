@@ -2,6 +2,9 @@
 # separately). Every PR goes through CI (.github/workflows/ci.yml) before it is merged.
 # cooldown: a just-published version waits a few days before the PR, in case it turns out broken or malicious (it has
 # happened with popular actions and packages).
+# ignore: Node majors move by hand, together (the node base image, @types/node and engines in package.json), and
+# libraries whose newer versions have a license this repo does not accept are never proposed.
+# Security alerts and security updates are repository settings (Settings > Code security), not part of this file.
 version: 2
 
 updates:
@@ -16,6 +19,10 @@ updates:
     groups:
       npm-minor-patch:
         update-types: [minor, patch]
+    ignore:
+      # Its major follows the Node of the images, updated by hand.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
     commit-message:
       prefix: build(deps)
 
@@ -30,6 +37,14 @@ updates:
     groups:
       nuget-minor-patch:
         update-types: [minor, patch]
+    ignore:
+      # Commercial licenses from these versions on (none is used today: the rule keeps one from slipping in).
+      - dependency-name: FluentAssertions
+        versions: ['>= 8']
+      - dependency-name: AutoMapper
+        versions: ['>= 15']
+      - dependency-name: SixLabors.ImageSharp*
+        versions: ['>= 3']
     commit-message:
       prefix: build(deps)
 
@@ -48,6 +63,10 @@ updates:
     groups:
       docker-images:
         patterns: ['*']
+    ignore:
+      # A new Node major is a planned move (with @types/node and engines), never a weekly bump.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
     commit-message:
       prefix: build(infra)
 
