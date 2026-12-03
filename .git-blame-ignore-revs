@@ -1,32 +1,5 @@
 # Formatting-only commits: `git blame` skips them (GitHub reads this file on its own; locally run
 # `git config blame.ignoreRevsFile .git-blame-ignore-revs` once). One full commit hash per line, with its summary above.
-
-# style(api): format the C# with dotnet format whitespace
-a23da926d9107f34faab281e09b1828a1f8454e0
-
-# style: format the shared packages with Prettier
-7b61282e2758f20572d2d99debc19ab8a352a5f6
-
-# style(admin): format the admin source with Prettier
-58ed07e44b3468eb9d7738f96940c27cc8f8b537
-
-# style(admin): format admin.css with Prettier
-5f5ea32e703b4a6b519f06375ccdb7cdf0c52bc5
-
-# style(admin): format the admin tests with Prettier
-ae1da7852f186d911447d439181e49a3a5103b10
-
-# style(web): format the site source, tests and byte-neutral Astro components with Prettier
-d27a66b657acf01d5873e1a01ac6ea24b835b27e
-
-# style(dev): format the builder, tooling and infra tests with Prettier
-dbee3375229180cf2891c9028b541bb0c3168990
-
-# style(docs): format the docs and AGENTS.md with Prettier
-e3258b9ffa6642d7b5c1ef6b49ce0130d48d3caf
-
-# style(dev): format the skills with Prettier (sources and generated copies)
-57ebe3f3db50afc4c67894fbd7f40c1cfe98dfb6
-
-# style(web): format the Astro components whose pages stay pixel-identical
-1491cb4f61a9bc85ca93c2339d9186f2659d9d7e
+#
+# The one-time reformat (Prettier 3.10.2 + dotnet format) lands as a single squash commit; its hash is added here
+# right after it merges.
