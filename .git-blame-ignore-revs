@@ -27,3 +27,6 @@ e66d931b3d9247a03d5f340e1e52da1caa64e7d0
 
 # style(dev): format the skills with Prettier (sources and generated copies)
 6dac958f0e9a40734e155aa1c00a9eb05463dc3d
+
+# style(web): format the Astro components whose pages stay pixel-identical
+cb37a7345a0cef1f8e476c80a0dba167af5f65fa
