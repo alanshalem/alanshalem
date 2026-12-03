@@ -3,6 +3,7 @@
 Measured on 2026-11-24 on the home page, at 5 viewports (390 · 768 · 1024 · 1440 · 1920). The values come from `main.css` (`:root`) and from the computed styles of the DOM, not from visual estimates.
 
 Files:
+
 - The tokens have a single source, the one the site, the admin and the profile images use:
   `packages/tokens/src/tokens.css` (CSS custom properties + `@font-face` + typographic base). The values below are the
   reference measurement; where the blog changed them (contrast, overlays), `packages/tokens` wins.
@@ -20,29 +21,29 @@ Editorial, sober, dark. Three ideas hold up everything else:
 
 ## 2. Color
 
-| Semantic token | Value | Use |
-|---|---|---|
-| `bg-page` | `#0a0a0b` | Page background (matches `theme-color`) |
-| `bg-surface` | `#141416` | Tiles, panels, graph map |
-| `bg-surface-alt` | `#1b1b1e` | Alternative surface |
-| `bg-code` | `#131316` | Code blocks |
-| `text-primary` | `#ededea` | Titles and body |
-| `text-secondary` | `#c8c8c2` | Deks / standfirsts |
-| `text-tertiary` | `#8e8e88` | Labels, meta, credits, footer |
-| `border-subtle` | `#2a2a2d` | Section rules, lists, footer |
-| `link-accent` | `#9db2ff` | Links inside articles |
-| `link-underline-hover` | `#c4d0ff` | Underline on hover/focus |
-| dataviz | `#a9c98a` `#8fa7d9` `#e08f6a` | Nodes of the ideas graph |
+| Semantic token         | Value                         | Use                                     |
+| ---------------------- | ----------------------------- | --------------------------------------- |
+| `bg-page`              | `#0a0a0b`                     | Page background (matches `theme-color`) |
+| `bg-surface`           | `#141416`                     | Tiles, panels, graph map                |
+| `bg-surface-alt`       | `#1b1b1e`                     | Alternative surface                     |
+| `bg-code`              | `#131316`                     | Code blocks                             |
+| `text-primary`         | `#ededea`                     | Titles and body                         |
+| `text-secondary`       | `#c8c8c2`                     | Deks / standfirsts                      |
+| `text-tertiary`        | `#8e8e88`                     | Labels, meta, credits, footer           |
+| `border-subtle`        | `#2a2a2d`                     | Section rules, lists, footer            |
+| `link-accent`          | `#9db2ff`                     | Links inside articles                   |
+| `link-underline-hover` | `#c4d0ff`                     | Underline on hover/focus                |
+| dataviz                | `#a9c98a` `#8fa7d9` `#e08f6a` | Nodes of the ideas graph                |
 
 Image overlay (hero and tiles): vertical gradient from `rgba(10,10,11,.55)` at the top → transparent at 22% → `.1` at 45% → `.94` at the bottom, so text reads over any photo.
 
 **In this blog (updated).** Over light photos that gradient left text at 1–3:1, so it was replaced by bands measured in `rem` from each edge (what they cover has a fixed height) and a veil that follows the text. The values live in `packages/tokens/src/tokens.css` and are checked by `apps/web/test/contrast.test.ts`:
 
-| Token | Value | Where |
-|---|---|---|
-| `overlay-hero` | top `.72` → `.62` at 4.5rem → 0 at 12rem; bottom `.94` → `.7` at 12rem → 0 at 20rem | Home hero and article cover: header band (brand, menu, ES \| EN) and bottom band (credit, Play/Pause) |
-| `overlay-hero-text` | 0 → `.7` over `overlay-hero-text-fade` (8rem) | Veil behind the text block of the hero, the cover and the topic tiles: it follows the text (a 4-line title is covered too) |
-| `overlay-tile` | the original gradient above | Topic tiles, under the veil |
+| Token               | Value                                                                               | Where                                                                                                                      |
+| ------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `overlay-hero`      | top `.72` → `.62` at 4.5rem → 0 at 12rem; bottom `.94` → `.7` at 12rem → 0 at 20rem | Home hero and article cover: header band (brand, menu, ES \| EN) and bottom band (credit, Play/Pause)                      |
+| `overlay-hero-text` | 0 → `.7` over `overlay-hero-text-fade` (8rem)                                       | Veil behind the text block of the hero, the cover and the topic tiles: it follows the text (a 4-line title is covered too) |
+| `overlay-tile`      | the original gradient above                                                         | Topic tiles, under the veil                                                                                                |
 
 With a white photo behind, `text-primary` reaches 4.5:1 from `.62` and `text-secondary` from ~`.70`; that is why credit, date and meta over images use `text-secondary`, never `text-tertiary`. No text shadows: the veil provides the contrast. Measured in Chrome: hero and article ≥ 5.19:1 across 63 elements; topic tiles ≥ 9.1:1 (1.7:1 before, with a 3-line topic name).
 
@@ -50,24 +51,24 @@ With a white photo behind, `text-primary` reaches 4.5:1 from `.62` and `text-sec
 
 ## 3. Typography
 
-| Role | Family | Weight | Size | Line height |
-|---|---|---|---|---|
-| Hero H1 | Pagella | 400 | `clamp(2.4rem, 5.6vw, 4.6rem)` | 1.02 |
-| Hero dek | Pagella | 400 | `clamp(1.05rem, 1.35vw, 1.25rem)` | 1.45–1.55 |
-| Featured note title | Gloock | 400 | `clamp(2rem, 3.6vw, 3rem)` | 1.05 |
-| Card title | Gloock | 400 | 1.6rem (25.6px) | 1.12 |
-| Tile / series title | Gloock | 400 | 1.8rem (28.8px) | 1.08 |
-| Numbered list title | Gloock | 400 | 1.4rem (22.4px) | 1.2 |
-| Brand (header / footer) | Gloock | 400 | 1.5rem / 1.75rem | — |
-| Body | Pagella | 400 | 1.1875rem (19px) | 1.55 |
-| Card dek | Pagella | 400 | 1rem | 1.5 |
-| Featured note dek | Pagella | 400 | 1.15rem | 1.5 |
-| Nav / entry links | Hanken Grotesk | 500 / 400 | 0.95rem | 1.55 |
-| Label (eyebrow, section h2) | Hanken Grotesk | 600 | 0.75rem, UPPERCASE, tracking .12em | 1.55 |
-| Meta (date · reading time) | Hanken Grotesk | 400 | 0.8125rem | 1.55 |
-| Photo credit | Hanken Grotesk | 400 | 0.75rem | 1.5 |
-| Footer | Hanken Grotesk | 400 | 0.9rem | 1.55 |
-| Formulas (MathML, post bodies) | Pagella Math (`--font-math`) | 400 | inherits the body | inherits |
+| Role                           | Family                       | Weight    | Size                               | Line height |
+| ------------------------------ | ---------------------------- | --------- | ---------------------------------- | ----------- |
+| Hero H1                        | Pagella                      | 400       | `clamp(2.4rem, 5.6vw, 4.6rem)`     | 1.02        |
+| Hero dek                       | Pagella                      | 400       | `clamp(1.05rem, 1.35vw, 1.25rem)`  | 1.45–1.55   |
+| Featured note title            | Gloock                       | 400       | `clamp(2rem, 3.6vw, 3rem)`         | 1.05        |
+| Card title                     | Gloock                       | 400       | 1.6rem (25.6px)                    | 1.12        |
+| Tile / series title            | Gloock                       | 400       | 1.8rem (28.8px)                    | 1.08        |
+| Numbered list title            | Gloock                       | 400       | 1.4rem (22.4px)                    | 1.2         |
+| Brand (header / footer)        | Gloock                       | 400       | 1.5rem / 1.75rem                   | —           |
+| Body                           | Pagella                      | 400       | 1.1875rem (19px)                   | 1.55        |
+| Card dek                       | Pagella                      | 400       | 1rem                               | 1.5         |
+| Featured note dek              | Pagella                      | 400       | 1.15rem                            | 1.5         |
+| Nav / entry links              | Hanken Grotesk               | 500 / 400 | 0.95rem                            | 1.55        |
+| Label (eyebrow, section h2)    | Hanken Grotesk               | 600       | 0.75rem, UPPERCASE, tracking .12em | 1.55        |
+| Meta (date · reading time)     | Hanken Grotesk               | 400       | 0.8125rem                          | 1.55        |
+| Photo credit                   | Hanken Grotesk               | 400       | 0.75rem                            | 1.5         |
+| Footer                         | Hanken Grotesk               | 400       | 0.9rem                             | 1.55        |
+| Formulas (MathML, post bodies) | Pagella Math (`--font-math`) | 400       | inherits the body                  | inherits    |
 
 Formulas: TeX in a post body renders as MathML (`packages/math`) set in **TeX Gyre Pagella Math** (GUST Font
 License), Pagella's math companion, so a formula matches the reading text. It is self-hosted
@@ -90,19 +91,19 @@ A rem scale, with the values that actually appear: `0.25 · 0.5 · 0.7 · 0.9 ·
 
 ### Behavior per viewport (observed)
 
-| Element | 390 | 768 | 1024 | 1440 | 1920 |
-|---|---|---|---|---|---|
-| Gutter | 16 | 28.8 | 38.4 | 48 | 48 |
-| Hero H1 | 38.4px | 43px | 57.3px | 73.6px | 73.6px |
-| Nav | ☰ button | ☰ button | visible links | links | links |
-| "Start here" | 1 col | 1 col | 1 col | 2 col | 3 col |
-| Featured note | 1 col | 1 col | 2 col (1.5fr / 1fr) | 2 col | 2 col |
-| Cards | 1 col | 2 col (the 3rd wraps) | 2 col (the 3rd wraps) | 3 in a row | 3 in a row |
-| Explore (graph + 3 panels) | 1 col | 1 col | 2 col (1.5fr / 1fr) | 2 col | 2 col |
-| "Try an idea" (panels) | 1 col | 2 col (the 3rd wraps) | 3 col | 3 col | 3 col |
-| Series (tiles) | 1 col | 2×2 | 3 + 1 | 4 in a row | 4 in a row |
-| Library (posters) | 8 in a row (≈32px each) | 8 in a row | 8 in a row | 8 in a row | 8 in a row |
-| Footer | 2 col | 2 col | 4 col (2fr 1fr 1fr 1fr) | 4 col | 4 col |
+| Element                    | 390                     | 768                   | 1024                    | 1440       | 1920       |
+| -------------------------- | ----------------------- | --------------------- | ----------------------- | ---------- | ---------- |
+| Gutter                     | 16                      | 28.8                  | 38.4                    | 48         | 48         |
+| Hero H1                    | 38.4px                  | 43px                  | 57.3px                  | 73.6px     | 73.6px     |
+| Nav                        | ☰ button               | ☰ button             | visible links           | links      | links      |
+| "Start here"               | 1 col                   | 1 col                 | 1 col                   | 2 col      | 3 col      |
+| Featured note              | 1 col                   | 1 col                 | 2 col (1.5fr / 1fr)     | 2 col      | 2 col      |
+| Cards                      | 1 col                   | 2 col (the 3rd wraps) | 2 col (the 3rd wraps)   | 3 in a row | 3 in a row |
+| Explore (graph + 3 panels) | 1 col                   | 1 col                 | 2 col (1.5fr / 1fr)     | 2 col      | 2 col      |
+| "Try an idea" (panels)     | 1 col                   | 2 col (the 3rd wraps) | 3 col                   | 3 col      | 3 col      |
+| Series (tiles)             | 1 col                   | 2×2                   | 3 + 1                   | 4 in a row | 4 in a row |
+| Library (posters)          | 8 in a row (≈32px each) | 8 in a row            | 8 in a row              | 8 in a row | 8 in a row |
+| Footer                     | 2 col                   | 2 col                 | 4 col (2fr 1fr 1fr 1fr) | 4 col      | 4 col      |
 
 CSS rules found that explain it: `cards` = `auto-fill minmax(18rem,1fr)` from `75em` and 2 columns below; `tiles` = `auto-fill minmax(16rem,1fr)`, gap 1.25rem; `start-list` = `auto-fill minmax(min(100%,22rem),1fr)` with gap `0 2.5rem`. At 1024 and in the numbered list there are media-query overrides whose exact value I did not fully isolate: the numbers in the table are what was **observed**, not necessarily the rule.
 
@@ -110,11 +111,11 @@ CSS rules found that explain it: `cards` = `auto-fill minmax(18rem,1fr)` from `7
 
 **Header / nav.** Flex row, `padding: 1.5rem gutter`, transparent over the hero. Hanken links 15.2px weight 500, color `text-primary`, no underline. On the right, an `EN | ES` language selector separated by a vertical line; the active language in white, the other dimmed. Below ~900px the links are replaced by a square ☰ button with a `1px rgba(237,237,234,.4)` border.
 
-*In this blog:* as in the reference, `ES | EN` goes at the end of the row: on desktop brand · links · `ES | EN`; on mobile brand · `ES | EN` · ☰, with the open panel below. The HTML follows that same order at both sizes, without `order` in the CSS, so Tab moves in reading order (WCAG 2.4.3): the menu has two places that come from the same list (the row of links before `ES | EN` and the panel after the ☰) and each size shows only one; the hidden one (`display: none`) is neither focusable nor announced by screen readers. The ☰ panel closes with Esc (focus returns to the button), with a click outside and when focus leaves it. The link of the current section is underlined: `aria-current="page"` on its page and `"true"` inside it (an article marks Articles). The RSS link is announced as "RSS: feed de artículos nuevos" (Spanish) / "RSS: feed of new articles" (English).
+_In this blog:_ as in the reference, `ES | EN` goes at the end of the row: on desktop brand · links · `ES | EN`; on mobile brand · `ES | EN` · ☰, with the open panel below. The HTML follows that same order at both sizes, without `order` in the CSS, so Tab moves in reading order (WCAG 2.4.3): the menu has two places that come from the same list (the row of links before `ES | EN` and the panel after the ☰) and each size shows only one; the hidden one (`display: none`) is neither focusable nor announced by screen readers. The ☰ panel closes with Esc (focus returns to the button), with a click outside and when focus leaves it. The link of the current section is underlined: `aria-current="page"` on its page and `"true"` inside it (an article marks Articles). The RSS link is announced as "RSS: feed de artículos nuevos" (Spanish) / "RSS: feed of new articles" (English).
 
 **Hero.** Full-screen photo + overlay. H1 in Pagella, a 2-paragraph dek (links with a thin underline), three entry links in Hanken 15.2px ("More about me", "Latest writing", "Simulations") and a photo credit aligned bottom right (12px, `text-tertiary`). On mobile the credit moves to the bottom left.
 
-*In this blog:* the credit uses `text-secondary` (see §2). If the hero is a video there is a Play/Pause button (WCAG 2.2.2), square like the ☰ (1px translucent border, no radius, at least 44 × 44 px), below the credit: with animations on, the video starts on its own and the button says "❚❚ Pausar" / "❚❚ Pause"; with `prefers-reduced-motion: reduce` or Save-Data the poster shows and "▶ Reproducir" / "▶ Play". Both labels share the same cell, so the button does not change width when it toggles.
+_In this blog:_ the credit uses `text-secondary` (see §2). If the hero is a video there is a Play/Pause button (WCAG 2.2.2), square like the ☰ (1px translucent border, no radius, at least 44 × 44 px), below the credit: with animations on, the video starts on its own and the button says "❚❚ Pausar" / "❚❚ Pause"; with `prefers-reduced-motion: reduce` or Save-Data the poster shows and "▶ Reproducir" / "▶ Play". Both labels share the same cell, so the button does not change width when it toggles.
 
 **Body headings.** Standard, like GitHub or Docs: `##` = h2 and `###` = h3; a `#` in the body also renders as h2 (the h1 is the article title). Applied by `POST_BODY_RENDER_OPTIONS` from `@blog/markdown`, the same in the site and in the admin preview.
 
@@ -151,17 +152,18 @@ CSS rules found that explain it: `cards` = `auto-fill minmax(18rem,1fr)` from `7
 
 Pages with `body.has-hero` + `.reading` (articles, series episodes, About, Explore/topics, study plan) combine **two surfaces**: a full-screen dark hero at the top, and below it a white sheet (`.paper`) with the text. At the end the dark background returns for "Read next" and the footer.
 
-| Token | Value | Use |
-|---|---|---|
-| `paper-bg` | `#ffffff` | Background of the reading sheet |
-| `paper-text` | `#2c2724` | Text |
-| `paper-muted` | `#656565` | Body links, TOC, tags, labels |
-| `paper-rule` | `#ece9e4` | Rules, borders of quotes/newsletter/inline code |
-| `paper-border-ui` | `#d9d9d6` | Border of tags, chips and share buttons |
-| `paper-code-bg` | `#f9f9f9` | Inline code and the BibTeX block |
-| `code-block-bg` / `fg` | `#24292e` / `#e1e4e8` | Code blocks (GitHub-like dark theme) |
+| Token                  | Value                 | Use                                             |
+| ---------------------- | --------------------- | ----------------------------------------------- |
+| `paper-bg`             | `#ffffff`             | Background of the reading sheet                 |
+| `paper-text`           | `#2c2724`             | Text                                            |
+| `paper-muted`          | `#656565`             | Body links, TOC, tags, labels                   |
+| `paper-rule`           | `#ece9e4`             | Rules, borders of quotes/newsletter/inline code |
+| `paper-border-ui`      | `#d9d9d6`             | Border of tags, chips and share buttons         |
+| `paper-code-bg`        | `#f9f9f9`             | Inline code and the BibTeX block                |
+| `code-block-bg` / `fg` | `#24292e` / `#e1e4e8` | Code blocks (GitHub-like dark theme)            |
 
 Measurements (at 1440px):
+
 - Body: Pagella **17px / 27.2px**, **640px** column; sheet padding `72px 0 80px`.
 - Article hero H1: **80px** (`clamp(2.5rem, 6vw, 5rem)`, line-height 1.02). The home page uses a smaller size (73.6px).
 - Body H2: Pagella 25.6px / 28.2px, weight 400.
@@ -176,22 +178,22 @@ Measurements (at 1440px):
 
 The site has ~147 pages in English (plus a full copy under `/es/`) but only ~12 templates. All share header + footer; the hero and the body change.
 
-| Template | Routes | Structure (top to bottom) |
-|---|---|---|
-| Home | `/` | Fullscreen photo hero → Start here → Latest (1 featured + 3 cards) → Explore (graph + 3 panels) → Try an idea → Series → From the library → footer |
-| Article | `/articles/*`, `/about/`, `/talks/*`, `/explore/*`, `/data/*`, `/licenciatura-*` | Hero with photo + title + dek + meta + tags → "On the image" strip (description + credit) → white sheet with side TOC + text → end matter (cite, tags, ideas, share, newsletter) → Read next → footer |
-| Series episode | `/series/<series>/<episode>/` | Same as article + series note, previous/next navigation and "From the series" |
-| Article listing | `/articles/` | Title + dek → blocks per year (large dimmed year on the left, card grid on the right) → a text "Index" with lists per series |
-| Series listing | `/series/` | Title + dek → grid of vertical tiles (4 per row on desktop, 2 on tablet, 1 on mobile) |
-| Series detail | `/series/<series>/` | Hero + image strip → sheet with progress (dots, number of episodes, minutes, status) → intro → thesis summary in boxes → Reference → Episodes (number + thumbnail + title + date + dek) |
-| Talks | `/talks/` | Title → grid of video thumbnails with title and event |
-| Library | `/library/` | Title + dek → one row per category (Anime, Movies, Series, Games, Reading, Music) with title, buttons and a horizontal carousel of covers + a "+N" counter → 3 final cards (Podcasts, Sources, Quotes) |
-| Catalog (anime, movies, games, music…) | `/anime/`, `/movies/`, … and `/*/backlog/` | Title + intro → "On this page" chips → sections with cover cards, score (IMDb / Metacritic), tags and a one-line opinion |
-| Reading | `/reading/` | Narrow column, filters by topic, stacked books with a large cover |
-| Explore | `/explore/` | Small hero → "Learn the foundations" (3 numbered paths) → ideas graph → Simulations (by family, with a list of simulations and an Open button) |
-| Topics | `/keywords/`, `/keywords/<tag>/` | Cloud of chips with a counter; the detail lists the articles of that tag |
-| Search | `/search/` | Title + input; results appear while typing |
-| Quotes | `/quotes/` | Centered list of large quotes in Gloock with the author in uppercase |
+| Template                               | Routes                                                                           | Structure (top to bottom)                                                                                                                                                                              |
+| -------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Home                                   | `/`                                                                              | Fullscreen photo hero → Start here → Latest (1 featured + 3 cards) → Explore (graph + 3 panels) → Try an idea → Series → From the library → footer                                                     |
+| Article                                | `/articles/*`, `/about/`, `/talks/*`, `/explore/*`, `/data/*`, `/licenciatura-*` | Hero with photo + title + dek + meta + tags → "On the image" strip (description + credit) → white sheet with side TOC + text → end matter (cite, tags, ideas, share, newsletter) → Read next → footer  |
+| Series episode                         | `/series/<series>/<episode>/`                                                    | Same as article + series note, previous/next navigation and "From the series"                                                                                                                          |
+| Article listing                        | `/articles/`                                                                     | Title + dek → blocks per year (large dimmed year on the left, card grid on the right) → a text "Index" with lists per series                                                                           |
+| Series listing                         | `/series/`                                                                       | Title + dek → grid of vertical tiles (4 per row on desktop, 2 on tablet, 1 on mobile)                                                                                                                  |
+| Series detail                          | `/series/<series>/`                                                              | Hero + image strip → sheet with progress (dots, number of episodes, minutes, status) → intro → thesis summary in boxes → Reference → Episodes (number + thumbnail + title + date + dek)                |
+| Talks                                  | `/talks/`                                                                        | Title → grid of video thumbnails with title and event                                                                                                                                                  |
+| Library                                | `/library/`                                                                      | Title + dek → one row per category (Anime, Movies, Series, Games, Reading, Music) with title, buttons and a horizontal carousel of covers + a "+N" counter → 3 final cards (Podcasts, Sources, Quotes) |
+| Catalog (anime, movies, games, music…) | `/anime/`, `/movies/`, … and `/*/backlog/`                                       | Title + intro → "On this page" chips → sections with cover cards, score (IMDb / Metacritic), tags and a one-line opinion                                                                               |
+| Reading                                | `/reading/`                                                                      | Narrow column, filters by topic, stacked books with a large cover                                                                                                                                      |
+| Explore                                | `/explore/`                                                                      | Small hero → "Learn the foundations" (3 numbered paths) → ideas graph → Simulations (by family, with a list of simulations and an Open button)                                                         |
+| Topics                                 | `/keywords/`, `/keywords/<tag>/`                                                 | Cloud of chips with a counter; the detail lists the articles of that tag                                                                                                                               |
+| Search                                 | `/search/`                                                                       | Title + input; results appear while typing                                                                                                                                                             |
+| Quotes                                 | `/quotes/`                                                                       | Centered list of large quotes in Gloock with the author in uppercase                                                                                                                                   |
 
 Technical check relevant for the stack: the site is generated with **Zola** (visible from the `zola-anchor` class on headings) and is 100% static. Search runs in the browser (`/js/search.js`), the newsletter sends a `POST` to Buttondown, analytics are Umami and there are RSS and Atom feeds. In short: it has no backend of its own.
 

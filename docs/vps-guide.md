@@ -18,13 +18,13 @@ is [`infra/compose.dokploy.yml`](../infra/compose.dokploy.yml) and the proxy gat
 
 ## Conventions
 
-| Placeholder | Meaning | Example (alanshalem) |
-|---|---|---|
-| `<app>` | System prefix, used in Traefik file and middleware names | `alanshalem` |
-| `<env>` | `production` or `staging` | `staging` |
-| `<domain>` | Domain of one environment | `staging.alanshalem.com` |
-| `<appName>` | App Name Dokploy gives the service (General tab), one per environment | `alanshalem-blog-xvu8gq` |
-| `<...PROXY_SECRET>` and similar | A secret value: take it from Bitwarden, never write it anywhere else | — |
+| Placeholder                     | Meaning                                                               | Example (alanshalem)     |
+| ------------------------------- | --------------------------------------------------------------------- | ------------------------ |
+| `<app>`                         | System prefix, used in Traefik file and middleware names              | `alanshalem`             |
+| `<env>`                         | `production` or `staging`                                             | `staging`                |
+| `<domain>`                      | Domain of one environment                                             | `staging.alanshalem.com` |
+| `<appName>`                     | App Name Dokploy gives the service (General tab), one per environment | `alanshalem-blog-xvu8gq` |
+| `<...PROXY_SECRET>` and similar | A secret value: take it from Bitwarden, never write it anywhere else  | —                        |
 
 Where each step runs:
 
@@ -101,18 +101,18 @@ Tick every line for the system and environment you are about to deploy. Each lin
 
 Reference facts; nothing to do here.
 
-| Item | Value |
-|---|---|
-| Provider / plan | Hostinger KVM 2, hostname `srv2192513` |
-| Public IP | `2.25.186.8` |
-| OS | Ubuntu 26.04 |
-| Docker | Docker 29.10, Compose v5.8, Docker Swarm active |
-| Dokploy | v0.31.4, panel on port 3000 (closed from the internet; reached through its domain) |
-| Reverse proxy | Traefik v3.7.19 (container `dokploy-traefik`): owns 80/443 TCP+UDP, issues the certificates |
-| Shared network | overlay `dokploy-network` (every Dokploy app is on it, including Paperclip) |
-| Traefik dynamic files | `/etc/dokploy/traefik/dynamic/` (Dokploy → Traefik File System → `dynamic/`) |
-| Code of a service | `/etc/dokploy/compose/<appName>/code` (re-cloned on every deploy; never edit it) |
-| Emergency entry | Hostinger web console (hPanel → VPS → `srv2192513` → browser terminal) |
+| Item                  | Value                                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------- |
+| Provider / plan       | Hostinger KVM 2, hostname `srv2192513`                                                      |
+| Public IP             | `2.25.186.8`                                                                                |
+| OS                    | Ubuntu 26.04                                                                                |
+| Docker                | Docker 29.10, Compose v5.8, Docker Swarm active                                             |
+| Dokploy               | v0.31.4, panel on port 3000 (closed from the internet; reached through its domain)          |
+| Reverse proxy         | Traefik v3.7.19 (container `dokploy-traefik`): owns 80/443 TCP+UDP, issues the certificates |
+| Shared network        | overlay `dokploy-network` (every Dokploy app is on it, including Paperclip)                 |
+| Traefik dynamic files | `/etc/dokploy/traefik/dynamic/` (Dokploy → Traefik File System → `dynamic/`)                |
+| Code of a service     | `/etc/dokploy/compose/<appName>/code` (re-cloned on every deploy; never edit it)            |
+| Emergency entry       | Hostinger web console (hPanel → VPS → `srv2192513` → browser terminal)                      |
 
 Each app's Caddy listens on `:80` inside `dokploy-network` and publishes no port. Traefik terminates TLS and forwards
 plain HTTP to it, adding the header `X-Proxy-Secret`; Caddy answers 403 to any request without the right value.
@@ -194,13 +194,13 @@ To **revoke the automation key** (`vps-agent`) at any moment: step 7 with its li
 1. **[hPanel]** VPS → `srv2192513` → Security → Firewall.
 2. Make sure the firewall group applied to the VPS has exactly these accept rules, and nothing else:
 
-   | Protocol | Port | Source | Why |
-   |---|---|---|---|
-   | TCP | 22 | any | SSH |
-   | TCP | 80 | any | HTTP (Let's Encrypt challenge, redirect to HTTPS) |
-   | TCP | 443 | any | HTTPS |
-   | UDP | 443 | any | HTTP/3 |
-   | ICMP | — | any | ping |
+   | Protocol | Port | Source | Why                                               |
+   | -------- | ---- | ------ | ------------------------------------------------- |
+   | TCP      | 22   | any    | SSH                                               |
+   | TCP      | 80   | any    | HTTP (Let's Encrypt challenge, redirect to HTTPS) |
+   | TCP      | 443  | any    | HTTPS                                             |
+   | UDP      | 443  | any    | HTTP/3                                            |
+   | ICMP     | —    | any    | ping                                              |
 
 3. Do **not** open 3000: the Dokploy panel is reached through `https://dokploy.alanshalem.com` (Phase 3).
 
@@ -246,12 +246,12 @@ domain, and it fails while the name points elsewhere.
 2. Delete the parking record: type `A`, name `@`, value `2.57.91.91`.
 3. Add (TTL `300` for each):
 
-   | Type | Name | Points to |
-   |---|---|---|
-   | A | `@` | `2.25.186.8` |
-   | A | `staging` | `2.25.186.8` |
-   | A | `dokploy` | `2.25.186.8` |
-   | CNAME | `www` | `alanshalem.com` |
+   | Type  | Name      | Points to        |
+   | ----- | --------- | ---------------- |
+   | A     | `@`       | `2.25.186.8`     |
+   | A     | `staging` | `2.25.186.8`     |
+   | A     | `dokploy` | `2.25.186.8`     |
+   | CNAME | `www`     | `alanshalem.com` |
 
 4. Leave any other record type (MX, TXT) as it is.
 
@@ -262,10 +262,10 @@ Do this **at the cutover** of each system, not before: until then the current ho
 1. **[Cloudflare]** Select the domain → DNS → Records.
 2. Add or edit (TTL Auto):
 
-   | Type | Name | IPv4 address | Proxy status |
-   |---|---|---|---|
-   | A | `@` | `2.25.186.8` | **DNS only** (grey cloud) |
-   | A | `staging` | `2.25.186.8` | **DNS only** (grey cloud) |
+   | Type | Name      | IPv4 address | Proxy status              |
+   | ---- | --------- | ------------ | ------------------------- |
+   | A    | `@`       | `2.25.186.8` | **DNS only** (grey cloud) |
+   | A    | `staging` | `2.25.186.8` | **DNS only** (grey cloud) |
 
 3. Click the cloud of each record until it is **grey** ("DNS only"). An orange cloud ("Proxied") must not stay on.
 4. ting only, during the transition: also `A` `api` → `2.25.186.8`, DNS only ([section 16](#16-ting-differences)).
@@ -580,6 +580,7 @@ Run each and compare with the expected result. For production use `alanshalem.co
    ```
 
    → prints `401`. Then step 8 of 10.3.
+
 5. Browser: open `https://<domain>/admin/` (`/admin`, without the trailing slash, redirects there with a `308`), sign
    in with this environment's admin password, create a post and publish it. It appears on the site after the build.
 
@@ -596,6 +597,7 @@ language; without a language prefix (for example `/x` or `/admin-typo`) the brow
    ```
 
    → prints `403`.
+
 7. **[VPS]** The middlewares reached Caddy's router:
    `docker inspect --format '{{json .Config.Labels}}' <appName>-caddy-1` lists the middlewares of 9.5.
 8. **[VPS]** The API sees your public IP:
@@ -690,20 +692,20 @@ Whatever was published after that backup is lost (except in `pre-restore-<UTC>`)
 
 ## 14. If it fails
 
-| Symptom | Cause | Fix |
-|---|---|---|
-| Deploy log ends with `❌ Error: Compose file not found` | Compose Path not saved; it is still `./docker-compose.yml` | [9.2](#92-general) steps 3, 6, 7: save, reload, confirm `./infra/docker-compose.yml`; Deploy |
-| Every request answers `403` | Domain has no proxy-secret middleware (typed, not a chip), or its value differs from `PROXY_SECRET` | [9.5](#95-domains): add the chip; compare the value in `<app>-proxy-secret.yml` with the Environment tab; Deploy. Check with 10.3 step 7 |
-| `404` from Traefik right after a deploy | Caddy is not healthy (e.g. `SITE_ENV` typo), so Traefik has no route | Logs tab → `caddy` (`File to import not found: site-env-...` = typo); fix the Environment tab; Deploy |
-| `401` on staging with the right password | Wrong basic-auth hash, or user not `staging` | Regenerate ([6.2](#62-staging-basic-auth-hash)), paste in `<app>-staging-auth.yml` ([7.3](#73-staging-basic-auth-app-staging-authyml)) |
-| Certificate not issued (browser warning, Traefik default cert) | DNS does not point at `2.25.186.8` yet, or Cloudflare proxy (orange cloud) is on | [Phase 4](#5-phase-4--dns) check; set grey cloud; wait for the TTL; reload the page |
-| Every `@file` middleware gone at once (403/404 on all sites) | A Traefik dynamic file does not parse (e.g. a double-quoted regex) | `docker logs --since 10m dokploy-traefik 2>&1 \| grep -i error`; fix the named file, single quotes for regexes |
-| `Failed login from 10.…` or `172.…` | The API sees a proxy address, not the visitor | Check `CADDY_TRUSTED_PROXIES` in `compose.dokploy.yml` and that Cloudflare's proxy is off |
-| Admin rejects the right password | `$` of `ADMIN_PASSWORD_HASH` mangled (no single quotes) | Environment tab: single quotes around the hash; Deploy |
-| `grep -c '^COMPOSE_PROJECT_NAME='` prints `0` | Dokploy did not write it | Add `COMPOSE_PROJECT_NAME=<appName>` to the Environment tab; Deploy |
-| Deploy fails naming `PROXY_SECRET` (or another variable) | The variable is missing from the Environment tab | Add it ([9.4](#94-environment)); Deploy |
-| Deploy fails naming `IMAGE_TAG` | The Environment tab lacks `IMAGE_TAG=${{environment.IMAGE_TAG}}`, or the environment's variable was never set | Add the line ([9.4](#94-environment)); run the Deploy workflow ([release-guide.md 8](release-guide.md#8-if-it-fails)) |
-| `ssh vps` → `Permission denied (publickey)` | Wrong key, or your IP banned by fail2ban | `ssh -v vps` to see the key offered; [2.3](#23-emergency-entry) to unban |
+| Symptom                                                        | Cause                                                                                                         | Fix                                                                                                                                      |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Deploy log ends with `❌ Error: Compose file not found`        | Compose Path not saved; it is still `./docker-compose.yml`                                                    | [9.2](#92-general) steps 3, 6, 7: save, reload, confirm `./infra/docker-compose.yml`; Deploy                                             |
+| Every request answers `403`                                    | Domain has no proxy-secret middleware (typed, not a chip), or its value differs from `PROXY_SECRET`           | [9.5](#95-domains): add the chip; compare the value in `<app>-proxy-secret.yml` with the Environment tab; Deploy. Check with 10.3 step 7 |
+| `404` from Traefik right after a deploy                        | Caddy is not healthy (e.g. `SITE_ENV` typo), so Traefik has no route                                          | Logs tab → `caddy` (`File to import not found: site-env-...` = typo); fix the Environment tab; Deploy                                    |
+| `401` on staging with the right password                       | Wrong basic-auth hash, or user not `staging`                                                                  | Regenerate ([6.2](#62-staging-basic-auth-hash)), paste in `<app>-staging-auth.yml` ([7.3](#73-staging-basic-auth-app-staging-authyml))   |
+| Certificate not issued (browser warning, Traefik default cert) | DNS does not point at `2.25.186.8` yet, or Cloudflare proxy (orange cloud) is on                              | [Phase 4](#5-phase-4--dns) check; set grey cloud; wait for the TTL; reload the page                                                      |
+| Every `@file` middleware gone at once (403/404 on all sites)   | A Traefik dynamic file does not parse (e.g. a double-quoted regex)                                            | `docker logs --since 10m dokploy-traefik 2>&1 \| grep -i error`; fix the named file, single quotes for regexes                           |
+| `Failed login from 10.…` or `172.…`                            | The API sees a proxy address, not the visitor                                                                 | Check `CADDY_TRUSTED_PROXIES` in `compose.dokploy.yml` and that Cloudflare's proxy is off                                                |
+| Admin rejects the right password                               | `$` of `ADMIN_PASSWORD_HASH` mangled (no single quotes)                                                       | Environment tab: single quotes around the hash; Deploy                                                                                   |
+| `grep -c '^COMPOSE_PROJECT_NAME='` prints `0`                  | Dokploy did not write it                                                                                      | Add `COMPOSE_PROJECT_NAME=<appName>` to the Environment tab; Deploy                                                                      |
+| Deploy fails naming `PROXY_SECRET` (or another variable)       | The variable is missing from the Environment tab                                                              | Add it ([9.4](#94-environment)); Deploy                                                                                                  |
+| Deploy fails naming `IMAGE_TAG`                                | The Environment tab lacks `IMAGE_TAG=${{environment.IMAGE_TAG}}`, or the environment's variable was never set | Add the line ([9.4](#94-environment)); run the Deploy workflow ([release-guide.md 8](release-guide.md#8-if-it-fails))                    |
+| `ssh vps` → `Permission denied (publickey)`                    | Wrong key, or your IP banned by fail2ban                                                                      | `ssh -v vps` to see the key offered; [2.3](#23-emergency-entry) to unban                                                                 |
 
 ## 15. wearemaking differences
 
@@ -722,11 +724,11 @@ Same phases as above, with these differences:
   7.2 and 7.3, plus `wearemaking-www.yml` (`www` → apex, 301, as in 7.4).
 - **Service (Phase 8):** project `wearemaking`, repository `wearemaking`, branch `main`, Auto Deploy off:
 
-  | Field | Value |
-  |---|---|
-  | Service name | `site` |
-  | Compose Path | `./infra/docker-compose.yml` |
-  | Command | `compose -p <appName> --env-file infra/.env -f infra/docker-compose.yml -f infra/compose.dokploy.yml up -d --remove-orphans --wait` (no `--build`: the image comes from GHCR) |
+  | Field        | Value                                                                                                                                                                         |
+  | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Service name | `site`                                                                                                                                                                        |
+  | Compose Path | `./infra/docker-compose.yml`                                                                                                                                                  |
+  | Command      | `compose -p <appName> --env-file infra/.env -f infra/docker-compose.yml -f infra/compose.dokploy.yml up -d --remove-orphans --wait` (no `--build`: the image comes from GHCR) |
 
 - **Environment (9.4):** no `SITE_ADDRESS` or `SITE_URL`; the hash goes in single quotes:
 
@@ -775,11 +777,11 @@ Same phases as above, with these differences:
   - `ting-www.yml`: `www` to the apex with a 301, as in 7.4.
 - **Service (Phase 8):** project `ting`, repository `ting`, branch `main`, Auto Deploy off:
 
-  | Field | Value |
-  |---|---|
-  | Service name | `stack` |
-  | Compose Path | `./infra/docker-compose.yml` |
-  | Command | `compose -p <appName> --env-file infra/.env -f infra/docker-compose.yml -f infra/compose.dokploy.yml up -d --remove-orphans --wait` (no `--build`: the images come from GHCR) |
+  | Field        | Value                                                                                                                                                                         |
+  | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Service name | `stack`                                                                                                                                                                       |
+  | Compose Path | `./infra/docker-compose.yml`                                                                                                                                                  |
+  | Command      | `compose -p <appName> --env-file infra/.env -f infra/docker-compose.yml -f infra/compose.dokploy.yml up -d --remove-orphans --wait` (no `--build`: the images come from GHCR) |
 
 - **Domains of the service (Phase 8):**
   - **Production:** one domain, `ting.com.ar`, port 80, with `ting-production-proxy-secret@file`.
@@ -827,6 +829,7 @@ Same phases as above, with these differences:
 
   A paid subscription activates even if Mercado Pago never sends the webhook. This happened on staging: the panel's
   simulator answered `1111 - Request failed with status code 502` without ever connecting to the VPS.
+
 - **Backups (Phase 10):** none, by decision. The database started empty, and no backup is configured.
 - **Old browsers:** a browser that used the Fly-era app may keep its cached version, which points at the deleted
   `api.ting.com.ar` (`ERR_NAME_NOT_RESOLVED` on sign-in). Fix it with DevTools → Application → "Clear site data",
@@ -834,18 +837,18 @@ Same phases as above, with these differences:
 
 ## 17. Reference: names per system
 
-| | alanshalem | wearemaking | ting |
-|---|---|---|---|
-| Status | live | live | live |
-| GitHub repository | `alanshalem/alanshalem` | `alanshalem/wearemaking` | `alanshalem/ting` |
-| Branch | `master` | `main` | `main` |
-| Dokploy project / `<app>` | `alanshalem` | `wearemaking` | `ting` |
-| Service name | `blog` | `site` | `stack` |
-| Compose Path | `./infra/docker-compose.yml` | `./infra/docker-compose.yml` | `./infra/docker-compose.yml` |
-| Production domain | `alanshalem.com` (+ `www` redirect) | `wearemaking.com.ar` | `ting.com.ar` (+ `www` redirect) |
-| Staging domain | `staging.alanshalem.com` | `staging.wearemaking.com.ar` | `staging.ting.com.ar` |
-| DNS | Hostinger hPanel | Cloudflare (grey cloud) | Cloudflare (grey cloud) |
-| Production middlewares | `alanshalem-production-proxy-secret@file` | `wearemaking-production-proxy-secret@file` | `ting-production-proxy-secret@file` |
-| Staging middlewares | `alanshalem-staging-proxy-secret@file`, `alanshalem-staging-auth@file` | `wearemaking-staging-proxy-secret@file`, `wearemaking-staging-auth@file` | `ting-staging-proxy-secret@file`, `ting-staging-auth@file` |
-| Data to back up | SQLite + media | SQLite + CVs (manual backup, its release guide section 12) | none (by decision) |
-| Deploys | GitHub deploy workflow: staging after a green CI on `master`, production on a tag (Autodeploy off) | same as the blog (branch `main`) | same as the blog (branch `main`; staging after a green backend CI) |
+|                           | alanshalem                                                                                         | wearemaking                                                              | ting                                                               |
+| ------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| Status                    | live                                                                                               | live                                                                     | live                                                               |
+| GitHub repository         | `alanshalem/alanshalem`                                                                            | `alanshalem/wearemaking`                                                 | `alanshalem/ting`                                                  |
+| Branch                    | `master`                                                                                           | `main`                                                                   | `main`                                                             |
+| Dokploy project / `<app>` | `alanshalem`                                                                                       | `wearemaking`                                                            | `ting`                                                             |
+| Service name              | `blog`                                                                                             | `site`                                                                   | `stack`                                                            |
+| Compose Path              | `./infra/docker-compose.yml`                                                                       | `./infra/docker-compose.yml`                                             | `./infra/docker-compose.yml`                                       |
+| Production domain         | `alanshalem.com` (+ `www` redirect)                                                                | `wearemaking.com.ar`                                                     | `ting.com.ar` (+ `www` redirect)                                   |
+| Staging domain            | `staging.alanshalem.com`                                                                           | `staging.wearemaking.com.ar`                                             | `staging.ting.com.ar`                                              |
+| DNS                       | Hostinger hPanel                                                                                   | Cloudflare (grey cloud)                                                  | Cloudflare (grey cloud)                                            |
+| Production middlewares    | `alanshalem-production-proxy-secret@file`                                                          | `wearemaking-production-proxy-secret@file`                               | `ting-production-proxy-secret@file`                                |
+| Staging middlewares       | `alanshalem-staging-proxy-secret@file`, `alanshalem-staging-auth@file`                             | `wearemaking-staging-proxy-secret@file`, `wearemaking-staging-auth@file` | `ting-staging-proxy-secret@file`, `ting-staging-auth@file`         |
+| Data to back up           | SQLite + media                                                                                     | SQLite + CVs (manual backup, its release guide section 12)               | none (by decision)                                                 |
+| Deploys                   | GitHub deploy workflow: staging after a green CI on `master`, production on a tag (Autodeploy off) | same as the blog (branch `main`)                                         | same as the blog (branch `main`; staging after a green backend CI) |
