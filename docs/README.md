@@ -111,7 +111,8 @@ PowerShell, Git Bash or an editor:
 | commitlint | `commitlint.config.mjs` | `@commitlint/config-conventional`; summaries may start with a proper noun, body lines are not wrapped |
 | .NET analyzers | `AnalysisLevel` `11.0-recommended` in `apps/api/Directory.Build.props` | CI builds with `-warnaserror` |
 
-The existing code was not reformatted: a file is formatted the first time a commit touches it. Pending decisions (the
+The existing code was not reformatted: a file is formatted the first time a commit touches it, and CI and
+`pnpm ci:local` check only the files a change touches ("How to verify"). Pending decisions (the
 rules stay off, or the files untouched, until the owner decides):
 
 - Prettier skips Markdown (it would realign every table) and CSS (the hand-aligned one-line rules of `tokens.css`).
@@ -182,11 +183,38 @@ docker compose -f docker-compose.yml -f compose.local.yml --env-file local.env r
 
 ## How to verify
 
-The same as CI (`.github/workflows/ci.yml`, on every push and PR to `master`), from the repo root:
+One command runs the CI workflow's `node`, `dotnet` and `infra` jobs on your machine, with the same steps, commands and
+environment (`scripts/ci-local.ts`; `infra/test/ci-local.test.ts` fails if it and `.github/workflows/ci.yml` drift
+apart):
 
 ```bash
-# Node (typecheck, tests of every workspace + profile + skills + infra, admin build, skills in sync)
+pnpm ci:local               # node, dotnet and infra, in order; the exit code is 1 if any job failed
+pnpm ci:local node          # one job (or several: pnpm ci:local node infra)
+pnpm ci:local --list        # the steps, without running them
+```
+
+It runs each step with bash, like GitHub: Git Bash on Windows (found next to git), so it works the same from
+PowerShell. The `dotnet` and `infra` jobs need Docker, and `infra` also needs `jq`; a job whose tools are missing fails
+up front, naming them. The `images` and `security` jobs stay in CI (image scans and publishing, the whole history and
+online advisories).
+
+Formatting and lint only look at the files changed against the base branch: committed on your branch since it left
+`origin/master`, plus uncommitted edits to tracked files (a new file counts once `git add`ed). In CI the base is the
+pull request's base or, on a push, the previous tip (`CHANGED_SINCE`).
+
+```bash
+pnpm format:check   # Prettier --check on the changed files
+pnpm lint           # ESLint on the changed TypeScript and JavaScript
+node scripts/changed-files.mjs dotnet-format   # dotnet format whitespace --verify-no-changes on the changed C# (Docker)
+```
+
+The same steps by hand, from the repo root:
+
+```bash
+# Node (format and lint of the changed files, typecheck, tests of every workspace + profile + skills + infra, admin
+# build, skills in sync)
 pnpm install --frozen-lockfile
+pnpm format:check && pnpm lint
 pnpm typecheck && pnpm test && pnpm --filter @blog/admin build && pnpm agents:check
 
 # API: in the dev target of its Dockerfile (SDK + the pinned ffmpeg 9.1), so the ffmpeg tests run too. The code is
@@ -217,7 +245,9 @@ a published fix); on a push to `master` it publishes each scanned image to GHCR 
 `ghcr.io/alanshalem/blog-<service>:sha-<commit>` (never overwritten), the images staging and production run. It
 looks for secrets in the whole history with gitleaks and runs `dotnet list package --vulnerable --include-transitive`
 with the pinned SDK. Dependabot (`.github/dependabot.yml`) proposes new versions of
-pnpm, NuGet, base images and actions every week. Every action is pinned by SHA and every image by digest.
+pnpm, NuGet, base images and actions every week. Every action is pinned by SHA and every image by digest, tokens are
+read-only unless a job asks for more, and checkouts drop the token (`infra/test/workflow-security.test.ts`). A new
+push cancels the stale run of the same branch, and the Node job caches the pnpm store.
 
 On Windows the backup script tests are skipped (they are for Linux) and, without Developer Mode, so are the builder
 tests that create symlinks; in CI (Linux) they all run.
