@@ -210,20 +210,20 @@ naming them. The `dotnet` job keeps the NuGet packages in the Docker volume `blo
 `actions/cache`), never in your own NuGet folder. The `images` and `security` jobs stay in CI (image scans and publishing, the whole history and
 online advisories).
 
-Formatting and lint only look at the files changed against the base branch: committed on your branch since it left
-`origin/master`, plus uncommitted edits to tracked files (a new file counts once `git add`ed). In CI the base is the
-pull request's base or, on a push, the previous tip (`CHANGED_SINCE`).
+Formatting and lint check the whole repo (it was formatted once; `.git-blame-ignore-revs` lists those commits), so
+any unformatted file or lint error is new. The pre-commit hook already fixes the staged files.
 
 ```bash
-pnpm format:check   # Prettier --check on the changed files
-pnpm lint           # ESLint on the changed TypeScript and JavaScript
-node scripts/changed-files.mjs dotnet-format   # dotnet format whitespace --verify-no-changes on the changed C# (Docker)
+pnpm format:check   # prettier --check .
+pnpm lint           # eslint --max-warnings 0 .
+# dotnet format whitespace --verify-no-changes over the API, with the SDK of its dev image (after the docker build below)
+docker run --rm --volume "$PWD/apps/api:/src:ro" blog-api-dev dotnet format whitespace /src --folder --verify-no-changes
 ```
 
 The same steps by hand, from the repo root:
 
 ```bash
-# Node (format and lint of the changed files, typecheck, tests of every workspace + profile + skills + infra, admin
+# Node (format and lint of the whole repo, typecheck, tests of every workspace + profile + skills + infra, admin
 # build, skills in sync)
 pnpm install --frozen-lockfile
 pnpm format:check && pnpm lint

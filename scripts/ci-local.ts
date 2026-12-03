@@ -51,11 +51,11 @@ const composePlaceholders = {
 
 export const jobs: Record<string, Job> = {
   node: {
-    requires: ['pnpm', 'git'],
+    requires: ['pnpm'],
     steps: [
       { run: 'pnpm install --frozen-lockfile' },
-      { name: 'Prettier (files changed against the base branch)', run: 'pnpm format:check' },
-      { name: 'ESLint (files changed against the base branch)', run: 'pnpm lint' },
+      { name: 'Prettier (whole repo)', run: 'pnpm format:check' },
+      { name: 'ESLint (whole repo)', run: 'pnpm lint' },
       { run: 'pnpm typecheck' },
       { run: 'pnpm test' },
       { run: 'pnpm --filter @blog/admin build' },
@@ -63,12 +63,12 @@ export const jobs: Record<string, Job> = {
     ],
   },
   dotnet: {
-    requires: ['docker', 'git', 'node'],
+    requires: ['docker'],
     steps: [
       { name: 'API dev image (SDK + ffmpeg)', run: 'docker build --target dev --tag blog-api-dev apps/api' },
       {
-        name: 'dotnet format (C# changed against the base branch)',
-        run: 'node scripts/changed-files.mjs dotnet-format',
+        name: 'dotnet format (whole API)',
+        run: 'docker run --rm --volume "$PWD/apps/api:/src:ro" blog-api-dev dotnet format whitespace /src --folder --verify-no-changes',
       },
       {
         name: 'dotnet build -warnaserror && dotnet test',

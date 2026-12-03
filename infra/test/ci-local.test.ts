@@ -204,24 +204,30 @@ describe('ci:local mirrors the CI workflow', () => {
   });
 });
 
-describe('CI checks only the changed files and caches what it downloads', () => {
-  it('format and lint steps get the base commit, and their checkouts have the history to find it', () => {
-    const text = read('.github/workflows/ci.yml');
+describe('CI checks the whole repo and caches what it downloads', () => {
+  it('Prettier, ESLint and dotnet format check every file, not only the changed ones', () => {
+    const manifest = JSON.parse(read('package.json')) as { scripts?: Record<string, string> };
+    assert.equal(manifest.scripts?.['format:check'], 'prettier --check .');
+    assert.equal(manifest.scripts?.lint, 'eslint --max-warnings 0 .');
     for (const [job, run] of [
       ['node', 'pnpm format:check'],
       ['node', 'pnpm lint'],
-      ['dotnet', 'node scripts/changed-files.mjs dotnet-format'],
+      [
+        'dotnet',
+        'docker run --rm --volume "$PWD/apps/api:/src:ro" blog-api-dev dotnet format whitespace /src --folder --verify-no-changes',
+      ],
     ] as const) {
       const step = ci.get(job)!.find((candidate) => candidate.run === run);
       assert.ok(step, `${job}: ${run}`);
-      assert.equal(
-        step.env?.CHANGED_SINCE,
-        '${{ github.event.pull_request.base.sha || github.event.before }}',
-        `${job}: ${run}`,
-      );
+      assert.equal(step.env?.CHANGED_SINCE, undefined, `${job}: ${run} needs no base commit`);
     }
+    assert.doesNotMatch(read('.github/workflows/ci.yml'), /changed-files|CHANGED_SINCE/);
+  });
+
+  it('only the security job fetches the whole history (gitleaks); the others check out one commit', () => {
+    const text = read('.github/workflows/ci.yml');
     const checkouts = text.match(/uses: actions\/checkout@[^\n]*\n(?:\s+#.*\n)*\s+with:\n(?:\s+[\w-]+:.*\n)+/g) ?? [];
-    assert.equal(checkouts.filter((checkout) => /fetch-depth: 0/.test(checkout)).length, 3, 'node, dotnet, security');
+    assert.equal(checkouts.filter((checkout) => /fetch-depth: 0/.test(checkout)).length, 1, 'security only');
   });
 
   it('the NuGet packages of the dotnet job are cached between runs, keyed on the package versions', () => {

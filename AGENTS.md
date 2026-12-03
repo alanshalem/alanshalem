@@ -47,7 +47,7 @@ pnpm install                      # commit pnpm-lock.yaml; Docker builds use --f
 pnpm test                         # every workspace (markdown, math, web, admin, builder) + test:profile/agents/infra
 pnpm typecheck                    # tsc / astro check
 pnpm agents:check                 # skill copies in sync
-pnpm format:check && pnpm lint    # Prettier and ESLint on the files changed against origin/master
+pnpm format:check && pnpm lint    # Prettier and ESLint on the whole repo
 pnpm ci:local                     # the CI jobs node, dotnet and infra on your machine (scripts/ci-local.ts)
 cd apps/api && dotnet build -warnaserror && dotnet test   # --filter "Category!=Ffmpeg" skips the real-ffmpeg tests
 cd apps/api && dotnet run --project src/Blog.Api   # API on :5090
@@ -75,8 +75,8 @@ tag → production (`alanshalem.com`) with the same images, rollback = the workf
 VPS operations step by step (every system on the VPS, a check per phase): `docs/vps-guide.md`. Releases (PR → staging → tag → production, hotfix, rollback, one-time setup): `docs/release-guide.md`.
 
 **How to verify = CI.** `.github/workflows/ci.yml` runs on every push and PR to `master` (read-only, actions pinned by
-SHA): jobs `node` (install, Prettier and ESLint on the changed files, typecheck, `pnpm test`, admin build,
-`agents:check`), `dotnet` (`dotnet format` on the changed C#, `-warnaserror` build + all tests inside the `dev` target
+SHA): jobs `node` (install, Prettier and ESLint on the whole repo, typecheck, `pnpm test`, admin build,
+`agents:check`), `dotnet` (`dotnet format whitespace` on the whole API, `-warnaserror` build + all tests inside the `dev` target
 of `apps/api/Dockerfile`, real ffmpeg), `infra` (`docker compose config -q` for the three
 stacks, `caddy validate`), `images` (build the three production images, Trivy, publish to GHCR on `master`) and `security` (gitleaks over the full
 history, `pnpm audit --prod`, vulnerable NuGet packages). `pnpm ci:local` runs the `node`, `dotnet` and `infra` jobs locally with the same steps (a test
