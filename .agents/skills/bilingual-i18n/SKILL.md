@@ -11,13 +11,13 @@ languages or add an i18n library (KISS/YAGNI: the two languages are fixed).
 
 ## Decide where a text belongs
 
-| The text is… | Rule | Example |
-|---|---|---|
-| Post content | One `Post` row per language, joined by `translationGroupId`; each has its own slug, status, tags | `/es/articulos/mi-post/` ↔ `/en/articles/my-post/` |
-| Customizable outside posts | Spanish field + `En` field; `null`/empty `En` → Spanish | `tagline`/`taglineEn`, `bio`/`bioEn`, hero `alt`/`altEn` |
-| A proper name | ONE field for both languages, no `En` | site/author `name` (the owner's name is one and the same in both languages), hero photo `credit` (one credit per photo) |
-| Fixed UI text | Dictionary entry in both languages with the same key | site `ui(lang).readNext`, admin `t('nav.settings')`, API `MessageKeys.PostTitleRequired` |
-| Language-neutral | No translation | email, social links, files |
+| The text is…               | Rule                                                                                             | Example                                                                                                                 |
+| -------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Post content               | One `Post` row per language, joined by `translationGroupId`; each has its own slug, status, tags | `/es/articulos/mi-post/` ↔ `/en/articles/my-post/`                                                                      |
+| Customizable outside posts | Spanish field + `En` field; `null`/empty `En` → Spanish                                          | `tagline`/`taglineEn`, `bio`/`bioEn`, hero `alt`/`altEn`                                                                |
+| A proper name              | ONE field for both languages, no `En`                                                            | site/author `name` (the owner's name is one and the same in both languages), hero photo `credit` (one credit per photo) |
+| Fixed UI text              | Dictionary entry in both languages with the same key                                             | site `ui(lang).readNext`, admin `t('nav.settings')`, API `MessageKeys.PostTitleRequired`                                |
+| Language-neutral           | No translation                                                                                   | email, social links, files                                                                                              |
 
 Fallback is resolved where the text is used: `toSiteSettings` in `apps/web/src/lib/settings.ts`
 (`(lang === 'en' ? text(english) : null) ?? text(es)`), `localizeHeroImage` in `lib/hero.ts`.

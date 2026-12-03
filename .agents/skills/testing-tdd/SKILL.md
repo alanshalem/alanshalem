@@ -32,13 +32,13 @@ pnpm typecheck                              # tsc / astro check: run it too, tes
 
 ## CI runs all of it (`.github/workflows/ci.yml`)
 
-| Job | Runs |
-|---|---|
-| `node` | `pnpm install --frozen-lockfile`, `pnpm format:check` and `pnpm lint` (changed files), `pnpm typecheck`, `pnpm test`, `pnpm --filter @blog/admin build`, `pnpm agents:check` (Node of the production image) |
-| `dotnet` | `dotnet format whitespace --verify-no-changes` on the changed C#, `dotnet build -warnaserror` + `dotnet test --no-build` inside the `dev` target of `apps/api/Dockerfile` (ffmpeg 9.1: the Ffmpeg tests run) |
-| `infra` | `docker compose config -q` (VPS with placeholder env, local copy, dev) and `caddy validate` with the pinned Caddy |
-| `images` | `docker compose build <service>` for api, builder, caddy + Trivy (CRITICAL/HIGH with a fix fails) |
-| `security` | `pnpm audit --prod --audit-level high`, `dotnet list package --vulnerable --include-transitive`, gitleaks over the full history |
+| Job        | Runs                                                                                                                                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `node`     | `pnpm install --frozen-lockfile`, `pnpm format:check` and `pnpm lint` (changed files), `pnpm typecheck`, `pnpm test`, `pnpm --filter @blog/admin build`, `pnpm agents:check` (Node of the production image)  |
+| `dotnet`   | `dotnet format whitespace --verify-no-changes` on the changed C#, `dotnet build -warnaserror` + `dotnet test --no-build` inside the `dev` target of `apps/api/Dockerfile` (ffmpeg 9.1: the Ffmpeg tests run) |
+| `infra`    | `docker compose config -q` (VPS with placeholder env, local copy, dev) and `caddy validate` with the pinned Caddy                                                                                            |
+| `images`   | `docker compose build <service>` for api, builder, caddy + Trivy (CRITICAL/HIGH with a fix fails)                                                                                                            |
+| `security` | `pnpm audit --prod --audit-level high`, `dotnet list package --vulnerable --include-transitive`, gitleaks over the full history                                                                              |
 
 `pnpm ci:local` runs `node`, `dotnet` and `infra` on your machine with the same steps (`infra/test/ci-local.test.ts`
 keeps it equal to `ci.yml`). The exact local commands are in `docs/README.md` "How to verify" (the API one copies the code into the container,
@@ -68,19 +68,19 @@ so Windows bind mounts and your `bin/`/`obj/` are not involved). A test that onl
 
 ## Parity tests (two places must agree)
 
-| Pair | Test |
-|---|---|
-| API limits ↔ admin `limits.ts` | `apps/admin/test/limits.test.ts` |
-| Site dictionary es ↔ en | `apps/web/test/i18n.test.ts` |
-| Admin dictionary es ↔ en | `apps/admin/test/i18n.test.ts` |
-| API message catalog es ↔ en | `MessageCatalogTests.cs` |
-| Skill source ↔ generated copies | `tooling/agents/test/sync.test.ts` (and `node tooling/agents/sync.ts --check`) |
-| Node of the builder image ↔ Node of the Caddy image | `infra/test/compose.test.ts` |
-| API and builder ports across Dockerfiles, C#, TypeScript, Caddyfile and compose | `infra/test/ports.test.ts` |
-| Profile SVG colors ↔ `tokens.css` | `tooling/profile/test/theme.test.ts` |
-| Markdown public exports ↔ the documented list | `packages/markdown/test/escape.test.ts` |
-| Site and admin preview body options (math and highlighting included) | `packages/math/test/math.test.ts` ("post body wiring") |
-| Renderer `anchorLines` ↔ the preview elements the scroll sync measures | `packages/markdown/test/blocks.test.ts`, `apps/admin/test/editor-scroll.test.ts` |
+| Pair                                                                            | Test                                                                             |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| API limits ↔ admin `limits.ts`                                                  | `apps/admin/test/limits.test.ts`                                                 |
+| Site dictionary es ↔ en                                                         | `apps/web/test/i18n.test.ts`                                                     |
+| Admin dictionary es ↔ en                                                        | `apps/admin/test/i18n.test.ts`                                                   |
+| API message catalog es ↔ en                                                     | `MessageCatalogTests.cs`                                                         |
+| Skill source ↔ generated copies                                                 | `tooling/agents/test/sync.test.ts` (and `node tooling/agents/sync.ts --check`)   |
+| Node of the builder image ↔ Node of the Caddy image                             | `infra/test/compose.test.ts`                                                     |
+| API and builder ports across Dockerfiles, C#, TypeScript, Caddyfile and compose | `infra/test/ports.test.ts`                                                       |
+| Profile SVG colors ↔ `tokens.css`                                               | `tooling/profile/test/theme.test.ts`                                             |
+| Markdown public exports ↔ the documented list                                   | `packages/markdown/test/escape.test.ts`                                          |
+| Site and admin preview body options (math and highlighting included)            | `packages/math/test/math.test.ts` ("post body wiring")                           |
+| Renderer `anchorLines` ↔ the preview elements the scroll sync measures          | `packages/markdown/test/blocks.test.ts`, `apps/admin/test/editor-scroll.test.ts` |
 
 ## Infra changes: text test + real run
 

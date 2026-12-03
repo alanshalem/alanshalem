@@ -37,7 +37,7 @@ description: "Rules of the dependency-free Markdown renderer in packages/markdow
   fence language). The ones wired in are `renderTex` of `@blog/math` (Temml with `trust: false`) and `highlightCode` of
   `@blog/highlight` (highlight.js: its tests check that, for every language, removing the `<span class="…">` tags
   leaves exactly `escapeHtml(code)`); see those packages for their security tests.
-- Diagrams inject nothing: a ```` ```mermaid ```` fence is escaped text in a figure; the browser draws it later
+- Diagrams inject nothing: a ` ```mermaid ` fence is escaped text in a figure; the browser draws it later
   (`@blog/diagrams`, Mermaid with `securityLevel: 'strict'`).
 
 ## Options are opt-in
@@ -70,7 +70,7 @@ renderTex`, `highlight: highlightCode` (`HIGHLIGHT_RENDER_OPTIONS` of `@blog/hig
   is not preceded by whitespace nor followed by a digit, so `cuesta $5 y $10` stays text; `\$` is a literal dollar
   (inside math too); a `$$` run inside a paragraph is text. Never inside code spans, code blocks, link destinations,
   autolinks or bare URLs. Display math: a `$$` line, the TeX and a closing `$$` line (no blank line in between; it
-  interrupts a paragraph), a one-line `$$ tex $$`, or a ```` ```math ```` fence; it is a top-level block (counts in
+  interrupts a paragraph), a one-line `$$ tex $$`, or a ` ```math ` fence; it is a top-level block (counts in
   `blockStarts`) wrapped in `<div class="math-display" tabindex="0">`. Formulas leave `<$n>` slots while rendering
   (`src/math.ts`; user text cannot forge one, every `<` is escaped) filled at the end: the injected HTML for `html`,
   the TeX source for `text`. Plain paths never see a slot: heading ids, `headings[].text` (the TOC) and image `alt`
@@ -84,15 +84,15 @@ renderTex`, `highlight: highlightCode` (`HIGHLIGHT_RENDER_OPTIONS` of `@blog/hig
 - Code highlighting (only with the `highlight` option, a `(code, language) => html | null` function): a fence whose
   language passes the safe-language pattern gets the function's HTML inside the same
   `<pre tabindex="0"><code class="language-x">`; null (unknown language, plain text) keeps the escaped code, exactly as
-  without the option. Never called for a fence without a language, inline code, ```` ```math ```` with the math option or
-  ```` ```mermaid ```` with diagrams. Like formulas, each block leaves a `<%n>` slot (`src/code.ts`) filled at the end: the
+  without the option. Never called for a fence without a language, inline code, ` ```math ` with the math option or
+  ` ```mermaid ` with diagrams. Like formulas, each block leaves a `<%n>` slot (`src/code.ts`) filled at the end: the
   highlighted HTML in `html`, the escaped code in `text`, so the highlighting tags never split words of the counter.
   `@blog/highlight` is highlight.js core with a curated set (python, javascript/jsx, typescript/tsx, csharp, bash, shell,
   sql, json, yaml, xml/html, css, markdown, go, rust, java, c, cpp, dockerfile, diff, r, powershell, ini/toml,
   plaintext) and their aliases (`py`, `js`, `ts`, `sh`, `cs`, `yml`…), class-based (`hljs-*`, themed in `prose.css`;
   no inline style, so no CSP change); chosen over Shiki for the admin bundle (~96 KB minified, ~32 KB gzip, against
   megabytes of TextMate grammars).
-- Diagrams (only with the `diagrams` option): a ```` ```mermaid ```` fence (exactly that language) becomes
+- Diagrams (only with the `diagrams` option): a ` ```mermaid ` fence (exactly that language) becomes
   `<figure class="diagram"><pre class="diagram-source" tabindex="0"><code class="language-mermaid">source</code></pre></figure>`:
   the escaped source is the no-JavaScript fallback (the same code block as without the option) and the text
   alternative. One top-level block; its plain text is the source. `@blog/diagrams` draws it in the browser on the site

@@ -82,14 +82,15 @@ throw new ConflictException(MessageKeys.PostSlugTaken,                          
   problem details.
 - The same executable has command-line modes (`Cli/CommandLine.cs`); any other arguments start the API:
 
-  | Mode | Does | Exit code |
-  |---|---|---|
-  | `hash-password` | reads the password without echo (or one line from redirected stdin), prompt on stderr, hash on stdout; ≥ 12 chars (`HashPasswordCommand.MinLength`) | 0 hash printed, 1 too short |
-  | `healthcheck` | `GET http://localhost:8080/api/health/ready`, 3 s timeout (the image has no curl; compose healthcheck) | 0 on 2xx, 1 otherwise |
-  | `backup <dir>` | consistent SQLite backup (`DatabaseBackup`, `BackupDatabase` with busy timeout) to `<dir>/blog-<UTC yyyyMMddTHHmmssZ>.db`, prints the path (`infra/backup.sh` reads it) | 0 written, 1 error or missing argument |
+  | Mode            | Does                                                                                                                                                                    | Exit code                              |
+  | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+  | `hash-password` | reads the password without echo (or one line from redirected stdin), prompt on stderr, hash on stdout; ≥ 12 chars (`HashPasswordCommand.MinLength`)                     | 0 hash printed, 1 too short            |
+  | `healthcheck`   | `GET http://localhost:8080/api/health/ready`, 3 s timeout (the image has no curl; compose healthcheck)                                                                  | 0 on 2xx, 1 otherwise                  |
+  | `backup <dir>`  | consistent SQLite backup (`DatabaseBackup`, `BackupDatabase` with busy timeout) to `<dir>/blog-<UTC yyyyMMddTHHmmssZ>.db`, prints the path (`infra/backup.sh` reads it) | 0 written, 1 error or missing argument |
 
   A new mode gets a test of its output and exit codes (`HashPasswordCommandTests`, `BackupCommandTests`,
   `Http/HealthHttpTests`) and its row here.
+
 - Admin session (`Security/AdminSession.cs`): cookie `__Host-admin` carries the `session_epoch` claim. Logout with a valid
   session calls `IAdminSessionEpoch.RevokeAllAsync` (port in `Blog.Application/Abstractions/Ports.cs`; the internal
   `AdminSessionEpoch` adapter in Infrastructure persists it in the database and caches it in a volatile int): every
@@ -139,14 +140,14 @@ dotnet test
 - Package versions only in `Directory.Packages.props` (central management); `.csproj` names packages only.
 - Required options are validated with `ValidateOnStart` (`Admin:PasswordHash`, `Builder:Token` ≥ 32 chars).
 - Secrets come from env vars / user-secrets; never commit or read them. `dotnet run --project src/Blog.Api --
-  hash-password` produces a password hash.
+hash-password` produces a password hash.
 - CI (`.github/workflows/ci.yml`) builds with `dotnet build -warnaserror` and runs every test, Ffmpeg included, inside the
   `dev` target of `apps/api/Dockerfile`; it also fails on any `dotnet list package --vulnerable --include-transitive`
   finding. A new warning breaks CI: fix it, do not suppress it without a comment saying why.
 
 ## Style
 
-- XML doc comments and inline comments in English explaining *why*; file-scoped namespaces; primary constructors
+- XML doc comments and inline comments in English explaining _why_; file-scoped namespaces; primary constructors
   for services and adapters; `CancellationToken` on every async method.
 - Tests: xUnit, names `Subject_does_this_when_that` (skill `testing-tdd`).
 
