@@ -16,15 +16,7 @@ apps/api/.config/
 # would change what visitors download.
 packages/tokens/src/tokens.css
 
-# Astro components whose formatting changes the built HTML: prettier-plugin-astro moves an element's children onto
-# their own lines and Astro keeps that whitespace (`<a> RSS </a>`, a space between an icon and its label). Each one is
-# formatted alone once screenshots prove its pages pixel-identical; see docs/README.md, "Formatting and linting".
-apps/web/src/components/Footer.astro
-apps/web/src/components/Header.astro
-apps/web/src/components/PostCard.astro
-apps/web/src/layouts/BaseLayout.astro
-apps/web/src/pages/index.astro
-apps/web/src/pages/\[lang\]/index.astro
+# Formatting it changes what visitors see: prettier-plugin-astro moves the children of the empty-list message onto
+# their own lines and Astro keeps that whitespace, so "newest first." renders as "newest first ." (the other Astro
+# files were formatted once screenshots proved their pages pixel-identical; docs/README.md, "Formatting and linting").
 apps/web/src/pages/\[lang\]/\[posts\]/index.astro
-apps/web/src/pages/\[lang\]/\[topics\]/index.astro
-apps/web/src/pages/\[lang\]/\[topics\]/\[tag\].astro

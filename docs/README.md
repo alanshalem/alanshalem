@@ -118,8 +118,11 @@ file produced the same HTML (the admin bundle differs only where the one ESLint 
 in `apps/admin/src/editor/commands.ts`). What Prettier still skips, and why (`.prettierignore`):
 
 - `packages/tokens/src/tokens.css`: `/<lang>/rss.css` serves it raw, so reformatting it would change a published file.
-- Astro components whose formatting changes the built HTML (the plugin moves an element's children onto their own lines
-  and Astro keeps that whitespace). Each is formatted alone once screenshots prove its pages pixel-identical.
+- `apps/web/src/pages/[lang]/[posts]/index.astro`: prettier-plugin-astro moves an element's children onto their own
+  lines and Astro keeps that whitespace, which shows here as a gap ("newest first ."). The other Astro components
+  whose formatting changes the built HTML only in whitespace were formatted once screenshots (390 and 1440 px, both
+  languages, the open ☰ panel and the hero's Play/Pause button) proved their pages pixel-identical. When you edit an
+  Astro component, check its pages the same way before keeping Prettier's whitespace.
 - Generated files: the lockfile, `assets/`, the skill copies, the profile fonts, `apps/api/.config/`. The profile
   bot's block in the root `README.md` sits between `prettier-ignore` markers.
 
