@@ -50,7 +50,10 @@ function createI18n(lang: Lang): I18n {
   );
   const dates = new Intl.DateTimeFormat(LOCALES[lang], { dateStyle: 'medium' });
   // In Argentina hours go from 0 to 23 ("14:05"); ICU uses p. m. by default for es-AR.
-  const times = new Intl.DateTimeFormat(LOCALES[lang], { timeStyle: 'short', hourCycle: lang === 'es' ? 'h23' : undefined });
+  const times = new Intl.DateTimeFormat(LOCALES[lang], {
+    timeStyle: 'short',
+    hourCycle: lang === 'es' ? 'h23' : undefined,
+  });
 
   const formatNumber = (value: number, minimumFractionDigits: 0 | 1 = 0): string =>
     numbers[minimumFractionDigits]!.format(value);

@@ -5,7 +5,14 @@ import type { I18n, MessageKey } from '../i18n/i18n.ts';
 import { useUiLanguage } from '../i18n/UiLanguage.tsx';
 import { IMAGE_ACCEPT } from '../media.ts';
 import { HeroImageCard } from './HeroImageCard.tsx';
-import { countHeroItems, focusAfterRemoval, HERO_FILTERS, heroCountText, heroTiles, type HeroFilter } from './heroGrid.ts';
+import {
+  countHeroItems,
+  focusAfterRemoval,
+  HERO_FILTERS,
+  heroCountText,
+  heroTiles,
+  type HeroFilter,
+} from './heroGrid.ts';
 import { discardConfirmation, thumbnailUrl } from './heroImage.ts';
 import { HeroPanel } from './HeroPanel.tsx';
 import { heroGuidance } from './heroSize.ts';
@@ -88,7 +95,9 @@ export function HeroGallery({ onError }: Props) {
     if (!returnFocus) return;
     setReturnFocus(null);
     const grid = gridRef.current;
-    const byId = returnFocus.id ? grid?.querySelector<HTMLButtonElement>(`[data-id="${CSS.escape(returnFocus.id)}"]`) : null;
+    const byId = returnFocus.id
+      ? grid?.querySelector<HTMLButtonElement>(`[data-id="${CSS.escape(returnFocus.id)}"]`)
+      : null;
     // If the filter dropped it (for example, it now has English), to the active thumbnail; without thumbnails, to Subir.
     const target = byId ?? grid?.querySelector<HTMLButtonElement>('button[tabindex="0"]') ?? uploadRef.current;
     if (target?.dataset.id) setActiveId(target.dataset.id);
@@ -102,7 +111,10 @@ export function HeroGallery({ onError }: Props) {
 
   const deleteOpen = async (): Promise<void> => {
     if (!panel || !openTile) return;
-    const focusId = focusAfterRemoval(tiles.map((tile) => tile.image.id), panel.id);
+    const focusId = focusAfterRemoval(
+      tiles.map((tile) => tile.image.id),
+      panel.id,
+    );
     await gallery.deleteImage(openTile.image);
     closePanel(focusId);
   };
@@ -151,8 +163,7 @@ export function HeroGallery({ onError }: Props) {
         <div className="segmented" role="group" aria-label={t('hero.filterLabel')}>
           {HERO_FILTERS.map((option) => (
             <button key={option} type="button" aria-pressed={filter === option} onClick={() => setFilter(option)}>
-              {t(`hero.filter.${option}`)}{' '}
-              <span className="segmented-count">{counts[option]}</span>
+              {t(`hero.filter.${option}`)} <span className="segmented-count">{counts[option]}</span>
             </button>
           ))}
         </div>
@@ -197,7 +208,12 @@ export function HeroGallery({ onError }: Props) {
       </p>
 
       <div className="hero-upload">
-        <button ref={uploadRef} type="button" aria-describedby="hero-guidance" onClick={() => fileInputRef.current?.click()}>
+        <button
+          ref={uploadRef}
+          type="button"
+          aria-describedby="hero-guidance"
+          onClick={() => fileInputRef.current?.click()}
+        >
           {t('hero.upload')}
         </button>
         <input

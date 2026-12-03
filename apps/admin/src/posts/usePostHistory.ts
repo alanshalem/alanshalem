@@ -20,7 +20,11 @@ export interface PostHistory {
  * long). `contentVersion` (the post's `contentUpdatedAt`) changes with every save or restore that creates a revision:
  * then the list is fetched again.
  */
-export function usePostHistory(postId: string, contentVersion: string, onError: (error: unknown) => boolean): PostHistory {
+export function usePostHistory(
+  postId: string,
+  contentVersion: string,
+  onError: (error: unknown) => boolean,
+): PostHistory {
   const [opened, setOpened] = useState(false);
   const [revisions, setRevisions] = useState<PostRevisionSummary[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);

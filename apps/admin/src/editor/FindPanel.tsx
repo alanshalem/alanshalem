@@ -44,10 +44,22 @@ export function FindPanel({ find }: { find: FindState }) {
         <span className="find-count" aria-live="polite">
           {find.query && count}
         </span>
-        <button type="button" className="toolbar-button" title={t('find.previous')} aria-label={t('find.previous')} onClick={find.previous}>
+        <button
+          type="button"
+          className="toolbar-button"
+          title={t('find.previous')}
+          aria-label={t('find.previous')}
+          onClick={find.previous}
+        >
           ↑
         </button>
-        <button type="button" className="toolbar-button" title={t('find.next')} aria-label={t('find.next')} onClick={find.next}>
+        <button
+          type="button"
+          className="toolbar-button"
+          title={t('find.next')}
+          aria-label={t('find.next')}
+          onClick={find.next}
+        >
           ↓
         </button>
         <button

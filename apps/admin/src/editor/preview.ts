@@ -21,7 +21,8 @@ export const previewOptions = (lang: Lang): RenderOptions => postBodyOptions(lan
  * The single render per update: besides the HTML it brings `text` (counter), `headings` + `blockStarts` (outline) and
  * `anchorLines` with `blockStarts` as its fallback (synced scroll), all from the same pass.
  */
-export const renderPreview = (markdown: string, lang: Lang): RenderResult => renderMarkdown(markdown, previewOptions(lang));
+export const renderPreview = (markdown: string, lang: Lang): RenderResult =>
+  renderMarkdown(markdown, previewOptions(lang));
 
 export interface DocumentStats {
   readonly words: number;
@@ -48,7 +49,10 @@ export interface OutlineEntry extends Heading {
  * heading blocks (only those have an anchor), split by the same pass as the render (`blockStarts`). If the counts do
  * not match (a rare case), better no line than sending the editor to another heading.
  */
-export function outlineEntries(markdown: string, { headings, blockStarts }: Pick<RenderResult, 'headings' | 'blockStarts'>): OutlineEntry[] {
+export function outlineEntries(
+  markdown: string,
+  { headings, blockStarts }: Pick<RenderResult, 'headings' | 'blockStarts'>,
+): OutlineEntry[] {
   const source = markdown.replace(/\r\n?/g, '\n').split('\n');
   const lines = blockStarts.filter((line) => isTopLevelHeading(source[line] ?? ''));
   const paired = lines.length === headings.length;

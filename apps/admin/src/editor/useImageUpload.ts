@@ -5,7 +5,13 @@ import type { Lang } from '../languages.ts';
 import { applyEditKeepingFocus, applyEditToTextarea } from './applyEdit.ts';
 import { codeBlocks, readCodeFile, type CodeFileEntry } from './codeFiles.ts';
 import { blockSpan, imageMarkdown, insertBlock, uploadPlaceholder } from './commands.ts';
-import { acceptsFileDrag, planTransfer, problemMessage, type TransferOptions, type TransferProblem } from './pasteFiles.ts';
+import {
+  acceptsFileDrag,
+  planTransfer,
+  problemMessage,
+  type TransferOptions,
+  type TransferProblem,
+} from './pasteFiles.ts';
 import { nearestOccurrence } from './search.ts';
 import { spliceKeepingSelection } from './text.ts';
 

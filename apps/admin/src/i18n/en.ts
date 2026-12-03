@@ -66,9 +66,11 @@ export const en: Dictionary = {
   'versions.createError': 'Couldn’t create the version.',
   'versions.saveFirst': 'Save your changes first: the new version starts from what’s saved.',
   'versions.untranslated.title': 'Not translated.',
-  'versions.untranslated.text': 'The title or the text still match the {lang} version: translate them before publishing.',
+  'versions.untranslated.text':
+    'The title or the text still match the {lang} version: translate them before publishing.',
   'versions.outdated.title': 'Out of date.',
-  'versions.outdated.text': 'The {lang} version changed after this one was last edited: bring those changes over and save.',
+  'versions.outdated.text':
+    'The {lang} version changed after this one was last edited: bring those changes over and save.',
 
   // ----- Post editor -----
   'post.new': 'New post',
@@ -141,7 +143,8 @@ export const en: Dictionary = {
   'editor.group.view': 'View',
   'editor.group.tools': 'Tools',
   'editor.group.typing': 'While typing',
-  'editor.tabHint': 'In a list, Tab nests the item. To leave the editor with the keyboard: Esc, then Tab (or Shift+Tab).',
+  'editor.tabHint':
+    'In a list, Tab nests the item. To leave the editor with the keyboard: Esc, then Tab (or Shift+Tab).',
   'common.close': 'Close',
   'editor.figure': 'Figure with caption',
   'editor.short.figure': 'Figure',
@@ -192,7 +195,8 @@ export const en: Dictionary = {
 
   // ----- Version history and scheduled publishing -----
   'history.title': 'Version history',
-  'history.help': 'Every save is recorded (the latest {max} versions). Pick one to compare it with what you’re editing.',
+  'history.help':
+    'Every save is recorded (the latest {max} versions). Pick one to compare it with what you’re editing.',
   'history.loadError': 'Couldn’t load the history.',
   'history.none': 'No saved versions yet.',
   'history.versions': 'Saved versions',
@@ -316,7 +320,8 @@ export const en: Dictionary = {
 
   // ----- Hero photos and videos -----
   'hero.title': 'Hero photos and videos',
-  'hero.note': 'The home page shows one at random on each visit, never the same one twice in a row. Every change rebuilds the site.',
+  'hero.note':
+    'The home page shows one at random on each visit, never the same one twice in a row. Every change rebuilds the site.',
   'hero.guidance':
     'Ideal: {ideal} or larger, landscape 16:9. Videos: {min} to {max} seconds (you pick the clip before uploading); ' +
     'audio is removed.',
@@ -358,7 +363,8 @@ export const en: Dictionary = {
   'hero.rebuilding': 'The site is rebuilding.',
   'hero.discarded': 'Discarded: {name}.',
   'hero.confirmDiscard.processing': 'Discard “{name}”? The video is being processed: that work will be lost.',
-  'hero.confirmDiscard.uploaded': 'Discard “{name}”? It was already uploaded: to use it you will have to upload it again.',
+  'hero.confirmDiscard.uploaded':
+    'Discard “{name}”? It was already uploaded: to use it you will have to upload it again.',
   'hero.loadError': 'Couldn’t load the hero photos and videos: {error}',
   'hero.pollError': 'Couldn’t check the video status: {error}',
   'hero.unsupportedFile':

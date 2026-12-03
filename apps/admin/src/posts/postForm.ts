@@ -13,7 +13,15 @@ export interface PostForm {
   coverAlt: string;
 }
 
-export const EMPTY_POST_FORM: PostForm = { title: '', slug: '', summary: '', tags: '', body: '', coverUrl: '', coverAlt: '' };
+export const EMPTY_POST_FORM: PostForm = {
+  title: '',
+  slug: '',
+  summary: '',
+  tags: '',
+  body: '',
+  coverUrl: '',
+  coverAlt: '',
+};
 
 export const toPostForm = (post: Post): PostForm => ({
   title: post.title,

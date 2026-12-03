@@ -30,10 +30,12 @@ export function PostVersions({ post, draft, dirty, other, onError }: Props) {
   const translation = useCreateTranslation(onError);
   const slots = versionSlots(post.translations, post.lang);
   const warnings = other
-    ? translationWarnings({ ...draft, createdAt: post.createdAt, contentUpdatedAt: post.contentUpdatedAt }, other).map((warning) => ({
-        title: t(`versions.${warning}.title`),
-        text: t(`versions.${warning}.text`, { lang: t(`lang.inSentence.${other.lang}`) }),
-      }))
+    ? translationWarnings({ ...draft, createdAt: post.createdAt, contentUpdatedAt: post.contentUpdatedAt }, other).map(
+        (warning) => ({
+          title: t(`versions.${warning}.title`),
+          text: t(`versions.${warning}.text`, { lang: t(`lang.inSentence.${other.lang}`) }),
+        }),
+      )
     : [];
   const canCreate = slots.some((slot) => slot.version === null);
 

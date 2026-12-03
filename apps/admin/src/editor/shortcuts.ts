@@ -39,7 +39,11 @@ export function formatChord(chord: Chord, mac: boolean): string {
 
 /** The shortcut in `aria-keyshortcuts` format ("Control+Shift+X"): the screen reader says it apart from the name. */
 export const ariaKeyShortcut = (chord: Chord, mac: boolean): string =>
-  [chord.mod ? (mac ? 'Meta' : 'Control') : '', chord.shift ? 'Shift' : '', chord.key.length === 1 ? chord.key.toUpperCase() : chord.key]
+  [
+    chord.mod ? (mac ? 'Meta' : 'Control') : '',
+    chord.shift ? 'Shift' : '',
+    chord.key.length === 1 ? chord.key.toUpperCase() : chord.key,
+  ]
     .filter(Boolean)
     .join('+');
 
@@ -58,7 +62,8 @@ export const tabLeavesEditor = (event: KeyLike, previousKey: string | null): boo
 const MODIFIER_KEYS: ReadonlySet<string> = new Set(['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock']);
 
 /** The "previous key" of tabLeavesEditor: pressing Shift to do Shift+Tab does not erase the Esc before it. */
-export const rememberKey = (previous: string | null, key: string): string | null => (MODIFIER_KEYS.has(key) ? previous : key);
+export const rememberKey = (previous: string | null, key: string): string | null =>
+  MODIFIER_KEYS.has(key) ? previous : key;
 
 /** The registry action this key triggers (the first one, although a test keeps shortcuts unique). */
 export const actionForKey = (event: KeyLike, actions: readonly EditorAction[]): EditorAction | undefined =>

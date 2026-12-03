@@ -32,7 +32,10 @@ export function matchingAnchorSet<T>(sets: readonly AnchorSet<T>[]): AnchorSet<T
  * start and end (proportional). Those that go backwards are dropped: the mapping must be monotonic.
  */
 export function pairAnchors(sourceTops: readonly number[], targetTops: readonly number[], end: Anchor): Anchor[] {
-  const blocks = sourceTops.length === targetTops.length ? sourceTops.map((source, i) => ({ source, target: targetTops[i] ?? 0 })) : [];
+  const blocks =
+    sourceTops.length === targetTops.length
+      ? sourceTops.map((source, i) => ({ source, target: targetTops[i] ?? 0 }))
+      : [];
   const sorted = [{ source: 0, target: 0 }, ...blocks, end].sort((a, b) => a.source - b.source);
   const anchors: Anchor[] = [];
   for (const anchor of sorted) {

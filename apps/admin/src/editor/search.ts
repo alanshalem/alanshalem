@@ -30,7 +30,11 @@ export function findMatches(text: string, query: string, { caseSensitive, wholeW
  * The index of the match after (1) or before (-1) the selection, wrapping around; -1 if there are none.
  * If the selection IS a match, it advances from its end: repeated Enter walks through all of them.
  */
-export function stepMatch(matches: readonly Match[], selection: { start: number; end: number }, direction: 1 | -1): number {
+export function stepMatch(
+  matches: readonly Match[],
+  selection: { start: number; end: number },
+  direction: 1 | -1,
+): number {
   if (matches.length === 0) return -1;
   if (direction === -1) {
     const before = matches.findLastIndex((match) => match.from < selection.start);

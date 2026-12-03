@@ -119,7 +119,8 @@ export function validateSettings(form: SettingsForm, i18n: I18n): SettingsValida
 
   const email = cleanOptional(form.email);
   if (email !== null) {
-    if (email.length > LIMITS.settings.email) errors.email = tooLongMessage(i18n, 'subject.email', LIMITS.settings.email);
+    if (email.length > LIMITS.settings.email)
+      errors.email = tooLongMessage(i18n, 'subject.email', LIMITS.settings.email);
     else if (!isEmail(email)) errors.email = i18n.t('settings.emailInvalid');
   }
 
@@ -131,7 +132,8 @@ export function validateSettings(form: SettingsForm, i18n: I18n): SettingsValida
   return { ok: true, input: { name, tagline, bio, taglineEn, bioEn, email, githubUrl, linkedinUrl, xUrl } };
 }
 
-export type CoverValidation = { ok: true; coverUrl: string | null; coverAlt: string | null } | { ok: false; error: string };
+export type CoverValidation =
+  { ok: true; coverUrl: string | null; coverAlt: string | null } | { ok: false; error: string };
 
 /**
  * A post's cover. Without a URL there is no cover and the alt is dropped: the site falls back to the first image of

@@ -81,7 +81,9 @@ export function HeroPanel({ tile, ids, onMove, onClose, onSave, onDelete }: Prop
         />
         <HeroImageForm
           key={image.id}
-          head={image.video ? <p className="chip hero-card-summary">{editSummary(image.video.edit, i18n)}</p> : undefined}
+          head={
+            image.video ? <p className="chip hero-card-summary">{editSummary(image.video.edit, i18n)}</p> : undefined
+          }
           saved={{ alt: image.alt, credit: image.credit, altEn: image.altEn }}
           saveLabel={t('hero.saveChanges')}
           onSave={onSave}

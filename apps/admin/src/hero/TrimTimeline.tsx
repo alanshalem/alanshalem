@@ -35,7 +35,10 @@ export function TrimTimeline({ edit, durationSeconds, bounds, selectionSeconds, 
       <div className="trim-track" ref={trackRef}>
         <div
           className="trim-selection"
-          style={{ left: percent(edit.trimStart, durationSeconds), width: percent(edit.trimEnd - edit.trimStart, durationSeconds) }}
+          style={{
+            left: percent(edit.trimStart, durationSeconds),
+            width: percent(edit.trimEnd - edit.trimStart, durationSeconds),
+          }}
         />
         <div className="trim-playhead" ref={playheadRef} aria-hidden="true" />
         <TrimHandle
@@ -131,7 +134,15 @@ function TrimHandle({ side, label, value, bounds, durationSeconds, trackRef, hin
  * Seconds field (an alternative to dragging): edited freely and applied on blur or Enter, so typing "12" does not move
  * the segment to 1 s midway. Enter does not submit the card's form (alt and credit).
  */
-function SecondsField({ label, value, onCommit }: { label: string; value: number; onCommit: (seconds: number) => void }) {
+function SecondsField({
+  label,
+  value,
+  onCommit,
+}: {
+  label: string;
+  value: number;
+  onCommit: (seconds: number) => void;
+}) {
   const i18n = useUiLanguage();
   const [draft, setDraft] = useState<string | null>(null);
 

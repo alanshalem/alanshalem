@@ -51,19 +51,29 @@ const KNOWN_CALLOUTS = new Set(CALLOUT_KINDS.map(calloutMarker));
 /** A link's destination: `<with spaces>` or up to the first space (what follows is the title). */
 const destination = (raw: string): string => {
   const text = raw.trim();
-  return text.startsWith('<') ? text.slice(1, text.indexOf('>') === -1 ? undefined : text.indexOf('>')) : (text.split(/\s/)[0] ?? '');
+  return text.startsWith('<')
+    ? text.slice(1, text.indexOf('>') === -1 ? undefined : text.indexOf('>'))
+    : (text.split(/\s/)[0] ?? '');
 };
 
 function fieldIssues(title: string, summary: string): LintIssue[] {
   const issues: LintIssue[] = [];
   const titleLength = title.trim().length;
   if (titleLength > SEO_TITLE_MAX) {
-    issues.push({ rule: 'titleTooLong', target: { field: 'title' }, params: { length: titleLength, max: SEO_TITLE_MAX } });
+    issues.push({
+      rule: 'titleTooLong',
+      target: { field: 'title' },
+      params: { length: titleLength, max: SEO_TITLE_MAX },
+    });
   }
   const summaryLength = summary.trim().length;
   if (summaryLength === 0) issues.push({ rule: 'summaryEmpty', target: { field: 'summary' }, params: {} });
   else if (summaryLength > META_DESCRIPTION_MAX) {
-    issues.push({ rule: 'summaryTooLong', target: { field: 'summary' }, params: { length: summaryLength, max: META_DESCRIPTION_MAX } });
+    issues.push({
+      rule: 'summaryTooLong',
+      target: { field: 'summary' },
+      params: { length: summaryLength, max: META_DESCRIPTION_MAX },
+    });
   }
   return issues;
 }
@@ -78,7 +88,11 @@ function lineIssues({ index, text }: ProseLine): LintIssue[] {
 
   const callout = CALLOUT_LINE.exec(text)?.[1];
   if (callout && !KNOWN_CALLOUTS.has(callout.toUpperCase())) {
-    issues.push({ rule: 'calloutUnknown', target: at, params: { marker: callout, kinds: [...KNOWN_CALLOUTS].join(', ') } });
+    issues.push({
+      rule: 'calloutUnknown',
+      target: at,
+      params: { marker: callout, kinds: [...KNOWN_CALLOUTS].join(', ') },
+    });
   }
 
   for (const [, bang, label = '', rawUrl = ''] of text.matchAll(LINK_OR_IMAGE)) {

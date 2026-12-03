@@ -2,11 +2,7 @@ import type { Translate } from '../i18n/i18n.ts';
 
 /** The admin views, with what their title needs (the title of the post being edited). */
 export type PageView =
-  | { name: 'posts' }
-  | { name: 'new' }
-  | { name: 'edit'; title: string }
-  | { name: 'settings' }
-  | { name: 'login' };
+  { name: 'posts' } | { name: 'new' } | { name: 'edit'; title: string } | { name: 'settings' } | { name: 'login' };
 
 function pageName(view: PageView, t: Translate): string {
   switch (view.name) {

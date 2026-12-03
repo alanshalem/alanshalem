@@ -160,7 +160,12 @@ export function HeroImageForm({
         <button type="submit" className="primary" disabled={running !== null || !changed || !canSave}>
           {running === 'save' ? t('common.saving') : saveLabel}
         </button>
-        <button type="button" className={remove.tone} disabled={running !== null} onClick={() => void run('remove', remove.onClick)}>
+        <button
+          type="button"
+          className={remove.tone}
+          disabled={running !== null}
+          onClick={() => void run('remove', remove.onClick)}
+        >
           {running === 'remove' ? t('common.deleting') : remove.label}
         </button>
       </div>

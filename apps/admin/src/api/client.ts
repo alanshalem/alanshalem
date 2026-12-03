@@ -110,8 +110,7 @@ export const api = {
   unpublishPost: (id: string) => request<Post>('POST', `${postPath(id)}/unpublish`),
   deletePost: (id: string) => request<void>('DELETE', postPath(id)),
   /** Creates the draft of the version in another language (201), with the content copied as a starting point. */
-  createTranslation: (id: string, lang: Lang) =>
-    request<Post>('POST', `${postPath(id)}/translations`, { lang }),
+  createTranslation: (id: string, lang: Lang) => request<Post>('POST', `${postPath(id)}/translations`, { lang }),
 
   // History: one revision per save that changes the content; restoring saves that revision as the current one.
   listRevisions: (id: string) => request<PostRevisionSummary[]>('GET', `${postPath(id)}/revisions`),
@@ -135,7 +134,8 @@ export const api = {
    * Uploads a video (202) with the chosen trim and fade: the API validates it and processes it in the background;
    * the status is polled with `getVideo`.
    */
-  uploadVideo: (file: File, edit?: VideoEdit) => request<VideoAsset>('POST', '/admin/media/videos', videoForm(file, edit)),
+  uploadVideo: (file: File, edit?: VideoEdit) =>
+    request<VideoAsset>('POST', '/admin/media/videos', videoForm(file, edit)),
   getVideo: (id: string) => request<VideoAsset>('GET', `/admin/media/videos/${encodeURIComponent(id)}`),
 
   // Hero gallery. Every change requests a site rebuild (the gallery is embedded in the home page).

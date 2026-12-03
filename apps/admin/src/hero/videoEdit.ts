@@ -32,10 +32,12 @@ const FADE_DURATION_LABELS: Record<FadeSeconds, MessageKey> = {
 };
 
 /** The duration selector options, in the API's order (short, medium, long). */
-export const FADE_DURATIONS: readonly { seconds: FadeSeconds; label: MessageKey }[] = LIMITS.video.fadeSeconds.map((seconds) => ({
-  seconds,
-  label: FADE_DURATION_LABELS[seconds],
-}));
+export const FADE_DURATIONS: readonly { seconds: FadeSeconds; label: MessageKey }[] = LIMITS.video.fadeSeconds.map(
+  (seconds) => ({
+    seconds,
+    label: FADE_DURATION_LABELS[seconds],
+  }),
+);
 
 const DEFAULT_FADE = {
   fade: 'loop',

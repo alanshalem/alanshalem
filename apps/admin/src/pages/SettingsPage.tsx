@@ -43,9 +43,21 @@ interface TextFieldSpec {
 // The English texts are optional: when empty, the English site shows the Spanish ones (`fallbackHint`).
 // The name is a single field for both languages.
 const identityFields = (t: Translate): TextFieldSpec[] => [
-  { key: 'name', label: t('settings.name'), required: true, maxLength: LIMITS.settings.name, hint: t('settings.nameHint'), wide: true },
+  {
+    key: 'name',
+    label: t('settings.name'),
+    required: true,
+    maxLength: LIMITS.settings.name,
+    hint: t('settings.nameHint'),
+    wide: true,
+  },
   { key: 'tagline', label: t('settings.tagline'), maxLength: LIMITS.settings.tagline, hint: t('settings.taglineHint') },
-  { key: 'taglineEn', label: t('settings.taglineEn'), maxLength: LIMITS.settings.tagline, hint: t('settings.fallbackHint') },
+  {
+    key: 'taglineEn',
+    label: t('settings.taglineEn'),
+    maxLength: LIMITS.settings.tagline,
+    hint: t('settings.fallbackHint'),
+  },
 ];
 
 // GitHub, LinkedIn and X are brands: not translated.
@@ -83,7 +95,10 @@ export function SettingsPage({ onError }: Props) {
       })
       .catch((caught: unknown) => {
         if (!onError(caught)) {
-          setMessage({ kind: 'error', text: t('settings.loadError', { error: errorMessage(caught, t('error.unknown')) }) });
+          setMessage({
+            kind: 'error',
+            text: t('settings.loadError', { error: errorMessage(caught, t('error.unknown')) }),
+          });
         }
       })
       .finally(() => setLoading(false));
@@ -139,7 +154,8 @@ export function SettingsPage({ onError }: Props) {
   const renderField = (spec: TextFieldSpec) => {
     const id = `settings-${spec.key}`;
     const error = errors[spec.key];
-    const describedBy = [error ? `${id}-error` : null, spec.hint ? `${id}-hint` : null].filter(Boolean).join(' ') || undefined;
+    const describedBy =
+      [error ? `${id}-error` : null, spec.hint ? `${id}-hint` : null].filter(Boolean).join(' ') || undefined;
     return (
       <div className={spec.wide ? 'field field-wide' : 'field'} key={spec.key}>
         <label className="label" htmlFor={id}>

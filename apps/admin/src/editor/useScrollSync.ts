@@ -18,7 +18,10 @@ function computeAnchors(textarea: HTMLTextAreaElement, preview: HTMLElement, lin
     { lines: lines.anchorLines, elements },
     { lines: lines.blockStarts, elements: blocks },
   ]);
-  const end = { source: textarea.scrollHeight - textarea.clientHeight, target: preview.scrollHeight - preview.clientHeight };
+  const end = {
+    source: textarea.scrollHeight - textarea.clientHeight,
+    target: preview.scrollHeight - preview.clientHeight,
+  };
   if (!set) return pairAnchors([], [], end);
   const sourceTops = measureOffsetTops(textarea, lineOffsets(textarea.value, set.lines));
   const origin = preview.getBoundingClientRect().top - preview.scrollTop;

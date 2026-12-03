@@ -47,7 +47,23 @@ export interface TransferOptions {
  * Image extensions for files the browser gives no MIME type (Chrome on Windows types `.heic` as ""). They are all sent
  * to the server, which is the authority: what it cannot decode comes back with a message naming the format.
  */
-const IMAGE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'jfif', 'gif', 'webp', 'avif', 'tif', 'tiff', 'svg', 'heic', 'heif', 'bmp', 'ico', 'jxl']);
+const IMAGE_EXTENSIONS = new Set([
+  'png',
+  'jpg',
+  'jpeg',
+  'jfif',
+  'gif',
+  'webp',
+  'avif',
+  'tif',
+  'tiff',
+  'svg',
+  'heic',
+  'heif',
+  'bmp',
+  'ico',
+  'jxl',
+]);
 
 const extensionOf = (name: string): string => {
   const dot = name.lastIndexOf('.');
@@ -80,7 +96,8 @@ export function planTransfer<F extends FileLike>(transfer: TransferLike<F>, opti
   const files = Array.from(transfer.files);
   if (files.length > 0) {
     const kinds = files.map(fileKind);
-    if (options.source === 'paste' && kinds.every((kind) => kind === 'image') && isTextCopy(transfer)) return { kind: 'native' };
+    if (options.source === 'paste' && kinds.every((kind) => kind === 'image') && isTextCopy(transfer))
+      return { kind: 'native' };
     const of = (wanted: FileKind): F[] => files.filter((_, index) => kinds[index] === wanted);
     return { kind: 'files', images: of('image'), code: of('code'), other: of('other') };
   }
@@ -92,7 +109,8 @@ export function planTransfer<F extends FileLike>(transfer: TransferLike<F>, opti
 }
 
 /** A drag that carries files: the editor accepts it, so the browser never opens the file in place of the admin. */
-export const acceptsFileDrag = (transfer: { readonly types: readonly string[] }): boolean => transfer.types.includes('Files');
+export const acceptsFileDrag = (transfer: { readonly types: readonly string[] }): boolean =>
+  transfer.types.includes('Files');
 
 const IMG = /<img\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
 const ATTRIBUTE = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;

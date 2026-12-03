@@ -5,7 +5,14 @@ import type { HeroImage, HeroImageInput, HeroMediaRef, MediaAsset, VideoAsset, V
 import { useUiLanguage } from '../i18n/UiLanguage.tsx';
 import { inUploadOrder } from './heroImage.ts';
 import { checkHeroSize } from './heroSize.ts';
-import { heroItemKind, heroMediaKind, pollDelay, videoProgress, videoWarnings, type HeroMediaKind } from './heroVideo.ts';
+import {
+  heroItemKind,
+  heroMediaKind,
+  pollDelay,
+  videoProgress,
+  videoWarnings,
+  type HeroMediaKind,
+} from './heroVideo.ts';
 import { readDimensions } from './readDimensions.ts';
 import { checkVideoDuration } from './videoEdit.ts';
 
@@ -72,7 +79,8 @@ export function useHeroImages(onError: (error: unknown) => boolean) {
       .listHeroImages()
       .then((list) => setImages(inUploadOrder(list)))
       .catch((caught: unknown) => {
-        if (!onError(caught)) setLoadError(t('hero.loadError', { error: errorMessage(caught, t('error.unknownSentence')) }));
+        if (!onError(caught))
+          setLoadError(t('hero.loadError', { error: errorMessage(caught, t('error.unknownSentence')) }));
       })
       .finally(() => setLoading(false));
     // Without `t`: switching the UI language does not fetch the gallery again.

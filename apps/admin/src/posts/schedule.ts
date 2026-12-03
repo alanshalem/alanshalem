@@ -50,7 +50,8 @@ const isoOffset = (minutes: number): string =>
 export const formatUtcOffset = (minutes: number): string => `UTC${isoOffset(minutes).replace('-', '−')}`;
 
 /** The zone's clock at that instant, as a UTC date (its UTC getters give the wall time). */
-const wallClock = (instant: Date, zone: TimeZone): Date => new Date(instant.getTime() + zone.offsetMinutes(instant) * MINUTE_MS);
+const wallClock = (instant: Date, zone: TimeZone): Date =>
+  new Date(instant.getTime() + zone.offsetMinutes(instant) * MINUTE_MS);
 
 /** The instant as the zone's local time + its offset: "2026-12-01T09:00:00-03:00". */
 export function toIsoWithOffset(instant: Date, zone: TimeZone): string {
@@ -68,7 +69,8 @@ export function toLocalDateTime(iso: string, zone: TimeZone): LocalDateTime {
 /** The same reasons as the API (`post.publishAtRequired`, `post.scheduleInPast`), with the admin's text. */
 export type ScheduleError = 'required' | 'past';
 
-export type ScheduleCheck = { readonly ok: true; readonly publishAt: string } | { readonly ok: false; readonly error: ScheduleError };
+export type ScheduleCheck =
+  { readonly ok: true; readonly publishAt: string } | { readonly ok: false; readonly error: ScheduleError };
 
 /** Validates like the API (full date and time, in the future) and builds the `publishAt` of `PUT /schedule`. */
 export function checkSchedule(local: LocalDateTime, now: Date, zone: TimeZone): ScheduleCheck {
