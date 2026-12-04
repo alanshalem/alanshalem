@@ -48,7 +48,7 @@ pnpm test                         # every workspace (markdown, math, web, admin,
 pnpm typecheck                    # tsc / astro check
 pnpm agents:check                 # skill copies in sync
 pnpm format:check && pnpm lint    # Prettier and ESLint on the whole repo
-pnpm ci:local                     # the CI jobs node, dotnet and infra on your machine (scripts/ci-local.ts)
+pnpm ci:local                     # the CI jobs node, dotnet, infra and security on your machine (scripts/ci-local.ts)
 cd apps/api && dotnet build -warnaserror && dotnet test   # --filter "Category!=Ffmpeg" skips the real-ffmpeg tests
 cd apps/api && dotnet run --project src/Blog.Api   # API on :5090
 pnpm dev:admin                    # http://localhost:5173/admin/ (proxies /api and /media to :5090)
@@ -79,7 +79,7 @@ SHA): jobs `node` (install, Prettier and ESLint on the whole repo, typecheck, `p
 `agents:check`), `dotnet` (`dotnet format whitespace` on the whole API, `-warnaserror` build + all tests inside the `dev` target
 of `apps/api/Dockerfile`, real ffmpeg), `infra` (`docker compose config -q` for the three
 stacks, `caddy validate`), `images` (build the three production images, Trivy, publish to GHCR on `master`) and `security` (gitleaks over the full
-history, `pnpm audit --prod`, vulnerable NuGet packages). `pnpm ci:local` runs the `node`, `dotnet` and `infra` jobs locally with the same steps (a test
+history, failing if it scanned no commit; `pnpm audit --prod`, vulnerable NuGet packages). `pnpm ci:local` runs the `node`, `dotnet`, `infra` and `security` jobs locally with the same steps (a test
 keeps it equal to `ci.yml`); the commands are in `docs/README.md` "How to verify"; the VPS runbook (deploy, update, rollback, backups, monitoring) is its "Operations" section.
 
 ## Non-negotiable rules
