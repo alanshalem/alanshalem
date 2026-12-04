@@ -66,6 +66,10 @@ builder.Services.AddOptions<Microsoft.AspNetCore.Http.Json.JsonOptions>().Config
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = LocalizedProblems.Localize);
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
+// The OpenAPI document (Swagger) describing the whole API surface. Only generated, never served in Production: the
+// route is mapped in the Development-only block below (MapOpenApi), so in Production /openapi/v1.json is a 404.
+builder.Services.AddOpenApi();
+
 // X-Forwarded-* is believed only when it comes from Caddy (Docker networks, configurable): the IP of the rate limit and the logs.
 builder.Services.AddTrustedProxies(builder.Configuration);
 
@@ -136,6 +140,14 @@ builderOnly.MapInternalPostEndpoints();
 builderOnly.MapInternalSettingsEndpoints();
 builderOnly.MapInternalMediaEndpoints();
 builderOnly.MapInternalHeroImageEndpoints();
+
+// The OpenAPI document is only for a developer with the API running locally (compose.dev.yml): Production never maps
+// the route, so /openapi/v1.json stays a 404 there (UseStatusCodePages turns it into problem details like any unknown
+// route).
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
 
 await DatabaseInitializer.InitializeAsync(app.Services);
 await app.RunAsync();

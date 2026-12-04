@@ -4,6 +4,10 @@
     <ProjectReference Include="..\Blog.Infrastructure\Blog.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The OpenAPI document (mapped only in Development, see Program.cs): describes the whole API surface. -->
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- The tests call the command-line modes (Cli/) without starting a separate process. -->
     <InternalsVisibleTo Include="Blog.Tests" />
   </ItemGroup>
