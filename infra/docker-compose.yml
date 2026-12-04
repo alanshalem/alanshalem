@@ -119,6 +119,8 @@ services:
         required: false
     # Measured with docker stats: ~26 MB serving the local copy.
     mem_limit: 128m
+    # Serving precompressed static files and terminating TLS is light: one CPU keeps the shared VPS fair.
+    cpus: 1.0
 
   api:
     <<: *service
@@ -141,6 +143,9 @@ services:
       # Pending video originals and ffmpeg outputs: on the persistent volume and outside /media (which is published).
       # ffmpeg and ffprobe come with the image, on the PATH.
       Video__WorkDirectory: /data/video-work
+      # The GC heap is capped at 75% of the container's mem_limit (1536m → 1152 MiB = 0x48000000, hexadecimal): .NET
+      # collects before the memory cap OOM-kills it. ffmpeg runs as a separate process, so it is not affected.
+      DOTNET_GCHeapHardLimit: "0x48000000"
     # Read-only filesystem: the API writes only to its volumes (/data, /media) and to /tmp.
     read_only: true
     tmpfs:
@@ -178,6 +183,16 @@ services:
       BUILDER_TOKEN: *builder-token
       API_URL: http://api:8080
       SITE_URL: "${SITE_URL:?Set SITE_URL in .env, with https:// and no trailing slash}"
+    # Read-only filesystem: the builder writes only to the /site volume and to its tmpfs mounts. `astro build` creates
+    # its caches inside the image (apps/web/.astro and apps/web/node_modules/.astro) and Astro's telemetry writes its
+    # config under the node user's home: those stay writable through tmpfs (the Dockerfile already chowns the web
+    # folders to the node user).
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+      - /app/apps/web/.astro:size=64m
+      - /app/apps/web/node_modules/.astro:size=256m
+      - /home/node/.config:size=8m
     healthcheck:
       <<: *healthcheck
       # The service's own GET /health, with Node (the image has no curl).
