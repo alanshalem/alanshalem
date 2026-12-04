@@ -18,14 +18,14 @@ const target = paths.home(DEFAULT_LANG);
   </head>
   <body>
     <p>
-      {LANGS.map((lang, i) => (
-        <>
-          {i > 0 && ' · '}
-          <a href={paths.home(lang)} hreflang={lang} lang={lang}>
-            {LANGUAGE_NAMES[lang]}
-          </a>
-        </>
-      ))}
+      {
+        LANGS.map((lang, i) => (
+          <>
+            {i > 0 && ' · '}
+            <a href={paths.home(lang)} hreflang={lang} lang={lang}>{LANGUAGE_NAMES[lang]}</a>
+          </>
+        ))
+      }
     </p>
   </body>
 </html>

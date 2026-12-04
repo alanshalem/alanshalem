@@ -16,7 +16,11 @@ apps/api/.config/
 # would change what visitors download.
 packages/tokens/src/tokens.css
 
-# Formatting it changes what visitors see: prettier-plugin-astro moves the children of the empty-list message onto
+# Formatting it changes what visitors see: prettier-plugin-astro moves the children of the page description onto
 # their own lines and Astro keeps that whitespace, so "newest first." renders as "newest first ." (the other Astro
 # files were formatted once screenshots proved their pages pixel-identical; docs/README.md, "Formatting and linting").
 apps/web/src/pages/\[lang\]/\[posts\]/index.astro
+
+# The root fallback page (only astro dev and preview serve it; Caddy redirects /): formatting moves each language name
+# onto its own line inside its <a>, and the underline then runs under the trailing space (one pixel row, checked in Chrome).
+apps/web/src/pages/index.astro

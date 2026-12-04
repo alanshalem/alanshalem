@@ -113,11 +113,14 @@ PowerShell, Git Bash or an editor:
 
 The whole repo was formatted once (Prettier 3.10.2, `dotnet format whitespace`; the commits are listed in
 `.git-blame-ignore-revs`, so `git blame` skips them) and proven not to change behavior: the site built against a fixed
-stub API, the admin build, the profile SVGs and the API assemblies came out byte-identical, and every rendered Markdown
-file produced the same HTML (the admin bundle differs only where the one ESLint fix dropped two unused variables
-in `apps/admin/src/editor/commands.ts`). What Prettier still skips, and why (`.prettierignore`):
+stub API differs only in HTML whitespace (CSS, JS and every other file byte-identical; the pages screenshot
+pixel-identical), the admin build differs only where the one ESLint fix dropped two unused variables in
+`apps/admin/src/editor/commands.ts`, the API assemblies are byte-identical (built with `-p:PathMap` and no PDB), and
+every Markdown file renders the same HTML (one list item breaks its line differently). What Prettier still skips, and why (`.prettierignore`):
 
 - `packages/tokens/src/tokens.css`: `/<lang>/rss.css` serves it raw, so reformatting it would change a published file.
+- `apps/web/src/pages/index.astro` (the root fallback page; Caddy redirects `/`): formatting adds a space inside each
+  language link, and its underline runs under it.
 - `apps/web/src/pages/[lang]/[posts]/index.astro`: prettier-plugin-astro moves an element's children onto their own
   lines and Astro keeps that whitespace, which shows here as a gap ("newest first ."). The other Astro components
   whose formatting changes the built HTML only in whitespace were formatted once screenshots (390 and 1440 px, both
