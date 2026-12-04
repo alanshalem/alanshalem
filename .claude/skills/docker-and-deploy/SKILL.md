@@ -84,9 +84,10 @@ commit>` (skipped when that tag already exists: a tag is never repointed). Only 
 
 - **Hardening** (`x-service` anchor on every service): `no-new-privileges`, `cap_drop: ALL` (each service adds back only
   what it needs), `pids_limit` 256 (API 512: ffmpeg + .NET threads measured at 84; builder 128: `astro build` peaked at 29;
-  `init-permissions` 32). Caddy and the API
-  are `read_only` with a `tmpfs` `/tmp`; the API's upload bodies and libvips temp files go to `/data/tmp`
-  (`ASPNETCORE_TEMP`, `TMPDIR`) on disk, not in the RAM cap.
+  `init-permissions` 32). API, Caddy, the builder and `init-permissions` are `read_only`; the API, Caddy and the builder
+  mount `tmpfs` `/tmp`, and the API's upload bodies and libvips temp files go to `/data/tmp` (`ASPNETCORE_TEMP`,
+  `TMPDIR`) on disk, not in the RAM cap. The builder also mounts the Astro caches and its telemetry config as tmpfs
+  (`/app/apps/web/.astro`, `/app/apps/web/node_modules/.astro`, `/home/node/.config`) because `astro build` writes them.
 - **Caddy runs as root with only `NET_BIND_SERVICE`**: without root it would need high ports and the HTTP→HTTPS redirect
   would carry that port. The API (uid 1654) and the builder (`node`, uid 1000) never run as root.
 - `init-permissions` (busybox, `CHOWN` + `DAC_OVERRIDE`) creates `/data/tmp` and `/data/backups` and fixes ownership only of
@@ -103,8 +104,10 @@ commit>` (skipped when that tag already exists: a tag is never repointed). Only 
   the Caddyfile loaded, never asks the API. Without it `up --wait` passed on a Caddy that crash-loops (a SITE_ENV typo:
   compose saw it running for an instant). Its own `health_uri /api/health` takes the API out of rotation.
 - API has no published ports (only Caddy and the builder reach it); `mem_limit 1536m`, `cpus 2.0` (measured video
-  peak ~1.3 GiB; user decision). Builder `mem_limit 1g`, `cpus 1.0`; `astro build` runs with `nice -n 10` and
-  `--max-old-space-size=768`. Caddy `128m`. Caps are limits, not measurements: check with `docker stats`.
+  peak ~1.3 GiB; user decision) and `DOTNET_GCHeapHardLimit=0x48000000` (1152 MiB = 75% of the cap, so .NET collects
+  before the container OOM-kills it; ffmpeg runs as a separate process). Builder `mem_limit 1g`, `cpus 1.0`; `astro
+build` runs with `nice -n 10` and `--max-old-space-size=768`. Caddy `mem_limit 128m`, `cpus 1.0`. Caps are limits,
+  not measurements: check with `docker stats`.
 - Volumes: `api_data` (SQLite, keys, `Video__WorkDirectory`, `tmp`, `backups`), `media` (mounted `:nocopy`), `site`
   (releases + `current`), `caddy_data`, `caddy_config`.
 - If the VPS already has a reverse proxy on 80/443, put it in front of this Caddy on an internal network (what

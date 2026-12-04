@@ -74,9 +74,27 @@ describe('docker-compose.yml (VPS)', () => {
     assert.deepEqual(capAdd('builder'), []);
   });
 
-  it('API, Caddy and init-permissions with a read-only filesystem; API and Caddy with /tmp in memory', () => {
-    for (const name of ['api', 'caddy', 'init-permissions']) assert.match(service(prod, name), /read_only: true/, name);
-    for (const name of ['api', 'caddy']) assert.match(block(service(prod, name), 'tmpfs', 4), /- \/tmp\b/, name);
+  it('every service with a read-only filesystem; API, Caddy and builder with /tmp in memory', () => {
+    for (const name of ['api', 'caddy', 'builder', 'init-permissions'])
+      assert.match(service(prod, name), /read_only: true/, name);
+    for (const name of ['api', 'caddy', 'builder'])
+      assert.match(block(service(prod, name), 'tmpfs', 4), /- \/tmp\b/, name);
+    // The builder runs `astro build` against a read-only image: the caches it creates at build time (and Astro's
+    // telemetry config in the node user's home) stay writable through tmpfs.
+    assert.match(block(service(prod, 'builder'), 'tmpfs', 4), /- \/app\/apps\/web\/\.astro\b/);
+    assert.match(block(service(prod, 'builder'), 'tmpfs', 4), /- \/app\/apps\/web\/node_modules\/\.astro\b/);
+    assert.match(block(service(prod, 'builder'), 'tmpfs', 4), /- \/home\/node\/\.config\b/);
+  });
+
+  it('the API caps its GC heap to 75% of its memory limit, so .NET collects before the container OOM-kills it', () => {
+    const api = service(prod, 'api');
+    assert.match(api, /mem_limit: 1536m/);
+    // DOTNET_GCHeapHardLimit is hexadecimal: 0x48000000 = 1152 MiB = 75% of the 1536m cap.
+    assert.match(api, /DOTNET_GCHeapHardLimit: "0x48000000"/);
+  });
+
+  it('every long-running service has a CPU cap (Caddy, API and builder)', () => {
+    for (const name of ['caddy', 'api', 'builder']) assert.match(service(prod, name), /cpus: \d+\.\d+/, name);
   });
 
   it('the API temporary files (uploads, libvips) go to the /data volume and not to the container RAM', () => {

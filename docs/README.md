@@ -705,9 +705,13 @@ Staging is behind basic auth: a check there needs the credentials (or watch prod
   `tel`, relative). TeX math (`$...$`, `$$` blocks, ` ```math `) renders with Temml with `trust: false`: no
   links, images, classes or styles from TeX; invalid TeX shows its escaped source.
 - `/api/internal` (used by the builder) requires a Bearer token and Caddy blocks it from outside.
-- Containers with `no-new-privileges`, no Linux capabilities except the ones needed, `pids_limit` and memory caps;
-  Caddy and the API with a read-only filesystem; the API and the builder do not run as root (Caddy does, but only with
-  the capability to open ports 80/443). Base images pinned by digest.
+- `/api/health` and `/api/health/ready` are reachable from outside, an accepted deviation from "health routes not
+  exposed": the production smoke test of the deploy workflow (`.github/workflows/deploy.yml`) checks
+  `/api/health/ready` from outside, so it must stay public. They reveal nothing sensitive (a `status` word), and it is
+  Caddy's own `health_uri /api/health` that takes the API out of rotation.
+- Containers with `no-new-privileges`, no Linux capabilities except the ones needed, `pids_limit` and memory/CPU caps;
+  Caddy, the API and the builder with a read-only filesystem; the API and the builder do not run as root (Caddy does,
+  but only with the capability to open ports 80/443). Base images pinned by digest.
 - A failed build **never touches** the published site.
 
 ## License
