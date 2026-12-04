@@ -1,9 +1,9 @@
-// `pnpm ci:local`: the CI workflow (.github/workflows/ci.yml) on your machine, before pushing. The node, dotnet and
-// infra jobs run here with the same steps, commands, working directories and environment as in CI;
+// `pnpm ci:local`: the CI workflow (.github/workflows/ci.yml) on your machine, before pushing. The node, dotnet, infra
+// and security jobs run here with the same steps, commands, working directories and environment as in CI;
 // infra/test/ci-local.test.ts fails if this list and the workflow drift apart. What only makes sense on GitHub (checkout,
 // runner setup, image scans and publishing) stays in CI.
 //
-//   pnpm ci:local                 every mirrored job, in order (node, dotnet, infra)
+//   pnpm ci:local                 every mirrored job, in order (node, dotnet, infra, security)
 //   pnpm ci:local node infra      only those jobs
 //   pnpm ci:local --list          the steps, without running them
 //
@@ -36,8 +36,6 @@ export const ciSetupSteps = ['Node version of the production images', 'pnpm from
 export const ciOnly: Record<string, string> = {
   images:
     'builds the three production images for the Trivy scan and publishes them to GHCR: run `docker compose -f infra/docker-compose.yml build` by hand to try a Dockerfile',
-  security:
-    'scans the whole git history with gitleaks and audits dependencies against online advisories: GitHub runs it on every push',
 };
 
 // Placeholder values for the VPS compose file, as in CI (there is no .env in CI, nor should there be).
@@ -137,12 +135,51 @@ export const jobs: Record<string, Job> = {
       },
     ],
   },
+  security: {
+    requires: ['pnpm', 'docker'],
+    steps: [
+      { name: 'pnpm audit (production dependencies)', run: 'pnpm audit --prod --audit-level high' },
+      {
+        name: 'dotnet list package --vulnerable --include-transitive',
+        run: [
+          'docker build --target sdk --tag blog-api-sdk apps/api',
+          'report=$(docker run --rm --volume "$PWD/apps/api:/src:ro" blog-api-sdk sh -euc \\',
+          "  'mkdir /tmp/api && tar -C /src --exclude=bin --exclude=obj --exclude=./src/Blog.Api/data -cf - . | tar -C /tmp/api -xf - &&",
+          "   cd /tmp/api && dotnet restore --verbosity quiet >&2 && dotnet list package --vulnerable --include-transitive')",
+          'echo "$report"',
+          'if echo "$report" | grep -q \'has the following vulnerable packages\'; then',
+          '  exit 1',
+          'fi',
+        ].join('\n'),
+      },
+      {
+        // The whole history of your clone: gitleaks fails on a leak and when it scanned no commit.
+        name: 'gitleaks (full history)',
+        run: [
+          'status=0',
+          'report=$(docker run --rm -v "$PWD:/repo:ro" "$GITLEAKS_IMAGE" git --no-banner --redact --verbose --exit-code 1 /repo 2>&1) || status=$?',
+          'printf \'%s\\n\' "$report"',
+          'if [ "$status" -ne 0 ]; then',
+          '  exit "$status"',
+          'fi',
+          'if ! grep -Eq \'(^|[^0-9])[1-9][0-9]* commits scanned\' <<<"$report"; then',
+          '  echo "::error::gitleaks reported no scanned commits: it did not read the git history, so no secret was checked"',
+          '  exit 1',
+          'fi',
+        ].join('\n'),
+        env: {
+          GITLEAKS_IMAGE:
+            'ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f',
+        },
+      },
+    ],
+  },
 };
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
 /** bash as GitHub runs it: Git Bash on Windows (next to git; a bare `bash` there may be WSL's), `bash` elsewhere. */
-function findBash(): string {
+export function findBash(): string {
   if (process.platform !== 'win32') return 'bash';
   const execPath = spawnSync('git', ['--exec-path'], { encoding: 'utf8' }).stdout?.trim() ?? '';
   // <Git>/<mingw64|ucrt64>/libexec/git-core → <Git>/bin/bash.exe

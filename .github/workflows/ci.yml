@@ -1,6 +1,6 @@
 # Continuous integration: the same commands that are run by hand before committing (project README, "How to
 # verify"). One job per topic, in parallel; only the images job publishes (GHCR, master only), none uses repo secrets.
-# `pnpm ci:local` (scripts/ci-local.ts) runs the steps of the node, dotnet and infra jobs on your machine, and a test
+# `pnpm ci:local` (scripts/ci-local.ts) runs the steps of the node, dotnet, infra and security jobs on your machine, and a test
 # (infra/test/ci-local.test.ts) fails if a step changes here and not there.
 name: CI
 
@@ -289,9 +289,24 @@ jobs:
           fi
 
       # The official image (MIT), pinned by digest: it scans every commit, with no token or license (gitleaks-action
-      # asks for a license depending on the account and on a push only scans the new commits).
+      # asks for a license depending on the account and on a push only scans the new commits). Started with `docker run`,
+      # never `uses: docker://`: a container action runs with HOME=/github/home, so git skips the image's safe.directory,
+      # refuses the checkout ("detected dubious ownership") and gitleaks reports "0 commits scanned", "no leaks found"
+      # and exit code 0. So the step keeps gitleaks's own exit code (1 = a leak) and also fails unless gitleaks reports at
+      # least one scanned commit. `--redact`: a finding never prints the secret in the log.
       - name: gitleaks (full history)
         if: ${{ !cancelled() }}
-        uses: docker://ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
-        with:
-          args: git --redact --verbose --no-banner /github/workspace
+        shell: bash
+        env:
+          GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+        run: |
+          status=0
+          report=$(docker run --rm -v "$PWD:/repo:ro" "$GITLEAKS_IMAGE" git --no-banner --redact --verbose --exit-code 1 /repo 2>&1) || status=$?
+          printf '%s\n' "$report"
+          if [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
+          if ! grep -Eq '(^|[^0-9])[1-9][0-9]* commits scanned' <<<"$report"; then
+            echo "::error::gitleaks reported no scanned commits: it did not read the git history, so no secret was checked"
+            exit 1
+          fi

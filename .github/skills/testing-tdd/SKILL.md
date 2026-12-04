@@ -38,9 +38,9 @@ pnpm typecheck                              # tsc / astro check: run it too, tes
 | `dotnet`   | `dotnet format whitespace --verify-no-changes` on the whole API, `dotnet build -warnaserror` + `dotnet test --no-build` inside the `dev` target of `apps/api/Dockerfile` (ffmpeg 9.1: the Ffmpeg tests run) |
 | `infra`    | `docker compose config -q` (VPS with placeholder env, local copy, dev) and `caddy validate` with the pinned Caddy                                                                                           |
 | `images`   | `docker compose build <service>` for api, builder, caddy + Trivy (CRITICAL/HIGH with a fix fails)                                                                                                           |
-| `security` | `pnpm audit --prod --audit-level high`, `dotnet list package --vulnerable --include-transitive`, gitleaks over the full history                                                                             |
+| `security` | `pnpm audit --prod --audit-level high`, `dotnet list package --vulnerable --include-transitive`, gitleaks over the full history (`docker run`; fails if it scanned no commit)                               |
 
-`pnpm ci:local` runs `node`, `dotnet` and `infra` on your machine with the same steps (`infra/test/ci-local.test.ts`
+`pnpm ci:local` runs `node`, `dotnet`, `infra` and `security` on your machine with the same steps (`infra/test/ci-local.test.ts`
 keeps it equal to `ci.yml`). The exact local commands are in `docs/README.md` "How to verify" (the API one copies the code into the container,
 so Windows bind mounts and your `bin/`/`obj/` are not involved). A test that only passes on your machine is not done.
 

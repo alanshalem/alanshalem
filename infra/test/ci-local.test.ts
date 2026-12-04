@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
@@ -14,6 +15,7 @@ interface Step {
   name?: string;
   run?: string;
   uses?: string;
+  shell?: string;
   workingDirectory?: string;
   env?: Record<string, string>;
 }
@@ -98,6 +100,7 @@ function workflowSteps(text: string): Map<string, Step[]> {
       if (key === 'name') found.name = scalar(value);
       if (key === 'run') found.run = scalar(value);
       if (key === 'uses') found.uses = scalar(value);
+      if (key === 'shell') found.shell = scalar(value);
       if (key === 'working-directory') found.workingDirectory = scalar(value);
     }
     return [found, index];
@@ -153,6 +156,7 @@ interface Local {
   jobs: Record<string, { requires: string[]; steps: Step[] }>;
   ciOnly: Record<string, string>;
   ciSetupSteps: string[];
+  findBash: () => string;
 }
 const scriptUrl = new URL('scripts/ci-local.ts', root);
 const local = async (): Promise<Local> => {
@@ -228,6 +232,71 @@ describe('CI checks the whole repo and caches what it downloads', () => {
     const text = read('.github/workflows/ci.yml');
     const checkouts = text.match(/uses: actions\/checkout@[^\n]*\n(?:\s+#.*\n)*\s+with:\n(?:\s+[\w-]+:.*\n)+/g) ?? [];
     assert.equal(checkouts.filter((checkout) => /fetch-depth: 0/.test(checkout)).length, 1, 'security only');
+  });
+
+  it('gitleaks runs with `docker run` (not `uses: docker://`) and fails unless it scanned at least one commit', async () => {
+    // A container action (`uses: docker://`) runs with HOME=/github/home: git never reads the image's safe.directory,
+    // refuses the checkout ("detected dubious ownership") and gitleaks reports "0 commits scanned", "no leaks found"
+    // and exit code 0. `docker run` keeps the image's HOME, and the step checks the count gitleaks reports.
+    assert.ok(
+      !/^\s*(?:- )?uses: docker:\/\//m.test(read('.github/workflows/ci.yml')),
+      'ci.yml starts a container with `uses: docker://`',
+    );
+    const step = ci.get('security')!.find((candidate) => candidate.name === 'gitleaks (full history)');
+    assert.ok(step, 'security: gitleaks (full history)');
+    assert.equal(step.uses, undefined);
+    assert.equal(step.shell, 'bash', 'bash -eo pipefail, as ci:local runs it');
+    assert.match(step.env?.GITLEAKS_IMAGE ?? '', /^ghcr\.io\/gitleaks\/gitleaks:v[\d.]+@sha256:[0-9a-f]{64}$/);
+    assert.match(
+      step.run ?? '',
+      /docker run --rm -v "\$PWD:\/repo:ro" "\$GITLEAKS_IMAGE" git --no-banner --redact --verbose --exit-code 1 \/repo /,
+    );
+
+    // ci:local runs the very same step.
+    const { jobs, findBash } = await local();
+    const mirrored = jobs.security?.steps.find((candidate) => candidate.name === step.name);
+    assert.ok(mirrored, 'ci:local security: gitleaks (full history)');
+    assert.deepEqual(comparable(mirrored), comparable(step));
+
+    // The step's own script, with a stub in place of docker that prints what gitleaks would print and exits with its
+    // code: the count decides, and gitleaks's own failure (1 = a leak, 125 = docker could not start it) is kept.
+    const run = (output: string, status: number) =>
+      spawnSync(
+        findBash(),
+        [
+          '--noprofile',
+          '--norc',
+          '-eo',
+          'pipefail',
+          '-c',
+          `docker() { printf '%s\\n' "$STUB_OUTPUT"; return "$STUB_STATUS"; }\n${step.run}`,
+        ],
+        {
+          encoding: 'utf8',
+          env: { ...process.env, ...step.env, STUB_OUTPUT: output, STUB_STATUS: String(status) },
+        },
+      );
+    const noCommits =
+      '::error::gitleaks reported no scanned commits: it did not read the git history, so no secret was checked\n';
+    for (const [output, status, expectedStatus, error] of [
+      [
+        "ERR [git] fatal: detected dubious ownership in repository at '/github/workspace'\nINF 0 commits scanned.\nINF no leaks found",
+        0,
+        1,
+        noCommits,
+      ],
+      ['\u001b[1m0 commits scanned.\u001b[0m\nno leaks found', 0, 1, noCommits],
+      ['INF no leaks found', 0, 1, noCommits],
+      ['\u001b[1m188 commits scanned.\u001b[0m\n\u001b[1mno leaks found\u001b[0m', 0, 0, ''],
+      ['INF 1 commits scanned.\nINF no leaks found', 0, 0, ''],
+      ['INF 188 commits scanned.\nWRN leaks found: 1', 1, 1, ''],
+      ['docker: Error response from daemon: manifest unknown', 125, 125, ''],
+    ] as const) {
+      const result = run(output, status);
+      assert.equal(result.status, expectedStatus, output);
+      assert.equal(result.stdout, `${output}\n${error}`, output);
+      assert.equal(result.stderr, '', output);
+    }
   });
 
   it('the NuGet packages of the dotnet job are cached between runs, keyed on the package versions', () => {

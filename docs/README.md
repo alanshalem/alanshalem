@@ -195,12 +195,12 @@ docker compose -f docker-compose.yml -f compose.local.yml --env-file local.env r
 
 ## How to verify
 
-One command runs the CI workflow's `node`, `dotnet` and `infra` jobs on your machine, with the same steps, commands and
+One command runs the CI workflow's `node`, `dotnet`, `infra` and `security` jobs on your machine, with the same steps, commands and
 environment (`scripts/ci-local.ts`; `infra/test/ci-local.test.ts` fails if it and `.github/workflows/ci.yml` drift
 apart):
 
 ```bash
-pnpm ci:local               # node, dotnet and infra, in order; the exit code is 1 if any job failed
+pnpm ci:local               # node, dotnet, infra and security, in order; the exit code is 1 if any job failed
 pnpm ci:local node          # one job (or several: pnpm ci:local node infra)
 pnpm ci:local --list        # the steps, without running them
 ```
@@ -208,10 +208,11 @@ pnpm ci:local --list        # the steps, without running them
 It runs each step with bash, like GitHub: Git Bash on Windows (found next to git), so it works the same from
 PowerShell. There it sets `MSYS_NO_PATHCONV=1`, without which Git Bash rewrites the Linux paths of `docker run`
 (`/src`, `$PWD/apps/api:/src:ro`) into Windows ones; set it yourself to run those commands by hand in Git Bash. The
-`dotnet` and `infra` jobs need Docker, and `infra` also needs `jq`; a job whose tools are missing fails up front,
-naming them. The `dotnet` job keeps the NuGet packages in the Docker volume `blog-ci-nuget` (CI caches them with
-`actions/cache`), never in your own NuGet folder. The `images` and `security` jobs stay in CI (image scans and publishing, the whole history and
-online advisories).
+`dotnet`, `infra` and `security` jobs need Docker, and `infra` also needs `jq`; a job whose tools are missing fails up
+front, naming them. The `dotnet` job keeps the NuGet packages in the Docker volume `blog-ci-nuget` (CI caches them with
+`actions/cache`), never in your own NuGet folder. The `security` job scans the whole history of your clone with
+gitleaks, audits the dependencies against online advisories, and stops at its first failing step (CI runs all three
+checks). The `images` job stays in CI (image scans and publishing).
 
 Formatting and lint check the whole repo (it was formatted once; `.git-blame-ignore-revs` lists those commits), so
 any unformatted file or lint error is new. The pre-commit hook already fixes the staged files.
@@ -258,7 +259,9 @@ docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:latest -no-color
 CI also builds the three production images (`docker compose build`) and scans them with Trivy (CRITICAL and HIGH with
 a published fix); on a push to `master` it publishes each scanned image to GHCR as
 `ghcr.io/alanshalem/blog-<service>:sha-<commit>` (never overwritten), the images staging and production run. It
-looks for secrets in the whole history with gitleaks and runs `dotnet list package --vulnerable --include-transitive`
+looks for secrets in the whole history with gitleaks (started with `docker run`, not `uses: docker://`, whose
+`HOME=/github/home` makes git refuse the checkout and gitleaks scan 0 commits and pass; the step fails unless gitleaks
+reports at least one scanned commit) and runs `dotnet list package --vulnerable --include-transitive`
 with the pinned SDK. Dependabot (`.github/dependabot.yml`) proposes new versions of
 pnpm, NuGet, base images and actions every week, grouped and after a 7-day cooldown; it never proposes a Node major
 (`node` image, `@types/node`: moved by hand, together) nor FluentAssertions ≥ 8, AutoMapper ≥ 15 or ImageSharp ≥ 3
