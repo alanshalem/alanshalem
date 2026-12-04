@@ -5,5 +5,7 @@ import { unescapeHtml } from './escape.ts';
  * of the content, stripping tags with a regex is safe here; it does not work for HTML from any other source.
  */
 export function plainTextOf(html: string): string {
-  return unescapeHtml(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return unescapeHtml(html.replace(/<[^>]+>/g, ' '))
+    .replace(/\s+/g, ' ')
+    .trim();
 }

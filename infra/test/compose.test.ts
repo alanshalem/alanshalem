@@ -14,7 +14,8 @@ const dokploy = exists('infra/compose.dokploy.yml') ? read('infra/compose.dokplo
 const published = ['api', 'builder', 'caddy'];
 
 /** Meaningful lines (no comments or blank lines), with their indentation. */
-const lines = (text: string): string[] => text.split('\n').filter((line) => line.trim() !== '' && !line.trim().startsWith('#'));
+const lines = (text: string): string[] =>
+  text.split('\n').filter((line) => line.trim() !== '' && !line.trim().startsWith('#'));
 const indent = (line: string): number => line.length - line.trimStart().length;
 
 /** The YAML block that starts at the `key:` line with that indentation (without the key line), as text. */
@@ -122,7 +123,10 @@ describe('docker-compose.yml (VPS)', () => {
 
   it('the builder waits for a healthy API; Caddy only for it to start (an unhealthy API does not take the site down)', () => {
     assert.match(block(service(prod, 'builder'), 'depends_on', 4), /api:\n\s+condition: service_healthy$/m);
-    assert.match(block(service(prod, 'caddy'), 'depends_on', 4), /^\s+api:\n\s+condition: service_started\n\s+required: false$/);
+    assert.match(
+      block(service(prod, 'caddy'), 'depends_on', 4),
+      /^\s+api:\n\s+condition: service_started\n\s+required: false$/,
+    );
   });
 
   it('API logs in JSON', () => {
@@ -136,7 +140,8 @@ describe('docker-compose.yml (VPS)', () => {
   });
 
   it('no SITE_NAME / SITE_TAGLINE / SITE_AUTHOR: the site reads them from the API', () => {
-    for (const text of [prod, dev, read('infra/compose.local.yml')]) assert.doesNotMatch(text, /SITE_(NAME|TAGLINE|AUTHOR)/);
+    for (const text of [prod, dev, read('infra/compose.local.yml')])
+      assert.doesNotMatch(text, /SITE_(NAME|TAGLINE|AUTHOR)/);
   });
 
   it('the init-permissions image is pinned by digest', () => {
@@ -183,7 +188,11 @@ describe('compose.dokploy.yml (behind Dokploy and its Traefik)', () => {
     for (const name of published) {
       const text = service(dokploy, name);
       assert.match(text, /^ {4}build: !reset null$/m, name);
-      assert.match(text, new RegExp(`^ {4}image: ghcr\\.io/alanshalem/blog-${name}:\\$\\{IMAGE_TAG:\\?[^}]+\\}$`, 'm'), name);
+      assert.match(
+        text,
+        new RegExp(`^ {4}image: ghcr\\.io/alanshalem/blog-${name}:\\$\\{IMAGE_TAG:\\?[^}]+\\}$`, 'm'),
+        name,
+      );
       // Dokploy never pulls by itself: compose pulls a tag it does not have yet; a tag is never repointed.
       assert.match(text, /^ {4}pull_policy: missing$/m, name);
     }
@@ -199,9 +208,15 @@ describe('compose.dokploy.yml (behind Dokploy and its Traefik)', () => {
 
   it('CI runs the real compose on the override: images with a placeholder IMAGE_TAG, and a refusal without one', () => {
     const ci = read('.github/workflows/ci.yml');
-    assert.match(ci, /IMAGE_TAG=sha-ci-placeholder docker compose -f docker-compose\.yml -f compose\.dokploy\.yml config/);
+    assert.match(
+      ci,
+      /IMAGE_TAG=sha-ci-placeholder docker compose -f docker-compose\.yml -f compose\.dokploy\.yml config/,
+    );
     // The refusal must be the one for IMAGE_TAG, not any other compose error.
-    assert.match(ci, /if errors=\$\(docker compose -f docker-compose\.yml -f compose\.dokploy\.yml config -q 2>&1\); then/);
+    assert.match(
+      ci,
+      /if errors=\$\(docker compose -f docker-compose\.yml -f compose\.dokploy\.yml config -q 2>&1\); then/,
+    );
     assert.match(ci, /grep -q 'required variable IMAGE_TAG is missing a value' <<<"\$errors"/);
   });
 
@@ -220,7 +235,7 @@ describe('compose.dokploy.yml (behind Dokploy and its Traefik)', () => {
     );
   });
 
-  it('Caddy requires the proxy secret Traefik adds (from Dokploy\'s Environment, never in git): the deploy fails without it', () => {
+  it("Caddy requires the proxy secret Traefik adds (from Dokploy's Environment, never in git): the deploy fails without it", () => {
     assert.match(block(service(dokploy, 'caddy'), 'environment', 4), /^\s+PROXY_SECRET: \$\{PROXY_SECRET:\?[^}]+\}$/m);
     // Only the Dokploy override: on a plain VPS Caddy is the edge and there is no proxy to hold a secret.
     assert.doesNotMatch(prod, /PROXY_SECRET/);
@@ -241,11 +256,17 @@ describe('compose.dokploy.yml (behind Dokploy and its Traefik)', () => {
     // --wait: the deploy fails when a container does not start or a healthcheck does not pass (a SITE_ENV typo stops
     // Caddy), instead of reporting success as soon as the containers are created.
     // No --build: the images come from GHCR, built and scanned once by CI.
-    assert.match(command, / --env-file infra\/\.env -f infra\/docker-compose\.yml -f infra\/compose\.dokploy\.yml up -d --remove-orphans --wait$/);
+    assert.match(
+      command,
+      / --env-file infra\/\.env -f infra\/docker-compose\.yml -f infra\/compose\.dokploy\.yml up -d --remove-orphans --wait$/,
+    );
     assert.doesNotMatch(command, /--build/);
     assert.ok(read('docs/README.md').includes(command), 'docs/README.md must give the same command');
     assert.ok(read('docs/vps-guide.md').includes(command), 'docs/vps-guide.md must give the same command');
-    assert.ok(read('.agents/skills/docker-and-deploy/SKILL.md').includes(command), 'the docker-and-deploy skill must give the same command');
+    assert.ok(
+      read('.agents/skills/docker-and-deploy/SKILL.md').includes(command),
+      'the docker-and-deploy skill must give the same command',
+    );
     // The deploy workflow writes the same command into the service on every deploy, with the App Name it reads.
     assert.ok(
       read('.github/workflows/deploy.yml').includes(command.replace('<appName>', '$app_name')),
@@ -352,7 +373,11 @@ describe('Dockerfiles', () => {
 });
 
 describe('package.json', () => {
-  const pkg = JSON.parse(read('package.json')) as { packageManager: string; engines: { node: string }; scripts: Record<string, string> };
+  const pkg = JSON.parse(read('package.json')) as {
+    packageManager: string;
+    engines: { node: string };
+    scripts: Record<string, string>;
+  };
 
   it('pnpm ≥ 10.34.5 (earlier versions have CVEs) and Node ≥ 26 (the Active LTS; runs .ts without compiling)', () => {
     const [, major, minor, patch] = /^pnpm@(\d+)\.(\d+)\.(\d+)$/.exec(pkg.packageManager)!.map(Number);

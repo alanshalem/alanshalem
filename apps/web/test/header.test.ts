@@ -17,12 +17,18 @@ const at = (needle: string): number => {
 
 describe('header: the HTML goes in the order it is seen (WCAG 2.4.3)', () => {
   it('brand, desktop links, ES|EN, ☰ and its panel', () => {
-    const order = ['class="brand"', 'site-nav--bar', 'class="lang-switch"', 'class="nav-toggle"', 'id="site-nav"'].map(at);
-    assert.deepEqual([...order].sort((a, b) => a - b), order);
+    const order = ['class="brand"', 'site-nav--bar', 'class="lang-switch"', 'class="nav-toggle"', 'id="site-nav"'].map(
+      at,
+    );
+    assert.deepEqual(
+      [...order].sort((a, b) => a - b),
+      order,
+    );
   });
 
   it('the panel comes right after the ☰ (the CSS shows it with `.nav-toggle[aria-expanded="true"] + .site-nav`)', () => {
-    assert.match(markup, /aria-controls="site-nav"[^>]*>☰<\/button>\s*<nav id="site-nav"/);
+    // Whitespace around the ☰ inside the button is allowed (the formatter puts it on its own line).
+    assert.match(markup, /aria-controls="site-nav"[^>]*>\s*☰\s*<\/button>\s*<nav id="site-nav"/);
   });
 
   it('the two places of the menu come from the same list (no copied links)', () => {

@@ -204,7 +204,8 @@ export function createDiagramRenderer(load: LoadMermaid, readToken: ReadToken): 
   let mermaid: Promise<MermaidApi> | null = null;
 
   const figuresIn = (root: ParentNode): HTMLElement[] => [...root.querySelectorAll<HTMLElement>('figure.diagram')];
-  const pending = (root: ParentNode): HTMLElement[] => figuresIn(root).filter((figure) => figure.dataset.diagram === undefined);
+  const pending = (root: ParentNode): HTMLElement[] =>
+    figuresIn(root).filter((figure) => figure.dataset.diagram === undefined);
 
   const applyCached = (root: ParentNode): number => {
     let waiting = 0;

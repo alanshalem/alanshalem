@@ -1,0 +1,5 @@
+# Formatting-only commits: `git blame` skips them (GitHub reads this file on its own; locally run
+# `git config blame.ignoreRevsFile .git-blame-ignore-revs` once). One full commit hash per line, with its summary above.
+#
+# The one-time reformat (Prettier 3.10.2 + dotnet format) lands as a single squash commit; its hash is added here
+# right after it merges.

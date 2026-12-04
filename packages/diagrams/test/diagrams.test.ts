@@ -64,7 +64,9 @@ describe('mermaidConfig', () => {
   });
 
   it('every theme variable comes from its design-system token, trimmed; the font is the UI one', () => {
-    const expected = Object.fromEntries(Object.entries(DIAGRAM_THEME_TOKENS).map(([variable, token]) => [variable, `value of ${token}`]));
+    const expected = Object.fromEntries(
+      Object.entries(DIAGRAM_THEME_TOKENS).map(([variable, token]) => [variable, `value of ${token}`]),
+    );
     assert.deepEqual(config.themeVariables, expected);
     assert.equal(config.fontFamily, 'value of --font-ui');
   });
@@ -79,7 +81,12 @@ describe('mermaidConfig', () => {
 describe('diagramLabel: the accessible name of a drawn diagram', () => {
   it("the user's labels in order, whitespace normalized, without repeats or empty ones", () => {
     assert.equal(
-      diagramLabel(['1. Finanzas  (Reglas, costos y datos)', ' ', '5. Práctica Quant\n(Investigación y ejecución)', '1. Finanzas (Reglas, costos y datos)']),
+      diagramLabel([
+        '1. Finanzas  (Reglas, costos y datos)',
+        ' ',
+        '5. Práctica Quant\n(Investigación y ejecución)',
+        '1. Finanzas (Reglas, costos y datos)',
+      ]),
       '1. Finanzas (Reglas, costos y datos); 5. Práctica Quant (Investigación y ejecución)',
     );
     assert.equal(diagramLabel([]), '');
@@ -91,7 +98,9 @@ describe('the pinned Mermaid and its self-hosted bundle', () => {
   after(() => rmSync(scratch, { recursive: true, force: true }));
 
   it('package.json pins exactly MERMAID_VERSION, which is the installed one and is in the bundle URL', () => {
-    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { dependencies: Record<string, string> };
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+      dependencies: Record<string, string>;
+    };
     assert.equal(pkg.dependencies.mermaid, MERMAID_VERSION);
     assert.equal(installedMermaidVersion(), MERMAID_VERSION);
     assert.equal(MERMAID_SCRIPT_URL, `/scripts/mermaid-${MERMAID_VERSION}/mermaid.esm.min.mjs`);

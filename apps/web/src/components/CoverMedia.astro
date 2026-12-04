@@ -18,18 +18,16 @@ const size = { lead: [1600, 900], card: [1600, 1000], tile: [1200, 1000], hero: 
 ---
 
 <div class={`media media--${ratio}`}>
-  {
-    cover.kind === 'image' ? (
-      <ResponsiveImage
-        src={cover.src}
-        alt={decorative ? '' : cover.alt}
-        context={ratio}
-        priority={eager}
-        width={size[0]}
-        height={size[1]}
-      />
-    ) : (
-      <Fragment set:html={cover.svg} />
-    )
-  }
+  {cover.kind === 'image' ? (
+    <ResponsiveImage
+      src={cover.src}
+      alt={decorative ? '' : cover.alt}
+      context={ratio}
+      priority={eager}
+      width={size[0]}
+      height={size[1]}
+    />
+  ) : (
+    <Fragment set:html={cover.svg} />
+  )}
 </div>

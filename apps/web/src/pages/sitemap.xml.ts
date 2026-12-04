@@ -16,7 +16,11 @@ export const GET: APIRoute = async () => {
       { path: paths.home(lang), lastmod, alternates: alternatesFor(paths.home) },
       { path: paths.posts(lang), lastmod, alternates: alternatesFor(paths.posts) },
       { path: paths.tags(lang), alternates: alternatesFor(paths.tags) },
-      ...own.map((post) => ({ path: postPath(post), lastmod: post.updatedAt, alternates: groups.get(post.translationGroupId) })),
+      ...own.map((post) => ({
+        path: postPath(post),
+        lastmod: post.updatedAt,
+        alternates: groups.get(post.translationGroupId),
+      })),
       ...tagsOf(own).map(({ tag }) => ({ path: paths.tag(lang, tag.slug) })),
     ];
   });

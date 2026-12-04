@@ -11,7 +11,10 @@ const DIAGRAM_DELAY_MS = 400;
  * detached one and give Mermaid empty theme variables.
  */
 export const previewTokenReader =
-  (previewRef: RefObject<HTMLElement | null>, computedStyle: (element: Element) => CSSStyleDeclaration = getComputedStyle): ReadToken =>
+  (
+    previewRef: RefObject<HTMLElement | null>,
+    computedStyle: (element: Element) => CSSStyleDeclaration = getComputedStyle,
+  ): ReadToken =>
   (name) => {
     const preview = previewRef.current;
     return preview ? computedStyle(preview).getPropertyValue(name) : '';

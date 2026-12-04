@@ -6,7 +6,13 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import { buildAndActivate } from '../src/build.ts';
 import { loadConfig } from '../src/config.ts';
 import { buildOnStartup } from '../src/startup.ts';
-import { activateRelease, createReleaseDir, pruneReleases, readReleaseStamp, writeReleaseStamp } from '../src/releases.ts';
+import {
+  activateRelease,
+  createReleaseDir,
+  pruneReleases,
+  readReleaseStamp,
+  writeReleaseStamp,
+} from '../src/releases.ts';
 import { resolveBuilderVersion, sourceHash } from '../src/version.ts';
 
 /*
@@ -101,7 +107,9 @@ describe('release stamps', () => {
 
 describe('a build stamps its release', () => {
   // A fake `astro build` (a shell script) run through `nice`, as in the image: Linux only, like the container.
-  const linuxOnly = { skip: process.platform === 'win32' ? 'runs `nice` and a shell script, as the Linux image does' : false };
+  const linuxOnly = {
+    skip: process.platform === 'win32' ? 'runs `nice` and a shell script, as the Linux image does' : false,
+  };
 
   const fakeWeb = async (script: string): Promise<string> => {
     const web = join(dir, 'web');
@@ -111,7 +119,13 @@ describe('a build stamps its release', () => {
     return web;
   };
   const configFor = (web: string) =>
-    loadConfig({ BUILDER_TOKEN: 'a'.repeat(40), SITE_DIR: join(dir, 'site'), WEB_DIR: web, API_URL: 'http://api', SITE_URL: 'https://x.com' });
+    loadConfig({
+      BUILDER_TOKEN: 'a'.repeat(40),
+      SITE_DIR: join(dir, 'site'),
+      WEB_DIR: web,
+      API_URL: 'http://api',
+      SITE_URL: 'https://x.com',
+    });
 
   it('a successful build records the builder version of the release it publishes', linuxOnly, async () => {
     const config = configFor(await fakeWeb('echo "<h1>hola</h1>" > "$OUT_DIR/index.html"'));
@@ -131,44 +145,58 @@ describe('a build stamps its release', () => {
     await assert.rejects(readdir(join(config.siteDir, 'stamps')), { code: 'ENOENT' });
   });
 
-  it('a pruning failure after activation logs the error and never deletes the now-live release', linuxOnly, async () => {
-    const config = { ...configFor(await fakeWeb('echo "<h1>live</h1>" > "$OUT_DIR/index.html"')), keepReleases: 1 };
-    const oldRelease = await createReleaseDir(config.siteDir, new Date('2020-01-01T00:00:00Z'));
-    await writeFile(join(oldRelease, 'locked.txt'), 'x');
-    // Removing a file inside oldRelease requires write+execute permission on oldRelease: 0o555 makes pruning it fail with EACCES.
-    await chmod(oldRelease, 0o555);
-    const warnings: string[] = [];
+  it(
+    'a pruning failure after activation logs the error and never deletes the now-live release',
+    linuxOnly,
+    async () => {
+      const config = { ...configFor(await fakeWeb('echo "<h1>live</h1>" > "$OUT_DIR/index.html"')), keepReleases: 1 };
+      const oldRelease = await createReleaseDir(config.siteDir, new Date('2020-01-01T00:00:00Z'));
+      await writeFile(join(oldRelease, 'locked.txt'), 'x');
+      // Removing a file inside oldRelease requires write+execute permission on oldRelease: 0o555 makes pruning it fail with EACCES.
+      await chmod(oldRelease, 0o555);
+      const warnings: string[] = [];
 
-    try {
-      const result = await buildAndActivate(config, 'sha-live', (line) => warnings.push(line));
+      try {
+        const result = await buildAndActivate(config, 'sha-live', (line) => warnings.push(line));
 
-      assert.equal(await readFile(join(config.siteDir, 'current', 'index.html'), 'utf8'), '<h1>live</h1>\n');
-      assert.equal(await readReleaseStamp(config.siteDir, result.release), 'sha-live');
-      assert.equal(warnings.length, 1);
-      assert.match(warnings[0]!, /prune/i);
-    } finally {
-      await chmod(oldRelease, 0o755);
-    }
-  });
+        assert.equal(await readFile(join(config.siteDir, 'current', 'index.html'), 'utf8'), '<h1>live</h1>\n');
+        assert.equal(await readReleaseStamp(config.siteDir, result.release), 'sha-live');
+        assert.equal(warnings.length, 1);
+        assert.match(warnings[0]!, /prune/i);
+      } finally {
+        await chmod(oldRelease, 0o755);
+      }
+    },
+  );
 });
 
 describe('build on startup', () => {
-  it('without a published site it builds, retrying until one succeeds (the first-build retry)', needsSymlinks, async () => {
-    const logs: string[] = [];
-    const fake = fakeQueue([false, true]);
+  it(
+    'without a published site it builds, retrying until one succeeds (the first-build retry)',
+    needsSymlinks,
+    async () => {
+      const logs: string[] = [];
+      const fake = fakeQueue([false, true]);
 
-    const outcome = await buildOnStartup(dir, 'v2', fake.queue, fake.succeeded, { ...noWait, log: (line) => logs.push(line) });
+      const outcome = await buildOnStartup(dir, 'v2', fake.queue, fake.succeeded, {
+        ...noWait,
+        log: (line) => logs.push(line),
+      });
 
-    assert.equal(outcome, 'built');
-    assert.deepEqual(fake.requests, [1, 2]);
-    assert.match(logs[0] ?? '', /no site published yet/);
-  });
+      assert.equal(outcome, 'built');
+      assert.deepEqual(fake.requests, [1, 2]);
+      assert.match(logs[0] ?? '', /no site published yet/);
+    },
+  );
 
   it('the published release of this same version is left alone', needsSymlinks, async () => {
     await publish('v2');
     const fake = fakeQueue([true]);
 
-    assert.equal(await buildOnStartup(dir, 'v2', fake.queue, fake.succeeded, { ...noWait, log: () => undefined }), 'upToDate');
+    assert.equal(
+      await buildOnStartup(dir, 'v2', fake.queue, fake.succeeded, { ...noWait, log: () => undefined }),
+      'upToDate',
+    );
     assert.deepEqual(fake.requests, []);
   });
 
@@ -177,7 +205,10 @@ describe('build on startup', () => {
     const logs: string[] = [];
     const fake = fakeQueue([true]);
 
-    const outcome = await buildOnStartup(dir, 'v2', fake.queue, fake.succeeded, { ...noWait, log: (line) => logs.push(line) });
+    const outcome = await buildOnStartup(dir, 'v2', fake.queue, fake.succeeded, {
+      ...noWait,
+      log: (line) => logs.push(line),
+    });
 
     assert.equal(outcome, 'built');
     assert.deepEqual(fake.requests, [1]);
@@ -189,7 +220,10 @@ describe('build on startup', () => {
     const logs: string[] = [];
     const fake = fakeQueue([true]);
 
-    assert.equal(await buildOnStartup(dir, 'v2', fake.queue, fake.succeeded, { ...noWait, log: (line) => logs.push(line) }), 'built');
+    assert.equal(
+      await buildOnStartup(dir, 'v2', fake.queue, fake.succeeded, { ...noWait, log: (line) => logs.push(line) }),
+      'built',
+    );
     assert.deepEqual(fake.requests, [1]);
     assert.equal(logs[0], 'the published site was built by builder (unknown) and this is v2: rebuilding it');
   });
@@ -199,7 +233,10 @@ describe('build on startup', () => {
     const logs: string[] = [];
     const fake = fakeQueue([false, false, false, true]);
 
-    const outcome = await buildOnStartup(dir, 'v2', fake.queue, fake.succeeded, { ...noWait, log: (line) => logs.push(line) });
+    const outcome = await buildOnStartup(dir, 'v2', fake.queue, fake.succeeded, {
+      ...noWait,
+      log: (line) => logs.push(line),
+    });
 
     assert.equal(outcome, 'failed');
     assert.deepEqual(fake.requests, [1, 2, 3]);

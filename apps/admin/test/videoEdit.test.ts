@@ -130,8 +130,14 @@ describe('moveTrimStart / moveTrimEnd: the other handle follows to keep 1 ≤ se
   });
 
   it('Home/End (±Infinity) take the handle to its limit', () => {
-    assert.deepEqual(moveTrimStart(edit({ trimStart: 4, trimEnd: 10 }), Number.NEGATIVE_INFINITY, 20), edit({ trimEnd: 10 }));
-    assert.deepEqual(moveTrimEnd(edit({ trimStart: 4, trimEnd: 10 }), Number.POSITIVE_INFINITY, 20), edit({ trimStart: 5, trimEnd: 20 }));
+    assert.deepEqual(
+      moveTrimStart(edit({ trimStart: 4, trimEnd: 10 }), Number.NEGATIVE_INFINITY, 20),
+      edit({ trimEnd: 10 }),
+    );
+    assert.deepEqual(
+      moveTrimEnd(edit({ trimStart: 4, trimEnd: 10 }), Number.POSITIVE_INFINITY, 20),
+      edit({ trimStart: 5, trimEnd: 20 }),
+    );
   });
 
   it('no floating point errors when adding tenths', () => {
@@ -142,7 +148,10 @@ describe('moveTrimStart / moveTrimEnd: the other handle follows to keep 1 ≤ se
   });
 
   it('keeps the chosen fade', () => {
-    assert.deepEqual(moveTrimEnd(edit({ fade: 'black', fadeSeconds: 2 }), 8, 20), edit({ fade: 'black', fadeSeconds: 2, trimEnd: 8 }));
+    assert.deepEqual(
+      moveTrimEnd(edit({ fade: 'black', fadeSeconds: 2 }), 8, 20),
+      edit({ fade: 'black', fadeSeconds: 2, trimEnd: 8 }),
+    );
   });
 });
 
@@ -177,12 +186,21 @@ describe('validateEdit: mirror of the API validation', () => {
 
   it('segment shorter than 1 s or longer than 15 s', () => {
     assert.equal(validateEdit(edit({ trimStart: 3, trimEnd: 3.5 }), 20, es), 'El tramo dura 0,5 s: el mínimo es 1 s.');
-    assert.equal(validateEdit(edit({ trimStart: 0, trimEnd: 15.5 }), 20, es), 'El tramo dura 15,5 s: el máximo es 15 s.');
+    assert.equal(
+      validateEdit(edit({ trimStart: 0, trimEnd: 15.5 }), 20, es),
+      'El tramo dura 15,5 s: el máximo es 15 s.',
+    );
   });
 
   it('outside the video', () => {
-    assert.equal(validateEdit(edit({ trimStart: 5, trimEnd: 17 }), 16.1, es), 'El tramo tiene que estar dentro del video (0 a 16,1 s).');
-    assert.equal(validateEdit(edit({ trimStart: -1, trimEnd: 5 }), 16.1, es), 'El tramo tiene que estar dentro del video (0 a 16,1 s).');
+    assert.equal(
+      validateEdit(edit({ trimStart: 5, trimEnd: 17 }), 16.1, es),
+      'El tramo tiene que estar dentro del video (0 a 16,1 s).',
+    );
+    assert.equal(
+      validateEdit(edit({ trimStart: -1, trimEnd: 5 }), 16.1, es),
+      'El tramo tiene que estar dentro del video (0 a 16,1 s).',
+    );
   });
 
   it('fade longer than half the segment: explains why, per kind', () => {
@@ -200,7 +218,10 @@ describe('validateEdit: mirror of the API validation', () => {
 
   it('in English, with a decimal point', () => {
     assert.equal(checkVideoDuration(0.6, en), 'It’s only 0.6 s long: the minimum is 1 s.');
-    assert.equal(validateEdit(edit({ trimStart: 0, trimEnd: 15.5 }), 20, en), 'The clip is 15.5 s long: the maximum is 15 s.');
+    assert.equal(
+      validateEdit(edit({ trimStart: 0, trimEnd: 15.5 }), 20, en),
+      'The clip is 15.5 s long: the maximum is 15 s.',
+    );
     assert.equal(
       validateEdit(edit({ trimStart: 0, trimEnd: 3.2, fade: 'black', fadeSeconds: 2 }), 20, en),
       'A 2 s fade needs a clip of at least 4 s: it fades in from black over 2 s and out to black over 2 s. ' +
@@ -280,7 +301,10 @@ describe('formatting and parsing seconds', () => {
 
   it('editSummary: the chip of a saved video', () => {
     assert.equal(editSummary(edit({ trimStart: 2, trimEnd: 15 }), es), '0:02–0:15 · Loop perfecto 1 s');
-    assert.equal(editSummary(edit({ trimStart: 0, trimEnd: 8.5, fade: 'black', fadeSeconds: 0.5 }), es), '0:00–0:08,5 · Desde y hacia negro 0,5 s');
+    assert.equal(
+      editSummary(edit({ trimStart: 0, trimEnd: 8.5, fade: 'black', fadeSeconds: 0.5 }), es),
+      '0:00–0:08,5 · Desde y hacia negro 0,5 s',
+    );
     assert.equal(editSummary(edit({ fade: 'none', fadeSeconds: 2 }), es), '0:00–0:10 · Sin fundido');
     assert.equal(
       editSummary(edit({ trimStart: 0, trimEnd: 8.5, fade: 'black', fadeSeconds: 0.5 }), en),
@@ -297,7 +321,10 @@ describe('formatting and parsing seconds', () => {
       fadeExplanation(edit({ fade: 'black', fadeSeconds: 0.5 }), es),
       'Desde y hacia negro (0,5 s). Aparece desde negro al empezar y se va a negro al terminar.',
     );
-    assert.equal(fadeExplanation(edit({ fade: 'none' }), es), 'Sin fundido. Corte directo: al terminar vuelve a empezar tal cual.');
+    assert.equal(
+      fadeExplanation(edit({ fade: 'none' }), es),
+      'Sin fundido. Corte directo: al terminar vuelve a empezar tal cual.',
+    );
     assert.equal(
       fadeExplanation(edit({ fade: 'loop', fadeSeconds: 2 }), en),
       'Seamless loop (2 s). The end blends into the start: it loops without a jump.',

@@ -41,13 +41,21 @@ interface ProfilePage {
     repositories: {
       totalCount: number;
       pageInfo: { hasNextPage: boolean; endCursor: string | null };
-      nodes: Array<{ stargazerCount: number; forkCount: number; languages: { edges: Array<{ size: number; node: { name: string } }> } }>;
+      nodes: Array<{
+        stargazerCount: number;
+        forkCount: number;
+        languages: { edges: Array<{ size: number; node: { name: string } }> };
+      }>;
     };
   };
 }
 
 interface CalendarPage {
-  user: { contributionsCollection: { contributionCalendar: { weeks: Array<{ contributionDays: Array<{ date: string; contributionCount: number }> }> } } };
+  user: {
+    contributionsCollection: {
+      contributionCalendar: { weeks: Array<{ contributionDays: Array<{ date: string; contributionCount: number }> }> };
+    };
+  };
 }
 
 export interface FetchOptions {
@@ -57,18 +65,30 @@ export interface FetchOptions {
   now?: Date;
 }
 
-export async function fetchProfile(login: string, { token, fetch: request = fetch, now = new Date() }: FetchOptions): Promise<ProfileData> {
+export async function fetchProfile(
+  login: string,
+  { token, fetch: request = fetch, now = new Date() }: FetchOptions,
+): Promise<ProfileData> {
   if (!token) throw new Error('GITHUB_TOKEN is required to read the GitHub GraphQL API (or pass --fixture <file>).');
 
   async function graphql<T>(query: string, variables: Record<string, unknown>): Promise<T> {
     const response = await request(ENDPOINT, {
       method: 'POST',
-      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', 'user-agent': 'alanshalem-profile' },
+      headers: {
+        authorization: `Bearer ${token}`,
+        'content-type': 'application/json',
+        'user-agent': 'alanshalem-profile',
+      },
       body: JSON.stringify({ query, variables }),
     });
-    const body = (await response.json().catch(() => ({}))) as { data?: T; errors?: Array<{ message: string }>; message?: string };
+    const body = (await response.json().catch(() => ({}))) as {
+      data?: T;
+      errors?: Array<{ message: string }>;
+      message?: string;
+    };
     if (!response.ok) throw new Error(`GitHub API ${response.status}: ${body.message ?? response.statusText}`);
-    if (body.errors?.length || !body.data) throw new Error(`GitHub API: ${body.errors?.map((e) => e.message).join('; ') ?? 'empty response'}`);
+    if (body.errors?.length || !body.data)
+      throw new Error(`GitHub API: ${body.errors?.map((e) => e.message).join('; ') ?? 'empty response'}`);
     return body.data;
   }
 
@@ -92,7 +112,11 @@ export async function fetchProfile(login: string, { token, fetch: request = fetc
   for (let year = created.getUTCFullYear(); year <= now.getUTCFullYear(); year++) {
     const from = new Date(Math.max(created.getTime(), Date.UTC(year, 0, 1)));
     const to = new Date(Math.min(now.getTime(), Date.UTC(year + 1, 0, 1) - 1));
-    const calendar = await graphql<CalendarPage>(CALENDAR_QUERY, { login, from: from.toISOString(), to: to.toISOString() });
+    const calendar = await graphql<CalendarPage>(CALENDAR_QUERY, {
+      login,
+      from: from.toISOString(),
+      to: to.toISOString(),
+    });
     for (const week of calendar.user.contributionsCollection.contributionCalendar.weeks) {
       for (const { date, contributionCount } of week.contributionDays) {
         if (contributionCount > 0) contributions[date] = contributionCount;

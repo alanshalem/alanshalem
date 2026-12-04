@@ -44,7 +44,10 @@ describe('topLanguages', () => {
   });
 
   it('no "Other" when all of them fit, and empty without bytes', () => {
-    assert.deepEqual(topLanguages({ Rust: 1, C: 3 }, 6), [{ name: 'C', share: 0.75 }, { name: 'Rust', share: 0.25 }]);
+    assert.deepEqual(topLanguages({ Rust: 1, C: 3 }, 6), [
+      { name: 'C', share: 0.75 },
+      { name: 'Rust', share: 0.25 },
+    ]);
     assert.deepEqual(topLanguages({}, 6), []);
   });
 });
@@ -67,7 +70,10 @@ describe('rank', () => {
   });
 
   it('every trophy has 6 strictly increasing thresholds starting at 1', () => {
-    assert.deepEqual(TROPHIES.map((t) => t.key), ['stars', 'commits', 'pullRequests', 'issues', 'repos', 'followers', 'years']);
+    assert.deepEqual(
+      TROPHIES.map((t) => t.key),
+      ['stars', 'commits', 'pullRequests', 'issues', 'repos', 'followers', 'years'],
+    );
     for (const trophy of TROPHIES) {
       assert.equal(trophy.thresholds.length, 6, trophy.key);
       assert.equal(trophy.thresholds[0], 1, trophy.key);

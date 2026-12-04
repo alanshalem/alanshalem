@@ -9,6 +9,12 @@
       "options": {
         "singleQuote": false
       }
+    },
+    {
+      "files": "*.md",
+      "options": {
+        "embeddedLanguageFormatting": "off"
+      }
     }
   ]
 }

@@ -22,7 +22,13 @@ const BOXES = {
 } as const;
 type Box = keyof typeof BOXES;
 const ARROWS: ReadonlyArray<[Box, Box]> = [
-  ['visitor', 'caddy'], ['caddy', 'site'], ['caddy', 'api'], ['admin', 'api'], ['api', 'builder'], ['builder', 'site'], ['api', 'db'],
+  ['visitor', 'caddy'],
+  ['caddy', 'site'],
+  ['caddy', 'api'],
+  ['admin', 'api'],
+  ['api', 'builder'],
+  ['builder', 'site'],
+  ['api', 'db'],
 ];
 const CAPTION = 'Visitors only get pre-built HTML; publishing a post rebuilds the site and swaps it atomically.';
 
@@ -44,16 +50,18 @@ function arrow([from, to]: [Box, Box]): string {
 
 function diagram(t: Typesetter): { svg: string; bottom: number } {
   const boxes = Object.values(BOXES)
-    .map(([col, row, name]) =>
-      box(boxX(col), boxY(row), BOX.width, BOX.height) +
-      t.text(name, boxX(col) + BOX.width / 2, boxY(row) + 19.5, text.body, 'middle'),
+    .map(
+      ([col, row, name]) =>
+        box(boxX(col), boxY(row), BOX.width, BOX.height) +
+        t.text(name, boxX(col) + BOX.width / 2, boxY(row) + 19.5, text.body, 'middle'),
     )
     .join('');
   const captionTop = boxY(2) + BOX.height + 26;
   const lines = wrap(CAPTION, text.meta, 3 * BOX.width + 2 * BOX.gapX);
   const caption = lines.map((line, i) => t.text(line, DIAGRAM_LEFT, captionTop + i * LINE.caption, text.meta)).join('');
   return {
-    svg: t.text('How it works', DIAGRAM_LEFT, DIAGRAM_TOP - 16, text.label) + ARROWS.map(arrow).join('') + boxes + caption,
+    svg:
+      t.text('How it works', DIAGRAM_LEFT, DIAGRAM_TOP - 16, text.label) + ARROWS.map(arrow).join('') + boxes + caption,
     bottom: captionTop + (lines.length - 1) * LINE.caption,
   };
 }

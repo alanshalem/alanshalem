@@ -18,11 +18,22 @@ function block(start: string): string {
   throw new Error(`unbalanced braces in ${start}`);
 }
 const directives = (text: string): string[] =>
-  text.split('\n').map((line) => line.trim()).filter((line) => line !== '' && !line.startsWith('#'));
+  text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line !== '' && !line.startsWith('#'));
 
 describe('Caddyfile (production)', () => {
   it('the global options go first: the ACME email (optional), the forwarding proxies Caddy trusts (none by default) and the proxy gate before every route', () => {
-    assert.deepEqual(directives(caddy).slice(0, 7), ['{', '{$CADDY_ACME_EMAIL}', 'servers {', '{$CADDY_TRUSTED_PROXIES}', '}', 'order error before handle', '}']);
+    assert.deepEqual(directives(caddy).slice(0, 7), [
+      '{',
+      '{$CADDY_ACME_EMAIL}',
+      'servers {',
+      '{$CADDY_TRUSTED_PROXIES}',
+      '}',
+      'order error before handle',
+      '}',
+    ]);
     // Strict parsing skips trusted (private) addresses: a visitor Traefik sees as Docker's gateway became Traefik's IP
     // (seen end to end).
     assert.doesNotMatch(caddy, /^\s*trusted_proxies_strict/m);
@@ -46,7 +57,15 @@ describe('Caddyfile (production)', () => {
 
   it('the proxy secret goes no further than Caddy: not to the API and not to the access log', () => {
     assert.ok(directives(block('reverse_proxy api:8080 {')).includes('header_up -X-Proxy-Secret'));
-    assert.deepEqual(directives(block('log {')), ['log {', 'output stdout', 'format filter {', 'wrap json', 'request>headers>X-Proxy-Secret delete', '}', '}']);
+    assert.deepEqual(directives(block('log {')), [
+      'log {',
+      'output stdout',
+      'format filter {',
+      'wrap json',
+      'request>headers>X-Proxy-Secret delete',
+      '}',
+      '}',
+    ]);
   });
 
   it('SITE_ENV is production or staging: any other value has no snippet to import and Caddy refuses to start', () => {
@@ -60,7 +79,10 @@ describe('Caddyfile (production)', () => {
   it('staging (SITE_ENV=staging): every response, errors included, says noindex, nofollow', () => {
     // Defined once, in the site block: handle_errors sees it, and a definition inside the snippet (imported twice)
     // makes Caddy reject the file.
-    assert.match(caddy, /^\{\$SITE_ADDRESS:localhost\} \{\n\timport security\n(\t#.*\n)*\t@staging expression \{env\.SITE_ENV\} == "staging"$/m);
+    assert.match(
+      caddy,
+      /^\{\$SITE_ADDRESS:localhost\} \{\n\timport security\n(\t#.*\n)*\t@staging expression \{env\.SITE_ENV\} == "staging"$/m,
+    );
     assert.equal(caddy.match(/^\s*@staging expression/gm)?.length, 1);
     // Deferred (>) so it replaces the admin's own X-Robots-Tag "noindex" instead of losing to it.
     assert.ok(directives(block('(security) {')).includes('header @staging >X-Robots-Tag "noindex, nofollow"'));
@@ -88,7 +110,9 @@ describe('Caddyfile (production)', () => {
   });
 
   it('/media can be embedded from another origin: the RSS feed carries the images and web readers load them', () => {
-    assert.ok(directives(block('handle_path /media/* {')).includes('header Cross-Origin-Resource-Policy "cross-origin"'));
+    assert.ok(
+      directives(block('handle_path /media/* {')).includes('header Cross-Origin-Resource-Policy "cross-origin"'),
+    );
   });
 
   it('the admin panel is not indexed', () => {
@@ -97,7 +121,11 @@ describe('Caddyfile (production)', () => {
 
   it('CI and the README run the Caddyfile for real (infra/test/caddy-runtime.sh), not only these text checks', () => {
     for (const path of ['../../.github/workflows/ci.yml', '../../docs/README.md']) {
-      assert.match(readFileSync(new URL(path, import.meta.url), 'utf8'), /^\s*(run: )?sh infra\/test\/caddy-runtime\.sh$/m, path);
+      assert.match(
+        readFileSync(new URL(path, import.meta.url), 'utf8'),
+        /^\s*(run: )?sh infra\/test\/caddy-runtime\.sh$/m,
+        path,
+      );
     }
   });
 

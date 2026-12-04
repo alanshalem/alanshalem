@@ -12,11 +12,27 @@ const LEFT = 40;
  * decoration, not data, and that way the SVG does not change between runs.
  */
 const NODES: ReadonlyArray<[x: number, y: number, r: number, tone: number]> = [
-  [628, 64, 4, 0], [700, 44, 3, 1], [770, 78, 5, 2], [664, 122, 6, 1], [742, 140, 3.5, 0],
-  [610, 176, 3, 2], [700, 190, 4.5, 0], [790, 186, 3, 1],
+  [628, 64, 4, 0],
+  [700, 44, 3, 1],
+  [770, 78, 5, 2],
+  [664, 122, 6, 1],
+  [742, 140, 3.5, 0],
+  [610, 176, 3, 2],
+  [700, 190, 4.5, 0],
+  [790, 186, 3, 1],
 ];
 const EDGES: ReadonlyArray<[number, number]> = [
-  [0, 1], [1, 2], [0, 3], [1, 3], [2, 4], [3, 4], [3, 5], [3, 6], [4, 6], [4, 7], [5, 6],
+  [0, 1],
+  [1, 2],
+  [0, 3],
+  [1, 3],
+  [2, 4],
+  [3, 4],
+  [3, 5],
+  [3, 6],
+  [4, 6],
+  [4, 7],
+  [5, 6],
 ];
 
 // Staggered entry: each line rises and fades in; the rule draws itself; the nodes appear last. All of it takes < 2 s.
@@ -34,7 +50,9 @@ export function renderHeader(): string {
   const t = createTypesetter();
   const { width } = layout;
   const lines = EDGES.map(([a, b]) => `M${NODES[a]![0]} ${NODES[a]![1]}L${NODES[b]![0]} ${NODES[b]![1]}`).join('');
-  const nodes = NODES.map(([x, y, r, tone]) => `<circle cx="${x}" cy="${y}" r="${num(r)}" fill="${color.dataviz[tone]}"/>`).join('');
+  const nodes = NODES.map(
+    ([x, y, r, tone]) => `<circle cx="${x}" cy="${y}" r="${num(r)}" fill="${color.dataviz[tone]}"/>`,
+  ).join('');
 
   const body = [
     frame(width, HEIGHT, color.page),

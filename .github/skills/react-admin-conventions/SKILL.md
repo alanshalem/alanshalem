@@ -13,11 +13,11 @@ description: "Conventions of the React 19 + Vite admin in apps/admin, where src/
 
 ## Three kinds of modules
 
-| Kind | Naming | May import | Tested by |
-|---|---|---|---|
-| Pure rules | `heroSize.ts`, `lint.ts`, `commands.ts`, `schedule.ts`, `versions.ts`, `postForm.ts` | other pure modules, `i18n.ts` types | `test/*.test.ts` with node --test |
-| Hooks | `useHeroImages.ts`, `useAutosave.ts`, `useUnsavedGuard.ts` | React, `api/client.ts`, pure modules | through their pure parts |
-| Components | `HeroGallery.tsx`, `Banner.tsx`, `PageHead.tsx` | hooks, pure modules, `useUiLanguage` | — (keep them dumb) |
+| Kind       | Naming                                                                               | May import                           | Tested by                         |
+| ---------- | ------------------------------------------------------------------------------------ | ------------------------------------ | --------------------------------- |
+| Pure rules | `heroSize.ts`, `lint.ts`, `commands.ts`, `schedule.ts`, `versions.ts`, `postForm.ts` | other pure modules, `i18n.ts` types  | `test/*.test.ts` with node --test |
+| Hooks      | `useHeroImages.ts`, `useAutosave.ts`, `useUnsavedGuard.ts`                           | React, `api/client.ts`, pure modules | through their pure parts          |
+| Components | `HeroGallery.tsx`, `Banner.tsx`, `PageHead.tsx`                                      | hooks, pure modules, `useUiLanguage` | — (keep them dumb)                |
 
 - Pure modules have no React and no DOM: they take an `I18n` (or `Translate`) parameter when they produce text, so
   tests choose the language with `i18nFor('es' | 'en')`.

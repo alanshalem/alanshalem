@@ -24,13 +24,13 @@ Setup and first deploy: [vps-guide.md](vps-guide.md). Commands on the server and
 **Build once, promote by tag.** CI builds the images once per commit; staging runs them; a tag sends those same
 images to production.
 
-| | Staging | Production |
-| --- | --- | --- |
-| URL | `https://staging.alanshalem.com` (asks for the `staging` user) | `https://alanshalem.com` |
-| Dokploy service | `alanshalem` → environment `staging` → `blog` | `alanshalem` → environment `production` → `blog` |
-| Deploys when | the CI run of a merge into `master` is green | a `v*` tag is pushed |
-| Runs | the images of that commit | the images of the tag's commit: what staging ran |
-| Data | its own database, media and session keys | the real ones |
+|                 | Staging                                                        | Production                                       |
+| --------------- | -------------------------------------------------------------- | ------------------------------------------------ |
+| URL             | `https://staging.alanshalem.com` (asks for the `staging` user) | `https://alanshalem.com`                         |
+| Dokploy service | `alanshalem` → environment `staging` → `blog`                  | `alanshalem` → environment `production` → `blog` |
+| Deploys when    | the CI run of a merge into `master` is green                   | a `v*` tag is pushed                             |
+| Runs            | the images of that commit                                      | the images of the tag's commit: what staging ran |
+| Data            | its own database, media and session keys                       | the real ones                                    |
 
 The rules behind it:
 
@@ -125,6 +125,7 @@ Do it when staging shows exactly what you want in production.
    ```
 
    It ends with `done: daily/<UTC>`. Without an off-site remote, drop `BACKUP_RCLONE_REMOTE=…`.
+
 3. **[PC]** Tag that commit with today's date and push the tag:
 
    ```bash
@@ -134,6 +135,7 @@ Do it when staging shows exactly what you want in production.
 
    Second release on the same day: `v2026.11.27.2`, then `.3`… Tags are never moved or reused: a new release is a new
    tag.
+
 4. **[PC]** Watch the production deploy of that tag until it is green (the run is titled
    `Deploy v2026.11.27 to production`):
 
@@ -216,27 +218,27 @@ commercial license (FluentAssertions ≥ 8, AutoMapper ≥ 15, ImageSharp ≥ 3)
 
 ## 8. If it fails
 
-| Symptom | Cause | What to do |
-| --- | --- | --- |
-| A merge into `master`, no staging deploy | CI on `master` was red or cancelled by a newer push, or the commit had `[skip ci]` | Actions → CI: fix and merge again; a newer green run deploys |
-| Deploy run green but skipped: "superseded by a newer master commit" | A newer commit of `master` has a CI run (a re-run of an older CI, or two merges close together) | Nothing: the newer commit deploys when its CI is green. To force an older commit: `gh workflow run deploy.yml -f environment=staging -f ref=<full sha>` |
-| A tag's Deploy run shows as cancelled, never started | Another tag was pushed while it waited (one waiting run per environment, [rule 6](#1-how-it-works)) | Run it again for the tag you want ([6](#6-rollback)) |
-| Deploy run fails in Plan: "has no green CI run on master" | The tag points at a `[skip ci]` commit (the profile bot) or at a commit whose CI failed | Tag the latest green commit instead (section 3, step 1 gives its SHA) |
-| Deploy run fails in Plan: "does not exist" | Images missing for that commit (from before publishing, or its publish step failed) | Re-run that commit's CI, or tag the latest green commit |
-| Deploy run fails in Plan: "cannot be read anonymously" | The GHCR packages are private (the first publish always is) | [10](#10-one-time-setup), step 1 |
-| "… is not set in the staging environment" | A variable or the secret is missing from that GitHub environment | [10](#10-one-time-setup), step 3 |
-| "Dokploy … answered 401" (or 403) | `DOKPLOY_API_KEY` is wrong, expired or revoked | New key in Dokploy, then `gh secret set DOKPLOY_API_KEY --env <environment>` ([10](#10-one-time-setup), step 2) |
-| "Dokploy: error" | The deploy failed on the VPS | Dokploy → the environment → `blog` → **Deployments** → the entry named after the version: its log names the cause (rows below) |
-| Dokploy log: `required variable IMAGE_TAG is missing a value` | The service's Environment tab lacks `IMAGE_TAG=${{environment.IMAGE_TAG}}`, or the environment has no `IMAGE_TAG` | [10](#10-one-time-setup), steps 4 and 5; run the workflow again |
-| A deploy appears in Dokploy right after a merge, before CI ends | Auto Deploy is still on in that service: Dokploy's webhook deployed the head of `master` | [10](#10-one-time-setup), step 0: turn it off; run the workflow again |
-| Dokploy log: `pull access denied`, `denied` or `unauthorized` from `ghcr.io` | The packages are not public | [10](#10-one-time-setup), step 1; run the workflow again |
-| Dokploy log ends `container …-api-1 is unhealthy` | The API did not start: a bad environment value (for example a short `BUILDER_TOKEN`) or a failed migration | `blog` → **Logs** → `api`: the first error line names it; fix the Environment tab, run the workflow again |
-| Dokploy log: `container …-caddy-1 is unhealthy` | Caddy refused its configuration (for example a `SITE_ENV` typo) | **Logs** → `caddy`; fix, run again. The domain answers 404 until then |
-| "Dokploy did not finish within 15 minutes" | A deploy stuck in Dokploy's queue | Dokploy → Deployments: cancel or wait, then run the workflow again |
-| Smoke test: production not 200 | The API is not ready (database) | `blog` → **Logs** → `api` |
-| Smoke test: staging answered 200 | The domain lost its basic-auth middleware | Domains → the middleware chips ([vps-guide.md](vps-guide.md#95-domains)) |
-| `Compose file not found` | The Compose Path is not `./infra/docker-compose.yml` | General → fix it → Save → reload → run again ([vps-guide.md](vps-guide.md#92-general)) |
-| Every page answers 403 | The domain lost its proxy-secret middleware, or the secret differs from `PROXY_SECRET` | Domains → the middleware chips ([vps-guide.md](vps-guide.md#95-domains)) |
+| Symptom                                                                      | Cause                                                                                                             | What to do                                                                                                                                              |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A merge into `master`, no staging deploy                                     | CI on `master` was red or cancelled by a newer push, or the commit had `[skip ci]`                                | Actions → CI: fix and merge again; a newer green run deploys                                                                                            |
+| Deploy run green but skipped: "superseded by a newer master commit"          | A newer commit of `master` has a CI run (a re-run of an older CI, or two merges close together)                   | Nothing: the newer commit deploys when its CI is green. To force an older commit: `gh workflow run deploy.yml -f environment=staging -f ref=<full sha>` |
+| A tag's Deploy run shows as cancelled, never started                         | Another tag was pushed while it waited (one waiting run per environment, [rule 6](#1-how-it-works))               | Run it again for the tag you want ([6](#6-rollback))                                                                                                    |
+| Deploy run fails in Plan: "has no green CI run on master"                    | The tag points at a `[skip ci]` commit (the profile bot) or at a commit whose CI failed                           | Tag the latest green commit instead (section 3, step 1 gives its SHA)                                                                                   |
+| Deploy run fails in Plan: "does not exist"                                   | Images missing for that commit (from before publishing, or its publish step failed)                               | Re-run that commit's CI, or tag the latest green commit                                                                                                 |
+| Deploy run fails in Plan: "cannot be read anonymously"                       | The GHCR packages are private (the first publish always is)                                                       | [10](#10-one-time-setup), step 1                                                                                                                        |
+| "… is not set in the staging environment"                                    | A variable or the secret is missing from that GitHub environment                                                  | [10](#10-one-time-setup), step 3                                                                                                                        |
+| "Dokploy … answered 401" (or 403)                                            | `DOKPLOY_API_KEY` is wrong, expired or revoked                                                                    | New key in Dokploy, then `gh secret set DOKPLOY_API_KEY --env <environment>` ([10](#10-one-time-setup), step 2)                                         |
+| "Dokploy: error"                                                             | The deploy failed on the VPS                                                                                      | Dokploy → the environment → `blog` → **Deployments** → the entry named after the version: its log names the cause (rows below)                          |
+| Dokploy log: `required variable IMAGE_TAG is missing a value`                | The service's Environment tab lacks `IMAGE_TAG=${{environment.IMAGE_TAG}}`, or the environment has no `IMAGE_TAG` | [10](#10-one-time-setup), steps 4 and 5; run the workflow again                                                                                         |
+| A deploy appears in Dokploy right after a merge, before CI ends              | Auto Deploy is still on in that service: Dokploy's webhook deployed the head of `master`                          | [10](#10-one-time-setup), step 0: turn it off; run the workflow again                                                                                   |
+| Dokploy log: `pull access denied`, `denied` or `unauthorized` from `ghcr.io` | The packages are not public                                                                                       | [10](#10-one-time-setup), step 1; run the workflow again                                                                                                |
+| Dokploy log ends `container …-api-1 is unhealthy`                            | The API did not start: a bad environment value (for example a short `BUILDER_TOKEN`) or a failed migration        | `blog` → **Logs** → `api`: the first error line names it; fix the Environment tab, run the workflow again                                               |
+| Dokploy log: `container …-caddy-1 is unhealthy`                              | Caddy refused its configuration (for example a `SITE_ENV` typo)                                                   | **Logs** → `caddy`; fix, run again. The domain answers 404 until then                                                                                   |
+| "Dokploy did not finish within 15 minutes"                                   | A deploy stuck in Dokploy's queue                                                                                 | Dokploy → Deployments: cancel or wait, then run the workflow again                                                                                      |
+| Smoke test: production not 200                                               | The API is not ready (database)                                                                                   | `blog` → **Logs** → `api`                                                                                                                               |
+| Smoke test: staging answered 200                                             | The domain lost its basic-auth middleware                                                                         | Domains → the middleware chips ([vps-guide.md](vps-guide.md#95-domains))                                                                                |
+| `Compose file not found`                                                     | The Compose Path is not `./infra/docker-compose.yml`                                                              | General → fix it → Save → reload → run again ([vps-guide.md](vps-guide.md#92-general))                                                                  |
+| Every page answers 403                                                       | The domain lost its proxy-secret middleware, or the secret differs from `PROXY_SECRET`                            | Domains → the middleware chips ([vps-guide.md](vps-guide.md#95-domains))                                                                                |
 
 ## 9. Branch protection
 

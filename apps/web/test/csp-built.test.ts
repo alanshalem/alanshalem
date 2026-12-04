@@ -46,7 +46,11 @@ const API: Record<string, unknown> = {
     xUrl: null,
   },
   '/api/internal/posts': [
-    post('con-diagrama', 'Con diagrama', 'Antes.\n\n```mermaid\nflowchart LR\n    A["Uno"] --> B["Dos"]\n```\n\nDespués.'),
+    post(
+      'con-diagrama',
+      'Con diagrama',
+      'Antes.\n\n```mermaid\nflowchart LR\n    A["Uno"] --> B["Dos"]\n```\n\nDespués.',
+    ),
     post('sin-diagrama', 'Sin diagrama', 'Solo texto.\n\n```python\nprint("hola")\n```'),
   ],
   '/api/internal/media': [],
@@ -86,7 +90,13 @@ before(async () => {
   build = await new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [ASTRO, 'build', '--silent'], {
       cwd: WEB,
-      env: { ...process.env, API_URL: `http://127.0.0.1:${port}`, BUILDER_TOKEN: TOKEN, OUT_DIR: out, SITE_URL: 'https://example.test' },
+      env: {
+        ...process.env,
+        API_URL: `http://127.0.0.1:${port}`,
+        BUILDER_TOKEN: TOKEN,
+        OUT_DIR: out,
+        SITE_URL: 'https://example.test',
+      },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let log = '';
@@ -113,7 +123,10 @@ describe('the CSP of the built pages', { timeout: 300_000 }, () => {
     const { directives } = policyOf(html);
     assert.deepEqual(directives.get('style-src-elem'), ["'self'", "'unsafe-inline'"]);
     assert.deepEqual(directives.get('style-src-attr'), ["'unsafe-inline'"]);
-    assert.ok(!directives.get('style-src')?.some((source) => source.includes('sha256-')), 'no style hashes left beside it');
+    assert.ok(
+      !directives.get('style-src')?.some((source) => source.includes('sha256-')),
+      'no style hashes left beside it',
+    );
   });
 
   it("a page with a diagram also allows inline styles in style-src: browsers without style-src-elem keep the site's inline CSS", () => {
@@ -139,7 +152,10 @@ describe('the CSP of the built pages', { timeout: 300_000 }, () => {
     assert.ok(styleHashes.length > 0, 'the page inlines its CSS');
     const scripts = directives.get('script-src') ?? [];
     assert.deepEqual(scripts.slice(0, 3), ["'self'", ...SITE_CSP.scriptDirective.hashes.map((hash) => `'${hash}'`)]);
-    assert.ok(scripts.slice(1).every((source) => /^'sha256-[A-Za-z0-9+/]+=*'$/.test(source)), 'script-src: only hashes');
+    assert.ok(
+      scripts.slice(1).every((source) => /^'sha256-[A-Za-z0-9+/]+=*'$/.test(source)),
+      'script-src: only hashes',
+    );
     assert.equal(
       text,
       `${SITE_CSP.directives.join(';')}; script-src ${scripts.join(' ')}; style-src 'self' ${styleHashes.join(' ')}; style-src-attr 'unsafe-inline';`,

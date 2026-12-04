@@ -21,21 +21,34 @@ const user = (after: unknown) => ({
           totalCount: 3,
           pageInfo: { hasNextPage: true, endCursor: 'c1' },
           nodes: [
-            { stargazerCount: 5, forkCount: 1, languages: { edges: [{ size: 100, node: { name: 'TypeScript' } }, { size: 10, node: { name: 'CSS' } }] } },
+            {
+              stargazerCount: 5,
+              forkCount: 1,
+              languages: {
+                edges: [
+                  { size: 100, node: { name: 'TypeScript' } },
+                  { size: 10, node: { name: 'CSS' } },
+                ],
+              },
+            },
             { stargazerCount: 2, forkCount: 0, languages: { edges: [] } },
           ],
         }
       : {
           totalCount: 3,
           pageInfo: { hasNextPage: false, endCursor: null },
-          nodes: [{ stargazerCount: 1, forkCount: 2, languages: { edges: [{ size: 50, node: { name: 'TypeScript' } }] } }],
+          nodes: [
+            { stargazerCount: 1, forkCount: 2, languages: { edges: [{ size: 50, node: { name: 'TypeScript' } }] } },
+          ],
         },
 });
 
 const calendar = (days: Array<[string, number]>) => ({
   user: {
     contributionsCollection: {
-      contributionCalendar: { weeks: [{ contributionDays: days.map(([date, contributionCount]) => ({ date, contributionCount })) }] },
+      contributionCalendar: {
+        weeks: [{ contributionDays: days.map(([date, contributionCount]) => ({ date, contributionCount })) }],
+      },
     },
   },
 });
@@ -46,8 +59,14 @@ function fakeFetch(calls: Call[]): typeof fetch {
     calls.push({ url, auth: new Headers(init.headers).get('authorization'), query, variables });
     const data = query.includes('contributionCalendar')
       ? variables.from.startsWith('2025')
-        ? calendar([['2025-12-31', 2], ['2025-12-30', 0]])
-        : calendar([['2026-01-01', 1], ['2026-01-02', 0]])
+        ? calendar([
+            ['2025-12-31', 2],
+            ['2025-12-30', 0],
+          ])
+        : calendar([
+            ['2026-01-01', 1],
+            ['2026-01-02', 0],
+          ])
       : { user: user(variables.after) };
     return new Response(JSON.stringify({ data }), { status: 200 });
   }) as typeof fetch;
@@ -56,7 +75,11 @@ function fakeFetch(calls: Call[]): typeof fetch {
 describe('fetchProfile', () => {
   it('gathers the profile, paged repos and one calendar per year since the account exists', async () => {
     const calls: Call[] = [];
-    const profile = await fetchProfile('alanshalem', { token: 't0k', now: new Date('2026-02-01T08:00:00Z'), fetch: fakeFetch(calls) });
+    const profile = await fetchProfile('alanshalem', {
+      token: 't0k',
+      now: new Date('2026-02-01T08:00:00Z'),
+      fetch: fakeFetch(calls),
+    });
 
     assert.deepEqual(profile, {
       login: 'alanshalem',
@@ -73,7 +96,10 @@ describe('fetchProfile', () => {
       contributions: { '2025-12-31': 2, '2026-01-01': 1 },
     });
     assert.ok(calls.every((c) => c.url === 'https://api.github.com/graphql' && c.auth === 'Bearer t0k'));
-    assert.deepEqual(calls.filter((c) => !c.query.includes('contributionCalendar')).map((c) => c.variables.after), [null, 'c1']);
+    assert.deepEqual(
+      calls.filter((c) => !c.query.includes('contributionCalendar')).map((c) => c.variables.after),
+      [null, 'c1'],
+    );
     assert.deepEqual(
       calls.filter((c) => c.query.includes('contributionCalendar')).map((c) => [c.variables.from, c.variables.to]),
       [
@@ -90,7 +116,13 @@ describe('fetchProfile', () => {
   it('an HTTP or GraphQL error stops the generation with the details', async () => {
     const failing = (body: unknown, status: number) =>
       (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
-    await assert.rejects(fetchProfile('x', { token: 't', fetch: failing({ message: 'Bad credentials' }, 401) }), /401.*Bad credentials/);
-    await assert.rejects(fetchProfile('x', { token: 't', fetch: failing({ errors: [{ message: 'Could not resolve' }] }, 200) }), /Could not resolve/);
+    await assert.rejects(
+      fetchProfile('x', { token: 't', fetch: failing({ message: 'Bad credentials' }, 401) }),
+      /401.*Bad credentials/,
+    );
+    await assert.rejects(
+      fetchProfile('x', { token: 't', fetch: failing({ errors: [{ message: 'Could not resolve' }] }, 200) }),
+      /Could not resolve/,
+    );
   });
 });

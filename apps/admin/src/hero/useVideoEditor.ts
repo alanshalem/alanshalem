@@ -42,7 +42,8 @@ export function useVideoEditor(durationSeconds: number) {
     bounds: trimBounds(durationSeconds),
     selectionSeconds: selectionSeconds(edit),
     error: validateEdit(edit, durationSeconds, i18n),
-    setStart: (seconds: number) => change((current) => moveTrimStart(current, seconds, durationSeconds), previewLoopStart),
+    setStart: (seconds: number) =>
+      change((current) => moveTrimStart(current, seconds, durationSeconds), previewLoopStart),
     setEnd: (seconds: number) => change((current) => moveTrimEnd(current, seconds, durationSeconds), endingPreviewTime),
     setFade: (fade: VideoFade) => change((current) => ({ ...current, fade }), endingPreviewTime),
     setFadeSeconds: (fadeSeconds: FadeSeconds) => change((current) => ({ ...current, fadeSeconds }), endingPreviewTime),

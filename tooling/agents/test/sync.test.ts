@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
@@ -46,7 +55,8 @@ const snapshot = (): Map<string, string> => {
   return files;
 };
 
-const SKILL_A = '---\nname: alpha\ndescription: Does A. Use when A.\n---\n# Alpha\n\nSee [rules](references/rules.md).\n';
+const SKILL_A =
+  '---\nname: alpha\ndescription: Does A. Use when A.\n---\n# Alpha\n\nSee [rules](references/rules.md).\n';
 // CRLF, a tab and non-ASCII bytes: the copies must keep them exactly.
 const RULES_A = Buffer.from('Rule one\r\n\tRule two — “ñ”\r\n', 'utf8');
 const SKILL_B = '---\nname: beta\ndescription: Does B. Use when B.\n---\n# Beta\n';
@@ -134,7 +144,10 @@ describe('sync (no flags)', () => {
     const result = run('--root', root);
 
     assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.stdout, 'wrote .github/skills/beta/SKILL.md\nagents:sync: 2 skills; 1 file written, 0 removed\n');
+    assert.equal(
+      result.stdout,
+      'wrote .github/skills/beta/SKILL.md\nagents:sync: 2 skills; 1 file written, 0 removed\n',
+    );
     assert.deepEqual(readFileSync(at('.github/skills/beta/SKILL.md')), Buffer.from(SKILL_B));
   });
 });

@@ -44,7 +44,8 @@ export function renderStack(): string {
   const t = createTypesetter();
   const { width, pad } = layout;
   const legendX = width - pad - measure(LEGEND, text.aside);
-  let body = sectionHeader(t, width, 'Tech stack', LEGEND) + marker(legendX - MARKER - CHIP.markerGap, HEADER_BASELINE - 8);
+  let body =
+    sectionHeader(t, width, 'Tech stack', LEGEND) + marker(legendX - MARKER - CHIP.markerGap, HEADER_BASELINE - 8);
 
   let top = CONTENT_TOP;
   stack.forEach(({ category, items }, i) => {

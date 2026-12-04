@@ -49,7 +49,15 @@ export function VideoEditor({ src, durationSeconds, onConfirm }: Props) {
             {...preview.playbackEvents}
           />
           {edit.fade === 'loop' && animate && (
-            <video ref={preview.overlayRef} src={src} muted playsInline preload="auto" aria-hidden="true" className="video-editor-overlay" />
+            <video
+              ref={preview.overlayRef}
+              src={src}
+              muted
+              playsInline
+              preload="auto"
+              aria-hidden="true"
+              className="video-editor-overlay"
+            />
           )}
           <div ref={preview.curtainRef} className="video-editor-curtain" aria-hidden="true" />
         </div>
@@ -71,7 +79,12 @@ export function VideoEditor({ src, durationSeconds, onConfirm }: Props) {
       </div>
 
       <div className="video-editor-side">
-        <FadePicker fade={edit.fade} fadeSeconds={edit.fadeSeconds} onFade={editor.setFade} onFadeSeconds={editor.setFadeSeconds} />
+        <FadePicker
+          fade={edit.fade}
+          fadeSeconds={edit.fadeSeconds}
+          onFade={editor.setFade}
+          onFadeSeconds={editor.setFadeSeconds}
+        />
         {reducedMotion && <p className="field-warning">{fadeExplanation(edit, i18n)}</p>}
         {editor.error && (
           <p id={`${id}-error`} className="field-error" role="alert">

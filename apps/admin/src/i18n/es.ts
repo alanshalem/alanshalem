@@ -75,7 +75,8 @@ export const es = {
   'versions.createError': 'No se pudo crear la versión.',
   'versions.saveFirst': 'Guardá los cambios antes: la versión nueva parte de lo guardado.',
   'versions.untranslated.title': 'Sin traducir.',
-  'versions.untranslated.text': 'El título o el texto siguen iguales a la versión en {lang}: traducilos antes de publicar.',
+  'versions.untranslated.text':
+    'El título o el texto siguen iguales a la versión en {lang}: traducilos antes de publicar.',
   'versions.outdated.title': 'Desactualizada.',
   'versions.outdated.text':
     'La versión en {lang} cambió después de la última edición de esta: pasá esos cambios acá y guardá.',
@@ -152,7 +153,8 @@ export const es = {
   'editor.group.view': 'Vista',
   'editor.group.tools': 'Herramientas',
   'editor.group.typing': 'Al escribir',
-  'editor.tabHint': 'En una lista, Tab anida el ítem. Para salir del editor con el teclado: Esc y después Tab (o Shift+Tab).',
+  'editor.tabHint':
+    'En una lista, Tab anida el ítem. Para salir del editor con el teclado: Esc y después Tab (o Shift+Tab).',
   'common.close': 'Cerrar',
   'editor.figure': 'Figura con epígrafe',
   'editor.short.figure': 'Figura',
@@ -203,7 +205,8 @@ export const es = {
 
   // ----- Version history and scheduled publishing -----
   'history.title': 'Historial de versiones',
-  'history.help': 'Cada guardado queda registrado (las últimas {max} versiones). Elegí una para compararla con lo que estás editando.',
+  'history.help':
+    'Cada guardado queda registrado (las últimas {max} versiones). Elegí una para compararla con lo que estás editando.',
   'history.loadError': 'No se pudo cargar el historial.',
   'history.none': 'Todavía no hay versiones guardadas.',
   'history.versions': 'Versiones guardadas',
@@ -227,7 +230,8 @@ export const es = {
   'history.restore': 'Restaurar esta versión',
   'history.restoring': 'Restaurando…',
   'history.confirmRestore': '¿Restaurar la versión {number}? Lo que está guardado ahora queda en el historial.',
-  'history.confirmRestoreUnsaved': '¿Restaurar la versión {number}? Reemplaza los cambios sin guardar: se van a perder.',
+  'history.confirmRestoreUnsaved':
+    '¿Restaurar la versión {number}? Reemplaza los cambios sin guardar: se van a perder.',
   'history.restored': 'Versión {number} restaurada.',
   'history.restoreError': 'No se pudo restaurar la versión.',
   'schedule.title': 'Programar publicación',
@@ -378,7 +382,8 @@ export const es = {
   'hero.unsupportedFile':
     'Formato no soportado: subí una foto (JPG, PNG, WebP, AVIF o GIF) o un video (MP4, MOV, WebM o MKV).',
   'hero.videoFailed': 'No se pudo procesar el video.',
-  'hero.notLandscape': 'Formato vertical o cuadrado ({received}): el hero necesita uno horizontal. Ideal: {ideal} (16:9).',
+  'hero.notLandscape':
+    'Formato vertical o cuadrado ({received}): el hero necesita uno horizontal. Ideal: {ideal} (16:9).',
   'hero.tooSmall': 'Tamaño insuficiente ({received}): el mínimo es {min}. Ideal: {ideal} o más.',
   'hero.belowIdeal': 'Mide {received}, menos que lo ideal ({ideal}): puede perder nitidez en pantallas grandes.',
   // Thumbnail grid and side panel

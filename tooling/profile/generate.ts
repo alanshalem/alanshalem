@@ -46,5 +46,7 @@ async function latestPosts(feedUrl: string | undefined): Promise<Post[] | undefi
 const posts = await latestPosts(process.env.BLOG_FEED_URL);
 if (posts) {
   await writeFile(README, replaceMarked(await readFile(README, 'utf8'), 'BLOG-POSTS', postsMarkdown(posts)));
-  console.log(`README.md: ${posts.length ? `${Math.min(posts.length, LATEST_POSTS)} latest posts` : 'no feed, "coming soon" line'}`);
+  console.log(
+    `README.md: ${posts.length ? `${Math.min(posts.length, LATEST_POSTS)} latest posts` : 'no feed, "coming soon" line'}`,
+  );
 }

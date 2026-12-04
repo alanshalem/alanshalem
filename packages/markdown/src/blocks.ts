@@ -94,9 +94,7 @@ function stripIndent(line: string, count: number): string {
 /** Does this line close the code block opened with `fence`? A longer closing fence closes it too. */
 export function closesFence(line: string, fence: string): boolean {
   const trimmed = line.trim();
-  return (
-    indentOf(line) <= 3 && trimmed.length >= fence.length && trimmed[0] === fence[0] && /^(`+|~+)$/.test(trimmed)
-  );
+  return indentOf(line) <= 3 && trimmed.length >= fence.length && trimmed[0] === fence[0] && /^(`+|~+)$/.test(trimmed);
 }
 
 /** Does this line open a new block? Tells where a paragraph ends. */
@@ -236,7 +234,10 @@ function parseFence(
 function renderHeading(match: RegExpExecArray, ctx: BlockContext): string {
   const level = Math.min(6, Math.max(ctx.minHeadingLevel, (match[1] ?? '#').length + ctx.headingOffset));
   // Closing #s are removed ("## Title ##"); a lone "#" counts as an empty title.
-  const raw = (match[2] ?? '').replace(/[ \t]+#+[ \t]*$/, '').replace(/^#+[ \t]*$/, '').trim();
+  const raw = (match[2] ?? '')
+    .replace(/[ \t]+#+[ \t]*$/, '')
+    .replace(/^#+[ \t]*$/, '')
+    .trim();
 
   // Only document-level headings get an anchor and go into the table of contents.
   if (ctx.depth > 0) return `<h${level}>${renderInline(raw, ctx.inline)}</h${level}>`;

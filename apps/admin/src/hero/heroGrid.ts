@@ -27,7 +27,12 @@ const matches = (tile: HeroTile, filter: HeroFilter): boolean =>
   filter === 'all' ? true : filter === 'missingEn' ? tile.missingEn : tile.kind === filter;
 
 const toTiles = (images: readonly HeroImage[]): HeroTile[] =>
-  images.map((image, index) => ({ image, number: index + 1, kind: heroItemKind(image), missingEn: missingEnglish(image) }));
+  images.map((image, index) => ({
+    image,
+    number: index + 1,
+    kind: heroItemKind(image),
+    missingEn: missingEnglish(image),
+  }));
 
 /** The thumbnails the filter shows, with their number in the full list. */
 export const heroTiles = (images: readonly HeroImage[], filter: HeroFilter): HeroTile[] =>
@@ -36,10 +41,9 @@ export const heroTiles = (images: readonly HeroImage[], filter: HeroFilter): Her
 /** How many items each filter has (the counter and the number on each filter button). */
 export function countHeroItems(images: readonly HeroImage[]): Record<HeroFilter, number> {
   const tiles = toTiles(images);
-  return Object.fromEntries(HERO_FILTERS.map((filter) => [filter, tiles.filter((tile) => matches(tile, filter)).length])) as Record<
-    HeroFilter,
-    number
-  >;
+  return Object.fromEntries(
+    HERO_FILTERS.map((filter) => [filter, tiles.filter((tile) => matches(tile, filter)).length]),
+  ) as Record<HeroFilter, number>;
 }
 
 /** "12 fotos · 3 videos"; a kind with no items is not named; without items, empty. */

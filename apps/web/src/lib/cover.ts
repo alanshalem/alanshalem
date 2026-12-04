@@ -7,8 +7,7 @@ import { readAttribute } from './html.ts';
  * Resolved at build time; everything in this file is pure (no network, no environment).
  */
 export type Cover =
-  | { kind: 'image'; src: string; alt: string; source: 'cover' | 'markdown' }
-  | { kind: 'generative'; svg: string };
+  { kind: 'image'; src: string; alt: string; source: 'cover' | 'markdown' } | { kind: 'generative'; svg: string };
 
 export interface CoverInput {
   slug: string;

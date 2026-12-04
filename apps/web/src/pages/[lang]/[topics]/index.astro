@@ -4,7 +4,8 @@ import { LANGS, alternatesFor, articleCount, paths, segments, ui, type Lang } fr
 import { getPosts, postsIn, tagsOf } from '../../../lib/posts.ts';
 
 // [topics] is the translated segment (temas / topics): one page for both languages.
-export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang, topics: segments(lang).topics }, props: { lang } }));
+export const getStaticPaths = () =>
+  LANGS.map((lang) => ({ params: { lang, topics: segments(lang).topics }, props: { lang } }));
 
 interface Props {
   lang: Lang;
@@ -15,7 +16,13 @@ const t = ui(lang);
 const tags = tagsOf(postsIn(await getPosts(), lang));
 ---
 
-<BaseLayout lang={lang} title={t.topics} description={t.topicsDescription} path={paths.tags(lang)} alternates={alternatesFor(paths.tags)}>
+<BaseLayout
+  lang={lang}
+  title={t.topics}
+  description={t.topicsDescription}
+  path={paths.tags(lang)}
+  alternates={alternatesFor(paths.tags)}
+>
   <header class="page-head">
     <h1>{t.topics}</h1>
     <p class="page-dek">{t.topicsDek}</p>
@@ -23,19 +30,20 @@ const tags = tagsOf(postsIn(await getPosts(), lang));
 
   <section class="section section--flush" aria-label={t.topicsList}>
     {tags.length === 0 && <p class="empty">{t.noTopics}</p>}
-    {
-      tags.length > 0 && (
-        <ul class="chip-cloud">
-          {tags.map(({ tag, posts }) => (
-            <li>
-              <a href={paths.tag(lang, tag.slug)}>
-                {tag.name} <span class="count" aria-hidden="true">{posts.length}</span>
-                <span class="visually-hidden">({articleCount(lang, posts.length)})</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      )
-    }
+    {tags.length > 0 && (
+      <ul class="chip-cloud">
+        {tags.map(({ tag, posts }) => (
+          <li>
+            <a href={paths.tag(lang, tag.slug)}>
+              {tag.name}{' '}
+              <span class="count" aria-hidden="true">
+                {posts.length}
+              </span>
+              <span class="visually-hidden">({articleCount(lang, posts.length)})</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
   </section>
 </BaseLayout>

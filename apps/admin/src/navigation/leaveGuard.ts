@@ -35,6 +35,10 @@ export function registerLeaveGuard(guard: { readonly current: LeaveGuard }): () 
 
 /** Asks (window.confirm) only if something would be lost; true = go on. */
 export function confirmLeave(from: Route, to: Route | null): boolean {
-  const message = leaveConfirmation([...guards].map((guard) => guard.current), from, to);
+  const message = leaveConfirmation(
+    [...guards].map((guard) => guard.current),
+    from,
+    to,
+  );
   return message === null || window.confirm(message);
 }

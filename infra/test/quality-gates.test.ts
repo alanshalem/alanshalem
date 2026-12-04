@@ -41,10 +41,10 @@ describe('lint-staged', () => {
   const load = async (): Promise<Record<string, Task>> =>
     existsSync(configUrl) ? ((await import(configUrl.href)) as { default: Record<string, Task> }).default : {};
 
-  it('formats and lints TypeScript, JavaScript, Astro, JSON, YAML and the API C#', async () => {
+  it('formats and lints TypeScript, JavaScript, JSON, YAML, HTML, Markdown, CSS and the API C#', async () => {
     assert.deepEqual(Object.keys(await load()), [
       '*.{ts,tsx,mts,cts,js,mjs,cjs}',
-      '*.{astro,json,yml,yaml,html}',
+      '*.{json,yml,yaml,html,md,css}',
       'apps/api/**/*.cs',
     ]);
   });

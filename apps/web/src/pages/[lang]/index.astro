@@ -32,7 +32,10 @@ const { featured, latest, more, topics: tags } = homeSections(posts);
 // Hero: the admin's gallery (rotates on every visit), or public/hero.jpg if someone left it there; else typographic.
 // The same script in both languages: only the slides' texts (alt, credit) change.
 const heroJpgExists = existsSync(join(process.cwd(), 'public', 'hero.jpg'));
-const hero = resolveHero((await getHeroImages()).map((image) => localizeHeroImage(image, lang)), heroJpgExists);
+const hero = resolveHero(
+  (await getHeroImages()).map((image) => localizeHeroImage(image, lang)),
+  heroJpgExists,
+);
 const shareImage = heroShareImage(hero);
 const bioHtml = settings.bio ? renderMarkdown(settings.bio, { headingOffset: 2 }).html : null;
 ---
@@ -47,13 +50,11 @@ const bioHtml = settings.bio ? renderMarkdown(settings.bio, { headingOffset: 2 }
   imageAlt={shareImage?.alt}
 >
   <section class:list={['hero', { 'hero--photo': hero, 'hero--type': !hero }]} aria-labelledby="hero-title">
-    {
-      hero?.kind === 'static' && (
-        <div class="hero-bg" data-media>
-          <ResponsiveImage src={hero.src} alt="" context="hero" priority width={1920} height={1080} />
-        </div>
-      )
-    }
+    {hero?.kind === 'static' && (
+      <div class="hero-bg" data-media>
+        <ResponsiveImage src={hero.src} alt="" context="hero" priority width={1920} height={1080} />
+      </div>
+    )}
     <div class="hero-body">
       <h1 id="hero-title">{settings.name}</h1>
       {bioHtml ? <div class="hero-dek" set:html={bioHtml} /> : <p class="hero-dek">{settings.tagline}</p>}
@@ -63,7 +64,11 @@ const bioHtml = settings.bio ? renderMarkdown(settings.bio, { headingOffset: 2 }
         <a href={paths.rss(lang)}>{t.rss}</a>
       </p>
     </div>
-    {hero?.kind === 'gallery' && <p class="hero-credit" id={HERO_ELEMENT_IDS.credit}>{hero.slides[0]?.credit}</p>}
+    {hero?.kind === 'gallery' && (
+      <p class="hero-credit" id={HERO_ELEMENT_IDS.credit}>
+        {hero.slides[0]?.credit}
+      </p>
+    )}
     {
       /*
         Background and Play/Pause button in the same media container: if the photo or the video fails, the guard
@@ -101,117 +106,116 @@ const bioHtml = settings.bio ? renderMarkdown(settings.bio, { headingOffset: 2 }
             visible one (the icons are aria-hidden; U+FE0E keeps ▶ from rendering as an emoji).
           */}
           <button id={HERO_ELEMENT_IDS.toggle} class="hero-toggle" type="button" hidden>
-            <span class="hero-toggle-play"><span aria-hidden="true">{'\u25B6\uFE0E'}</span>{t.heroPlay}</span>
-            <span class="hero-toggle-pause"><span aria-hidden="true">{'\u275A\u275A'}</span>{t.heroPause}</span>
+            <span class="hero-toggle-play">
+              <span aria-hidden="true">{'\u25B6\uFE0E'}</span>
+              {t.heroPlay}
+            </span>
+            <span class="hero-toggle-pause">
+              <span aria-hidden="true">{'\u275A\u275A'}</span>
+              {t.heroPause}
+            </span>
           </button>
         </div>
       )
     }
   </section>
-  {
-    hero?.kind === 'gallery' && (
-      <>
-        <script is:inline type="application/json" id={HERO_ELEMENT_IDS.slides} set:html={jsonForScript(hero.slides)} />
-        <script is:inline set:html={HERO_ROTATION_SCRIPT} />
-      </>
-    )
-  }
+  {hero?.kind === 'gallery' && (
+    <>
+      <script is:inline type="application/json" id={HERO_ELEMENT_IDS.slides} set:html={jsonForScript(hero.slides)} />
+      <script is:inline set:html={HERO_ROTATION_SCRIPT} />
+    </>
+  )}
 
-  {
-    !featured && (
-      <section class="section">
-        <div class="section-head">
-          <h2>{t.latest}</h2>
+  {!featured && (
+    <section class="section">
+      <div class="section-head">
+        <h2>{t.latest}</h2>
+      </div>
+      <p class="empty">{t.noPosts}</p>
+    </section>
+  )}
+
+  {featured && (
+    <section class="section" id="latest" aria-labelledby="latest-title">
+      <div class="section-head">
+        <h2 id="latest-title">{t.latest}</h2>
+        <a href={paths.posts(lang)}>{t.allPosts}</a>
+      </div>
+
+      <article class="lead">
+        <CoverMedia cover={featured.cover} ratio="lead" eager={!hero} decorative />
+        <div class="lead-body">
+          <p class="eyebrow">
+            {featured.tags.length > 0 ? featured.tags.map((tag) => tag.name).join(' · ') : t.article}
+          </p>
+          <h3 class="lead-title">
+            <a href={postPath(featured)}>{featured.title}</a>
+          </h3>
+          {featured.description && <p class="lead-dek">{featured.description}</p>}
+          <p class="meta">
+            <time datetime={featured.publishedAt.toISOString()}>{formatDate(lang, featured.publishedAt)}</time> ·{' '}
+            {interpolate(t.readingTime, { n: featured.readingMinutes })}
+          </p>
+          {featured.cover.kind === 'image' && featured.cover.alt && <p class="lead-credit">{featured.cover.alt}</p>}
         </div>
-        <p class="empty">{t.noPosts}</p>
-      </section>
-    )
-  }
+      </article>
 
-  {
-    featured && (
-      <section class="section" id="latest" aria-labelledby="latest-title">
-        <div class="section-head">
-          <h2 id="latest-title">{t.latest}</h2>
-          <a href={paths.posts(lang)}>{t.allPosts}</a>
+      {latest.length > 0 && (
+        <div class="card-grid card-grid--row">
+          {latest.map((post) => (
+            <PostCard post={post} />
+          ))}
         </div>
+      )}
+    </section>
+  )}
 
-        <article class="lead">
-          <CoverMedia cover={featured.cover} ratio="lead" eager={!hero} decorative />
-          <div class="lead-body">
-            <p class="eyebrow">{featured.tags.length > 0 ? featured.tags.map((tag) => tag.name).join(' · ') : t.article}</p>
-            <h3 class="lead-title">
-              <a href={postPath(featured)}>{featured.title}</a>
-            </h3>
-            {featured.description && <p class="lead-dek">{featured.description}</p>}
-            <p class="meta">
-              <time datetime={featured.publishedAt.toISOString()}>{formatDate(lang, featured.publishedAt)}</time> ·{' '}
-              {interpolate(t.readingTime, { n: featured.readingMinutes })}
-            </p>
-            {featured.cover.kind === 'image' && featured.cover.alt && <p class="lead-credit">{featured.cover.alt}</p>}
-          </div>
-        </article>
-
-        {
-          latest.length > 0 && (
-            <div class="card-grid card-grid--row">
-              {latest.map((post) => (
-                <PostCard post={post} />
-              ))}
+  {more.length > 0 && (
+    <section class="section" aria-labelledby="more-title">
+      <div class="section-head">
+        <h2 id="more-title">{t.morePosts}</h2>
+        <a href={paths.posts(lang)}>{t.fullArchive}</a>
+      </div>
+      <ol class="numbered">
+        {more.map((post, i) => (
+          <li>
+            <span class="numbered-n" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <div>
+              <h3>
+                <a href={postPath(post)}>{post.title}</a>
+              </h3>
+              {post.description && <p>{post.description}</p>}
             </div>
-          )
-        }
-      </section>
-    )
-  }
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
 
-  {
-    more.length > 0 && (
-      <section class="section" aria-labelledby="more-title">
-        <div class="section-head">
-          <h2 id="more-title">{t.morePosts}</h2>
-          <a href={paths.posts(lang)}>{t.fullArchive}</a>
-        </div>
-        <ol class="numbered">
-          {more.map((post, i) => (
-            <li>
-              <span class="numbered-n" aria-hidden="true">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <div>
-                <h3>
-                  <a href={postPath(post)}>{post.title}</a>
-                </h3>
-                {post.description && <p>{post.description}</p>}
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-    )
-  }
-
-  {
-    tags.length > 0 && (
-      <section class="section" aria-labelledby="topics-title">
-        <div class="section-head">
-          <h2 id="topics-title">{t.topics}</h2>
-          <a href={paths.tags(lang)}>{t.allTopics}</a>
-        </div>
-        <ul class="tiles">
-          {tags.map(({ tag, posts: tagPosts }) => (
-            <li class="tile">
-              <CoverMedia cover={{ kind: 'generative', svg: generativeCover(`tema:${tag.slug}`, tag.slug) }} ratio="tile" />
-              <div class="tile-body">
-                <h3 class="tile-title">
-                  <a href={paths.tag(lang, tag.slug)}>{tag.name}</a>
-                </h3>
-                <p class="meta">{articleCount(lang, tagPosts.length)}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  }
+  {tags.length > 0 && (
+    <section class="section" aria-labelledby="topics-title">
+      <div class="section-head">
+        <h2 id="topics-title">{t.topics}</h2>
+        <a href={paths.tags(lang)}>{t.allTopics}</a>
+      </div>
+      <ul class="tiles">
+        {tags.map(({ tag, posts: tagPosts }) => (
+          <li class="tile">
+            <CoverMedia
+              cover={{ kind: 'generative', svg: generativeCover(`tema:${tag.slug}`, tag.slug) }}
+              ratio="tile"
+            />
+            <div class="tile-body">
+              <h3 class="tile-title">
+                <a href={paths.tag(lang, tag.slug)}>{tag.name}</a>
+              </h3>
+              <p class="meta">{articleCount(lang, tagPosts.length)}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 </BaseLayout>

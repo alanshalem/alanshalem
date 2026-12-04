@@ -25,7 +25,11 @@ export function renderStats(data: ProfileData): string {
     .map(([label, value], i) => {
       const baseline = top + ROW * (i + 1) - 7;
       const rule = i < rows.length - 1 ? hline(pad, width - pad, top + ROW * (i + 1), color.border) : '';
-      return t.text(label, pad, baseline, text.aside) + t.text(count(value), width - pad, baseline, text.strong, 'end') + rule;
+      return (
+        t.text(label, pad, baseline, text.aside) +
+        t.text(count(value), width - pad, baseline, text.strong, 'end') +
+        rule
+      );
     })
     .join('');
 

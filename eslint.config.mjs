@@ -1,7 +1,7 @@
 // ESLint for the TypeScript and JavaScript of every workspace: the typescript-eslint recommended rules, without type
 // information (fast enough for the pre-commit hook). Formatting is Prettier's job. Astro components are formatted by
-// Prettier but not linted (no Astro ESLint plugin yet). Only staged files are linted (lint-staged) and, in CI, only the
-// files changed against the base branch.
+// Prettier but not linted (no Astro ESLint plugin yet). The pre-commit hook lints the staged files (lint-staged); CI and
+// `pnpm ci:local` lint the whole repo (`pnpm lint`).
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(

@@ -20,21 +20,21 @@ Visitor ─► Caddy ─► static HTML (precompressed br/gzip) from site/curren
 Admin ─► API ─► SQLite ; publish ─► durable rebuild request ─► builder ─► astro build ─► releases/<ts> ─► swap current
 ```
 
-| Path | What | Stack |
-|---|---|---|
-| `apps/api` | Clean Architecture: `Blog.Domain` / `Blog.Application` / `Blog.Infrastructure` / `Blog.Api`, xUnit tests in `tests/Blog.Tests` | .NET 11, EF Core + SQLite, NetVips, ffmpeg |
-| `apps/web` | Public site, 100% static, reads the API at build time; logic in `src/lib/*.ts` | Astro 7 |
-| `apps/admin` | Admin SPA under `/admin/`; native Markdown editor | React 19 + Vite |
-| `apps/builder` | Dependency-free Node service: runs `astro build`, precompresses, swaps `current` | Node ≥ 26 |
-| `packages/markdown` | Own Markdown renderer (no deps, no raw HTML); used by site and admin preview | TypeScript |
-| `packages/math` | TeX → MathML injected into the renderer's `math` option; `postBodyOptions(lang)` = how a post body renders on site and preview (math + code highlighting) | TypeScript, Temml |
-| `packages/highlight` | Build-time syntax highlighting for fenced code (class-based `hljs-*` spans), the renderer's `highlight` option | TypeScript, highlight.js core |
-| `packages/diagrams` | Mermaid runtime shared by the site (loaded only on pages with a diagram) and the admin preview (lazy) | TypeScript, Mermaid |
-| `packages/tokens` | Design tokens (`tokens.css`, the single source) and `.prose` styles | CSS |
-| `infra` | `docker-compose.yml` (VPS), `compose.dokploy.yml` (behind Dokploy's Traefik: production + staging), `compose.local.yml` + `local.env` (local prod copy), `compose.dev.yml`, `caddy/Caddyfile`, `backup.sh` / `restore.sh`, guard tests in `test/` | Docker, Caddy 2, Dokploy |
-| `.github` | project `README.md`, `workflows/ci.yml` (CI), `workflows/profile.yml` (profile images), `dependabot.yml`, `PULL_REQUEST_TEMPLATE.md` | GitHub Actions |
-| `tooling` | `dev-watch.ts` (polling watcher), `agents/` (skill sync + check), `profile/` (profile README SVG generator) | Node |
-| `docs/design` | `DESIGN-SYSTEM.md` (tokens live only in `packages/tokens`) | — |
+| Path                 | What                                                                                                                                                                                                                                              | Stack                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `apps/api`           | Clean Architecture: `Blog.Domain` / `Blog.Application` / `Blog.Infrastructure` / `Blog.Api`, xUnit tests in `tests/Blog.Tests`                                                                                                                    | .NET 11, EF Core + SQLite, NetVips, ffmpeg |
+| `apps/web`           | Public site, 100% static, reads the API at build time; logic in `src/lib/*.ts`                                                                                                                                                                    | Astro 7                                    |
+| `apps/admin`         | Admin SPA under `/admin/`; native Markdown editor                                                                                                                                                                                                 | React 19 + Vite                            |
+| `apps/builder`       | Dependency-free Node service: runs `astro build`, precompresses, swaps `current`                                                                                                                                                                  | Node ≥ 26                                  |
+| `packages/markdown`  | Own Markdown renderer (no deps, no raw HTML); used by site and admin preview                                                                                                                                                                      | TypeScript                                 |
+| `packages/math`      | TeX → MathML injected into the renderer's `math` option; `postBodyOptions(lang)` = how a post body renders on site and preview (math + code highlighting)                                                                                         | TypeScript, Temml                          |
+| `packages/highlight` | Build-time syntax highlighting for fenced code (class-based `hljs-*` spans), the renderer's `highlight` option                                                                                                                                    | TypeScript, highlight.js core              |
+| `packages/diagrams`  | Mermaid runtime shared by the site (loaded only on pages with a diagram) and the admin preview (lazy)                                                                                                                                             | TypeScript, Mermaid                        |
+| `packages/tokens`    | Design tokens (`tokens.css`, the single source) and `.prose` styles                                                                                                                                                                               | CSS                                        |
+| `infra`              | `docker-compose.yml` (VPS), `compose.dokploy.yml` (behind Dokploy's Traefik: production + staging), `compose.local.yml` + `local.env` (local prod copy), `compose.dev.yml`, `caddy/Caddyfile`, `backup.sh` / `restore.sh`, guard tests in `test/` | Docker, Caddy 2, Dokploy                   |
+| `.github`            | project `README.md`, `workflows/ci.yml` (CI), `workflows/profile.yml` (profile images), `dependabot.yml`, `PULL_REQUEST_TEMPLATE.md`                                                                                                              | GitHub Actions                             |
+| `tooling`            | `dev-watch.ts` (polling watcher), `agents/` (skill sync + check), `profile/` (profile README SVG generator)                                                                                                                                       | Node                                       |
+| `docs/design`        | `DESIGN-SYSTEM.md` (tokens live only in `packages/tokens`)                                                                                                                                                                                        | —                                          |
 
 ## Run, test, build
 
@@ -47,7 +47,7 @@ pnpm install                      # commit pnpm-lock.yaml; Docker builds use --f
 pnpm test                         # every workspace (markdown, math, web, admin, builder) + test:profile/agents/infra
 pnpm typecheck                    # tsc / astro check
 pnpm agents:check                 # skill copies in sync
-pnpm format:check && pnpm lint    # Prettier and ESLint on the files changed against origin/master
+pnpm format:check && pnpm lint    # Prettier and ESLint on the whole repo
 pnpm ci:local                     # the CI jobs node, dotnet and infra on your machine (scripts/ci-local.ts)
 cd apps/api && dotnet build -warnaserror && dotnet test   # --filter "Category!=Ffmpeg" skips the real-ffmpeg tests
 cd apps/api && dotnet run --project src/Blog.Api   # API on :5090
@@ -75,8 +75,8 @@ tag → production (`alanshalem.com`) with the same images, rollback = the workf
 VPS operations step by step (every system on the VPS, a check per phase): `docs/vps-guide.md`. Releases (PR → staging → tag → production, hotfix, rollback, one-time setup): `docs/release-guide.md`.
 
 **How to verify = CI.** `.github/workflows/ci.yml` runs on every push and PR to `master` (read-only, actions pinned by
-SHA): jobs `node` (install, Prettier and ESLint on the changed files, typecheck, `pnpm test`, admin build,
-`agents:check`), `dotnet` (`dotnet format` on the changed C#, `-warnaserror` build + all tests inside the `dev` target
+SHA): jobs `node` (install, Prettier and ESLint on the whole repo, typecheck, `pnpm test`, admin build,
+`agents:check`), `dotnet` (`dotnet format whitespace` on the whole API, `-warnaserror` build + all tests inside the `dev` target
 of `apps/api/Dockerfile`, real ffmpeg), `infra` (`docker compose config -q` for the three
 stacks, `caddy validate`), `images` (build the three production images, Trivy, publish to GHCR on `master`) and `security` (gitleaks over the full
 history, `pnpm audit --prod`, vulnerable NuGet packages). `pnpm ci:local` runs the `node`, `dotnet` and `infra` jobs locally with the same steps (a test
@@ -85,6 +85,7 @@ keeps it equal to `ci.yml`); the commands are in `docs/README.md` "How to verify
 ## Non-negotiable rules
 
 **Security**
+
 - Never read, print or commit secrets: `.env`, `infra/.env.example` values, user-secrets, tokens, password hashes of
   real deployments. `infra/local.env` holds throwaway local-only values bound to 127.0.0.1; never reuse them on the VPS.
 - Markdown never accepts raw HTML: everything is escaped (`escapeHtml`) and URLs pass `sanitizeUrl`
@@ -97,6 +98,7 @@ keeps it equal to `ci.yml`); the commands are in `docs/README.md` "How to verify
 - Uploads are verified by magic bytes (SVG accepted only to be rasterized: never stored or served as SVG); originals of videos never reach `/media`.
 
 **Bilingual (es default, en)**
+
 - Post content: one version per language, translated **by hand only** (no machine translation anywhere).
 - Customizable texts have a Spanish field plus an `En` field that falls back to Spanish (`tagline`/`taglineEn`,
   `bio`/`bioEn`, hero `alt`/`altEn`) — **except proper names**: the site/author `name` and the hero photo `credit` are
@@ -106,6 +108,7 @@ keeps it equal to `ci.yml`); the commands are in `docs/README.md` "How to verify
   the first `Accept-Language` preference (the admin sends its UI language). Skill `bilingual-i18n`.
 
 **Accessibility and robustness**
+
 - Target WCAG 2.2 AA in site and admin: contrast measured (tests guard the tokens), visible focus, keyboard reachable
   everything, DOM order = visual order, accessible name starts with the visible text, pause control for motion,
   `prefers-reduced-motion` and Save-Data respected. Skill `accessibility-wcag`.
@@ -114,6 +117,7 @@ keeps it equal to `ci.yml`); the commands are in `docs/README.md` "How to verify
 - Body headings are standard: `##` = h2, `###` = h3 (a body `#` also renders as h2; the post title is the only h1).
 
 **Engineering**
+
 - Tests first for behavior changes: write the failing test (RED), make it pass (GREEN), keep previous behavior pinned.
   Skill `testing-tdd`.
 - Principles as applied here: **one source of truth** per fact (languages, limits, URLs, tokens, actions, messages)
@@ -145,8 +149,8 @@ keeps it equal to `ci.yml`); the commands are in `docs/README.md` "How to verify
       CI jobs you touched reproduced locally (`pnpm ci:local`, README "How to verify").
 - [ ] Both languages covered (dictionary keys, `En` fields, routes); accessible names and keyboard path checked.
 - [ ] Infra changes run for real (Caddy validated, compose brought up), not only text-tested.
-- [ ] Docs that describe the change updated in the same commit (README, `DESIGN-SYSTEM.md`, skills + `node
-      tooling/agents/sync.ts`).
+- [ ] Docs that describe the change updated in the same commit (README, `DESIGN-SYSTEM.md`, skills +
+      `node tooling/agents/sync.ts`).
 - [ ] `git status` shows only intended files: no scratch dirs, caches, databases or secrets.
 
 ## Commits and review
@@ -161,17 +165,17 @@ keeps it equal to `ci.yml`); the commands are in `docs/README.md` "How to verify
 
 ## Skills index (`.agents/skills/<name>/SKILL.md`)
 
-| Skill | Load when… |
-|---|---|
-| `blog-architecture` | you need the map: where code lives, data flow, contracts between apps, single sources of truth |
-| `dotnet-api-conventions` | touching `apps/api`: entities, use cases, endpoints, errors/messages, EF Core migrations |
-| `astro-site-conventions` | touching `apps/web`: pages, `src/lib` modules, build-time API reads, inline scripts |
-| `react-admin-conventions` | touching `apps/admin`: api client, hooks, components, editor action registry, limits |
-| `markdown-renderer` | touching `packages/markdown` or how post bodies render in site and preview |
-| `bilingual-i18n` | adding any user-visible text, a customizable field, a route, or anything language-dependent |
-| `accessibility-wcag` | building or reviewing any UI in site or admin |
-| `design-system` | styling: tokens, typography, colors, overlays, components |
-| `media-pipeline` | images or videos: upload, processing, storage, serving, rendering |
-| `testing-tdd` | writing or running tests in any part of the repo |
-| `docker-and-deploy` | Docker, compose, Caddy, the builder, VPS deploy, local dev environment |
-| `commit-and-review` | preparing commits, splitting work for review, handling review findings |
+| Skill                     | Load when…                                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------------------------- |
+| `blog-architecture`       | you need the map: where code lives, data flow, contracts between apps, single sources of truth |
+| `dotnet-api-conventions`  | touching `apps/api`: entities, use cases, endpoints, errors/messages, EF Core migrations       |
+| `astro-site-conventions`  | touching `apps/web`: pages, `src/lib` modules, build-time API reads, inline scripts            |
+| `react-admin-conventions` | touching `apps/admin`: api client, hooks, components, editor action registry, limits           |
+| `markdown-renderer`       | touching `packages/markdown` or how post bodies render in site and preview                     |
+| `bilingual-i18n`          | adding any user-visible text, a customizable field, a route, or anything language-dependent    |
+| `accessibility-wcag`      | building or reviewing any UI in site or admin                                                  |
+| `design-system`           | styling: tokens, typography, colors, overlays, components                                      |
+| `media-pipeline`          | images or videos: upload, processing, storage, serving, rendering                              |
+| `testing-tdd`             | writing or running tests in any part of the repo                                               |
+| `docker-and-deploy`       | Docker, compose, Caddy, the builder, VPS deploy, local dev environment                         |
+| `commit-and-review`       | preparing commits, splitting work for review, handling review findings                         |

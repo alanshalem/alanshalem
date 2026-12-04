@@ -42,9 +42,11 @@ const fieldText = (content: PostInput, field: ContentField): string => {
 
 /** From the revision (`revision`) to what is being edited (`current`). */
 export function compareRevision(revision: PostInput, current: PostInput): RevisionComparison {
-  const fields = FIELDS.map((field) => ({ field, before: fieldText(revision, field), after: fieldText(current, field) })).filter(
-    (change) => change.before !== change.after,
-  );
+  const fields = FIELDS.map((field) => ({
+    field,
+    before: fieldText(revision, field),
+    after: fieldText(current, field),
+  })).filter((change) => change.before !== change.after);
   const bodyChanged = revision.body !== current.body;
   return {
     fields,

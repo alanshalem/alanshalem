@@ -48,7 +48,8 @@ export function ImageField({ legend, url, alt, onUrlChange, onAltChange, altMaxL
     }
   };
 
-  const describedBy = [error ? `${id}-url-error` : null, help ? `${id}-help` : null].filter(Boolean).join(' ') || undefined;
+  const describedBy =
+    [error ? `${id}-url-error` : null, help ? `${id}-help` : null].filter(Boolean).join(' ') || undefined;
 
   return (
     <fieldset className="image-field">

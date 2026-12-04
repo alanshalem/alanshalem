@@ -31,7 +31,10 @@ describe('renderProfile', () => {
     it(`${name}: self-contained, accessible and light SVG (GitHub camo rules)`, () => {
       const svg = files[name]!;
       assertWellFormed(svg, name);
-      assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="\d+" height="\d+" viewBox="0 0 \d+ \d+" role="img" aria-labelledby="title desc">/);
+      assert.match(
+        svg,
+        /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="\d+" height="\d+" viewBox="0 0 \d+ \d+" role="img" aria-labelledby="title desc">/,
+      );
       assert.match(svg, /<title id="title">[^<]+<\/title><desc id="desc">[^<]+<\/desc>/);
       assert.doesNotMatch(svg, /<script|foreignObject|<image|@import|url\((?!#)|javascript:/i);
       for (const [, href] of svg.matchAll(/href="([^"]*)"/g)) {
@@ -40,7 +43,8 @@ describe('renderProfile', () => {
       }
       assert.equal([...svg.matchAll(/http/g)].length, 1, `${name}: only the xmlns may hold a URL`);
       assert.ok(Buffer.byteLength(svg) < 60_000, `${name}: ${Buffer.byteLength(svg)} bytes`);
-      if (/animation/.test(svg)) assert.match(svg, /@media \(prefers-reduced-motion: reduce\)\{\*\{animation:none!important\}\}/);
+      if (/animation/.test(svg))
+        assert.match(svg, /@media \(prefers-reduced-motion: reduce\)\{\*\{animation:none!important\}\}/);
       for (const [, fill] of svg.matchAll(/<g fill="([^"]+)" transform/g)) {
         assert.ok(TEXT_COLORS.includes(fill!), `${name}: text in ${fill}, outside the colors with measured contrast`);
       }
@@ -55,16 +59,30 @@ describe('renderProfile', () => {
   it('every data card describes its values in <desc> (the text is drawn as outlines)', () => {
     const n = (v: number): string => v.toLocaleString('en-US');
     const stats = descOf(files['stats.svg']!);
-    for (const value of [fixture.stars, fixture.forks, fixture.commitsLastYear, fixture.pullRequests, fixture.issues, fixture.repos, fixture.followers]) {
+    for (const value of [
+      fixture.stars,
+      fixture.forks,
+      fixture.commitsLastYear,
+      fixture.pullRequests,
+      fixture.issues,
+      fixture.repos,
+      fixture.followers,
+    ]) {
       assert.ok(stats.includes(n(value)), `stats: falta ${value} en "${stats}"`);
     }
     assert.match(descOf(files['languages.svg']!), /^Top languages by code size: TypeScript \d+(\.\d)?%/);
-    assert.match(descOf(files['streak.svg']!), /Total contributions: [\d,]+.*Current streak: \d+ days?.*Longest streak: \d+ days?/);
+    assert.match(
+      descOf(files['streak.svg']!),
+      /Total contributions: [\d,]+.*Current streak: \d+ days?.*Longest streak: \d+ days?/,
+    );
     assert.match(descOf(files['trophies.svg']!), /^Stars: (rank (C|B|A|AA|AAA|S)|unranked)/);
   });
 
   it('the calendar measures intensity against the busiest day of the 12 months it shows', () => {
-    const svg = renderProfile({ ...fixture, contributions: { '2021-01-01': 1000, [fixture.fetchedAt.slice(0, 10)]: 4 } })['streak.svg']!;
+    const svg = renderProfile({
+      ...fixture,
+      contributions: { '2021-01-01': 1000, [fixture.fetchedAt.slice(0, 10)]: 4 },
+    })['streak.svg']!;
     assert.match(svg, /fill="#9db2ff" fill-opacity="1"/);
   });
 

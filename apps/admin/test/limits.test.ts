@@ -82,7 +82,13 @@ describe('LIMITS: the same numbers as the API domain', () => {
 
 describe('no stray limit number outside src/limits.ts', () => {
   // The inputs' `maxLength` used to be literals (200, 120, 400, 300): they must come from LIMITS.
-  for (const file of ['pages/PostEditorPage.tsx', 'components/ImageField.tsx', 'hero/HeroImageForm.tsx', 'pages/SettingsPage.tsx', 'settings/BioField.tsx']) {
+  for (const file of [
+    'pages/PostEditorPage.tsx',
+    'components/ImageField.tsx',
+    'hero/HeroImageForm.tsx',
+    'pages/SettingsPage.tsx',
+    'settings/BioField.tsx',
+  ]) {
     it(file, () => {
       const text = readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
       assert.deepEqual(text.match(/maxLength=\{\d+\}/g) ?? [], []);

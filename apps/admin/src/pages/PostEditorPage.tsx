@@ -107,7 +107,8 @@ export function PostEditorPage({ postId, onError }: Props) {
   // `saved`, so a draft that already saved itself does not ask.
   useUnsavedGuard(dirty);
 
-  const update = <K extends keyof PostForm>(key: K, value: PostForm[K]): void => setForm((current) => ({ ...current, [key]: value }));
+  const update = <K extends keyof PostForm>(key: K, value: PostForm[K]): void =>
+    setForm((current) => ({ ...current, [key]: value }));
 
   const handleTitleChange = (title: string): void => {
     setTitleError(null);
@@ -119,51 +120,54 @@ export function PostEditorPage({ postId, onError }: Props) {
    * `auto` (autosave): no "Guardado." notice and the form is not replaced by what the API normalizes (trimming a
    * trailing space of the title while typing would eat that space).
    */
-  const save = useCallback(async ({ auto = false }: { auto?: boolean } = {}): Promise<Post | null> => {
-    if (savingRef.current) return null;
-    const fail = (text: string): null => {
-      setMessage({ kind: 'error', text });
-      setSaveState({ kind: 'error' });
-      return null;
-    };
-    if (form.title.trim() === '') {
-      setTitleError(t('post.titleRequired'));
-      titleRef.current?.focus();
-      return fail(t('post.titleRequired'));
-    }
-    const cover = validateCover(form.coverUrl, form.coverAlt, i18n);
-    if (!cover.ok) {
-      setCoverError(cover.error);
-      return fail(cover.error);
-    }
-    setCoverError(null);
-    savingRef.current = true;
-    setBusy(true);
-    setSaveState({ kind: 'saving' });
-    setMessage(null);
-    try {
-      const input = toPostInput(form, { coverUrl: cover.coverUrl, coverAlt: cover.coverAlt });
-      const result = post ? await api.updatePost(post.id, input) : await api.createPost(input, newLang);
-      const resultForm = toPostForm(result);
-      // What was typed while the request was in flight is not overwritten: it stays as an unsaved change.
-      const keepForm = auto || formRef.current !== form;
-      setPost(result);
-      if (!keepForm) setForm(resultForm);
-      setSaved(JSON.stringify(keepForm ? form : resultForm));
-      setSaveState({ kind: 'saved', at: new Date() });
-      // The new post gets its own URL. replaceState (and not navigate) so hashchange does not fire: it would remount
-      // the page in the middle of a "Publicar" and lose the result message.
-      if (!post) window.history.replaceState(null, '', href.post(result.id));
-      if (!auto) setMessage({ kind: 'ok', text: t('post.saved') });
-      return result;
-    } catch (caught) {
-      if (onError(caught)) return null;
-      return fail(errorMessage(caught, t('post.saveError')));
-    } finally {
-      savingRef.current = false;
-      setBusy(false);
-    }
-  }, [form, post, newLang, onError, i18n, t]);
+  const save = useCallback(
+    async ({ auto = false }: { auto?: boolean } = {}): Promise<Post | null> => {
+      if (savingRef.current) return null;
+      const fail = (text: string): null => {
+        setMessage({ kind: 'error', text });
+        setSaveState({ kind: 'error' });
+        return null;
+      };
+      if (form.title.trim() === '') {
+        setTitleError(t('post.titleRequired'));
+        titleRef.current?.focus();
+        return fail(t('post.titleRequired'));
+      }
+      const cover = validateCover(form.coverUrl, form.coverAlt, i18n);
+      if (!cover.ok) {
+        setCoverError(cover.error);
+        return fail(cover.error);
+      }
+      setCoverError(null);
+      savingRef.current = true;
+      setBusy(true);
+      setSaveState({ kind: 'saving' });
+      setMessage(null);
+      try {
+        const input = toPostInput(form, { coverUrl: cover.coverUrl, coverAlt: cover.coverAlt });
+        const result = post ? await api.updatePost(post.id, input) : await api.createPost(input, newLang);
+        const resultForm = toPostForm(result);
+        // What was typed while the request was in flight is not overwritten: it stays as an unsaved change.
+        const keepForm = auto || formRef.current !== form;
+        setPost(result);
+        if (!keepForm) setForm(resultForm);
+        setSaved(JSON.stringify(keepForm ? form : resultForm));
+        setSaveState({ kind: 'saved', at: new Date() });
+        // The new post gets its own URL. replaceState (and not navigate) so hashchange does not fire: it would remount
+        // the page in the middle of a "Publicar" and lose the result message.
+        if (!post) window.history.replaceState(null, '', href.post(result.id));
+        if (!auto) setMessage({ kind: 'ok', text: t('post.saved') });
+        return result;
+      } catch (caught) {
+        if (onError(caught)) return null;
+        return fail(errorMessage(caught, t('post.saveError')));
+      } finally {
+        savingRef.current = false;
+        setBusy(false);
+      }
+    },
+    [form, post, newLang, onError, i18n, t],
+  );
 
   useAutosave(
     canAutosave({ exists: post !== null, published: isPublished, title: form.title, dirty, saving: busy }),
@@ -281,9 +285,7 @@ export function PostEditorPage({ postId, onError }: Props) {
           <span className="meta" role="status">
             {saveStatusText({ state: saveState, dirty, exists: post !== null, published: isPublished }, i18n)}
           </span>
-          {post && (
-            <span className={`chip chip-${post.status}`}>{statusLabel(post.status, i18n)}</span>
-          )}
+          {post && <span className={`chip chip-${post.status}`}>{statusLabel(post.status, i18n)}</span>}
           <button type="button" disabled={busy || !dirty} onClick={() => void save()}>
             {t('common.save')}
           </button>
@@ -363,7 +365,13 @@ export function PostEditorPage({ postId, onError }: Props) {
         </label>
         <label className="field">
           <span className="label">{t('post.summary')}</span>
-          <textarea ref={summaryRef} value={form.summary} onChange={(event) => update('summary', event.target.value)} rows={2} maxLength={LIMITS.post.summary} />
+          <textarea
+            ref={summaryRef}
+            value={form.summary}
+            onChange={(event) => update('summary', event.target.value)}
+            rows={2}
+            maxLength={LIMITS.post.summary}
+          />
         </label>
         <label className="field">
           <span className="label">{t('post.tags')}</span>

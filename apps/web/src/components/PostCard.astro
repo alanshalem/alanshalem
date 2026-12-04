@@ -19,7 +19,9 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3';
 <article class="card">
   <CoverMedia cover={post.cover} ratio="card" decorative />
   <p class="eyebrow">{eyebrow}</p>
-  <Heading class="card-title"><a href={postPath(post)}>{post.title}</a></Heading>
+  <Heading class="card-title">
+    <a href={postPath(post)}>{post.title}</a>
+  </Heading>
   {post.description && <p class="card-dek">{post.description}</p>}
   <p class="meta">
     <time datetime={post.publishedAt.toISOString()}>{formatDate(post.lang, post.publishedAt)}</time> ·{' '}

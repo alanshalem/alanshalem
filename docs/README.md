@@ -51,20 +51,20 @@ inserted (a PDF, a binary file, a HEIC photo the server cannot decode) is said i
 The idea: **visitors never touch the API or the database**. Everything public is pre-generated HTML, so the server
 barely works at rest and the site stays up even if the API goes down.
 
-| Folder | What it is |
-|---|---|
-| `packages/markdown` | Own Markdown renderer, no dependencies. Used by the admin (preview) and by Astro, so **the preview is identical to the published page**. |
-| `packages/math` | TeX → MathML with Temml (no runtime script). Injected into `packages/markdown`'s `math` option by both the admin preview and the site build (`postBodyOptions`), so formulas look the same in both. |
-| `packages/tokens` | Design tokens (`tokens.css`, the single source) and the `.prose` styles. |
-| `apps/admin` | React 19 + Vite. Native Markdown editor (`<textarea>` + pure command functions). |
-| `apps/web` | Astro 7, static output. Reads the posts from the API at build time. |
-| `apps/api` | .NET 11, Clean Architecture (Domain / Application / Infrastructure / Api), EF Core + SQLite. |
-| `apps/builder` | Dependency-free Node service: receives the build request, generates the site and swaps `current` atomically. |
-| `infra` | `docker-compose.yml` (VPS), `compose.dokploy.yml` (the same behind Dokploy's Traefik), `compose.local.yml` + `local.env` (local copy), `compose.dev.yml` (development), `caddy/` (Caddyfile and Caddy's Dockerfile, which also builds the admin), `backup.sh` / `restore.sh`. |
-| `infra/test` | Guards for the compose files, the Dockerfiles, the ports and the Caddyfile, and the backup scripts with a fake `docker` (`pnpm test:infra`). |
-| `tooling/profile` | Generator of the profile README images (`assets/profile/`); run by the `profile.yml` Action. |
-| `tooling/agents` | Copies the skills to each agent and checks them (`pnpm agents:sync`, `pnpm agents:check`). |
-| `.agents/skills` | Agent skills (single source; `.claude/skills` and `.github/skills` are generated copies). General context: `AGENTS.md`. |
+| Folder              | What it is                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/markdown` | Own Markdown renderer, no dependencies. Used by the admin (preview) and by Astro, so **the preview is identical to the published page**.                                                                                                                                                                                                                                                      |
+| `packages/math`     | TeX → MathML with Temml (no runtime script). Injected into `packages/markdown`'s `math` option by both the admin preview and the site build (`postBodyOptions`), so formulas look the same in both.                                                                                                                                                                                           |
+| `packages/tokens`   | Design tokens (`tokens.css`, the single source) and the `.prose` styles.                                                                                                                                                                                                                                                                                                                      |
+| `apps/admin`        | React 19 + Vite. Native Markdown editor (`<textarea>` + pure command functions).                                                                                                                                                                                                                                                                                                              |
+| `apps/web`          | Astro 7, static output. Reads the posts from the API at build time.                                                                                                                                                                                                                                                                                                                           |
+| `apps/api`          | .NET 11, Clean Architecture (Domain / Application / Infrastructure / Api), EF Core + SQLite.                                                                                                                                                                                                                                                                                                  |
+| `apps/builder`      | Dependency-free Node service: receives the build request, generates the site and swaps `current` atomically.                                                                                                                                                                                                                                                                                  |
+| `infra`             | `docker-compose.yml` (VPS), `compose.dokploy.yml` (the same behind Dokploy's Traefik), `compose.local.yml` + `local.env` (local copy), `compose.dev.yml` (development), `caddy/` (Caddyfile and Caddy's Dockerfile, which also builds the admin), `backup.sh` / `restore.sh`.                                                                                                                 |
+| `infra/test`        | Guards for the compose files, the Dockerfiles, the ports and the Caddyfile, and the backup scripts with a fake `docker` (`pnpm test:infra`).                                                                                                                                                                                                                                                  |
+| `tooling/profile`   | Generator of the profile README images (`assets/profile/`); run by the `profile.yml` Action.                                                                                                                                                                                                                                                                                                  |
+| `tooling/agents`    | Copies the skills to each agent and checks them (`pnpm agents:sync`, `pnpm agents:check`).                                                                                                                                                                                                                                                                                                    |
+| `.agents/skills`    | Agent skills (single source; `.claude/skills` and `.github/skills` are generated copies). General context: `AGENTS.md`.                                                                                                                                                                                                                                                                       |
 | `.github/workflows` | `ci.yml` (everything in "How to verify", on every push and PR; on `master` it also publishes the images to GHCR), `deploy.yml` (deploys those images: staging after a green CI on `master`, production on a tag; [release guide](release-guide.md)), `dependabot-auto-merge.yml` and `profile.yml` (profile images, daily). `PULL_REQUEST_TEMPLATE.md` and `dependabot.yml` sit next to them. |
 
 ## Local development
@@ -97,31 +97,43 @@ pnpm build:web
 PowerShell, Git Bash or an editor:
 
 - **pre-commit** runs lint-staged on the staged files only (a few seconds): Prettier formats TypeScript, JavaScript,
-  Astro, JSON and YAML, ESLint lints TypeScript and JavaScript (it never rewrites code), and
+  JSON, YAML, HTML, Markdown and CSS, ESLint lints TypeScript and JavaScript (it never rewrites code), and
   `dotnet format whitespace` formats the staged C# of the API. A lint error stops the commit.
 - **commit-msg** requires a [Conventional Commit](https://www.conventionalcommits.org/) (`type(scope): summary`, see
   `AGENTS.md`), checked by commitlint.
 
-| Tool | Config | Matches the current code |
-|---|---|---|
-| Editors | `.editorconfig` (+ `apps/api/.editorconfig` for C# analyzers) | UTF-8, LF, two spaces; four in C#; tabs in shell scripts and the Caddyfile |
-| Line endings | `.gitattributes` | `* text=auto eol=lf`; images, fonts, videos and PDFs are binary |
-| Prettier | `.prettierrc.json`, `.prettierignore` | 120 columns, single quotes (double in the compose files), trailing commas, `prettier-plugin-astro` |
-| ESLint | `eslint.config.mjs` | typescript-eslint recommended, without type information; `_name` marks an unused value |
-| commitlint | `commitlint.config.mjs` | `@commitlint/config-conventional`; summaries may start with a proper noun, body lines are not wrapped |
-| .NET analyzers | `AnalysisLevel` `11.0-recommended` in `apps/api/Directory.Build.props` | CI builds with `-warnaserror` |
+| Tool           | Config                                                                 | Matches the current code                                                                                                                         |
+| -------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Editors        | `.editorconfig` (+ `apps/api/.editorconfig` for C# analyzers)          | UTF-8, LF, two spaces; four in C#; tabs in shell scripts and the Caddyfile                                                                       |
+| Line endings   | `.gitattributes`                                                       | `* text=auto eol=lf`; images, fonts, videos and PDFs are binary                                                                                  |
+| Prettier       | `.prettierrc.json`, `.prettierignore`                                  | 120 columns, single quotes (double in the compose files), trailing commas, `prettier-plugin-astro`; code samples in Markdown are left as written |
+| ESLint         | `eslint.config.mjs`                                                    | typescript-eslint recommended, without type information; `_name` marks an unused value                                                           |
+| commitlint     | `commitlint.config.mjs`                                                | `@commitlint/config-conventional`; summaries may start with a proper noun, body lines are not wrapped                                            |
+| .NET analyzers | `AnalysisLevel` `11.0-recommended` in `apps/api/Directory.Build.props` | CI builds with `-warnaserror`                                                                                                                    |
 
-The existing code was not reformatted: a file is formatted the first time a commit touches it, and CI and
-`pnpm ci:local` check only the files a change touches ("How to verify"). Pending decisions (the
-rules stay off, or the files untouched, until the owner decides):
+The whole repo was formatted once (Prettier 3.10.2, `dotnet format whitespace`; the commits are listed in
+`.git-blame-ignore-revs`, so `git blame` skips them) and proven not to change behavior: the site built against a fixed
+stub API differs only in HTML whitespace (CSS, JS and every other file byte-identical; the pages screenshot
+pixel-identical), the admin build differs only where the one ESLint fix dropped two unused variables in
+`apps/admin/src/editor/commands.ts`, the API assemblies are byte-identical (built with `-p:PathMap` and no PDB), and
+every Markdown file renders the same HTML (one list item breaks its line differently). What Prettier still skips, and why (`.prettierignore`):
 
-- Prettier skips Markdown (it would realign every table) and CSS (the hand-aligned one-line rules of `tokens.css`).
+- `packages/tokens/src/tokens.css`: `/<lang>/rss.css` serves it raw, so reformatting it would change a published file.
+- `apps/web/src/pages/index.astro` (the root fallback page; Caddy redirects `/`): formatting adds a space inside each
+  language link, and its underline runs under it.
+- `apps/web/src/pages/[lang]/[posts]/index.astro`: prettier-plugin-astro moves an element's children onto their own
+  lines and Astro keeps that whitespace, which shows here as a gap ("newest first ."). The other Astro components
+  whose formatting changes the built HTML only in whitespace were formatted once screenshots (390 and 1440 px, both
+  languages, the open ☰ panel and the hero's Play/Pause button) proved their pages pixel-identical. When you edit an
+  Astro component, check its pages the same way before keeping Prettier's whitespace.
+- Generated files: the lockfile, `assets/`, the skill copies, the profile fonts, `apps/api/.config/`. The profile
+  bot's block in the root `README.md` sits between `prettier-ignore` markers.
+
+Pending decisions (the rules stay off until the owner decides):
+
 - .NET analyzer rules the code does not follow yet are lowered to suggestions in `apps/api/.editorconfig`: CA1001,
   CA1305, CA1711, CA1848, CA1859, CA1861, CA1870, CA1873, CA2026. CA1707 (underscores in names) is off in the tests,
   whose names are sentences.
-- Known findings that block a commit touching the file: ESLint `no-unused-vars` in `apps/admin/src/editor/commands.ts`
-  (`start` and `end`), `dotnet format whitespace` in `apps/api/src/Blog.Api/Cli/CommandLine.cs` (the switch
-  expression of `RunAsync`).
 - Astro components are formatted but not linted (no Astro ESLint plugin).
 
 ## Development with Docker
@@ -136,11 +148,11 @@ docker compose -f infra/compose.dev.yml --env-file infra/local.env up --build   
 uses, so they change in one place. It goes on every command of this compose project (`up`, `logs`, `down`), as in the
 local copy; without it, compose names the missing variable and does nothing.
 
-| What | URL | Live reload |
-|---|---|---|
-| Admin (Vite) | http://localhost:5173/admin/ — password `admin` | HMR on save |
-| Site (`astro dev`) | http://localhost:4321/ | reloads the page |
-| API (`dotnet watch`, Development) | http://localhost:5090/api/health | hot reload / restart |
+| What                              | URL                                             | Live reload          |
+| --------------------------------- | ----------------------------------------------- | -------------------- |
+| Admin (Vite)                      | http://localhost:5173/admin/ — password `admin` | HMR on save          |
+| Site (`astro dev`)                | http://localhost:4321/                          | reloads the page     |
+| API (`dotnet watch`, Development) | http://localhost:5090/api/health                | hot reload / restart |
 
 - The code is mounted from your disk. `node_modules`, `bin/obj`, the NuGet packages and the data (SQLite, media,
   videos being processed) live in volumes of the `blog-dev` project: they do not mix with the Windows ones nor with
@@ -201,20 +213,20 @@ naming them. The `dotnet` job keeps the NuGet packages in the Docker volume `blo
 `actions/cache`), never in your own NuGet folder. The `images` and `security` jobs stay in CI (image scans and publishing, the whole history and
 online advisories).
 
-Formatting and lint only look at the files changed against the base branch: committed on your branch since it left
-`origin/master`, plus uncommitted edits to tracked files (a new file counts once `git add`ed). In CI the base is the
-pull request's base or, on a push, the previous tip (`CHANGED_SINCE`).
+Formatting and lint check the whole repo (it was formatted once; `.git-blame-ignore-revs` lists those commits), so
+any unformatted file or lint error is new. The pre-commit hook already fixes the staged files.
 
 ```bash
-pnpm format:check   # Prettier --check on the changed files
-pnpm lint           # ESLint on the changed TypeScript and JavaScript
-node scripts/changed-files.mjs dotnet-format   # dotnet format whitespace --verify-no-changes on the changed C# (Docker)
+pnpm format:check   # prettier --check .
+pnpm lint           # eslint --max-warnings 0 .
+# dotnet format whitespace --verify-no-changes over the API, with the SDK of its dev image (after the docker build below)
+docker run --rm --volume "$PWD/apps/api:/src:ro" blog-api-dev dotnet format whitespace /src --folder --verify-no-changes
 ```
 
 The same steps by hand, from the repo root:
 
 ```bash
-# Node (format and lint of the changed files, typecheck, tests of every workspace + profile + skills + infra, admin
+# Node (format and lint of the whole repo, typecheck, tests of every workspace + profile + skills + infra, admin
 # build, skills in sync)
 pnpm install --frozen-lockfile
 pnpm format:check && pnpm lint
@@ -421,6 +433,7 @@ steps, one action at a time: [guide Phases 7–9](vps-guide.md#8-phase-7--projec
    - `COMPOSE_FILE` is for the commands and scripts run on the VPS (`backup.sh`, `restore.sh`, `docker compose ...`);
      Dokploy's own deploy passes the files in its command. `ACME_EMAIL` is not used: Traefik requests the
      certificates.
+
 6. Domains → Add Domain: Service Name `caddy`, Host `staging.alanshalem.com` (or `alanshalem.com`), Path `/`,
    Container Port `80`, HTTPS on, Certificate Provider Let's Encrypt, and Middlewares: production
    `alanshalem-production-proxy-secret@file`; staging `alanshalem-staging-proxy-secret@file` and
@@ -439,10 +452,10 @@ steps, one action at a time: [guide Phases 7–9](vps-guide.md#8-phase-7--projec
      `curl -I -u staging https://staging.alanshalem.com/` answers 302 with `X-Robots-Tag: noindex, nofollow`. If the
      site answers 403, the proxy secret middleware is missing from the domain or its value differs from `PROXY_SECRET`.
    - Nobody skips Traefik: `docker run --rm --network dokploy-network curlimages/curl -s -o /dev/null -w
-     '%{http_code}\n' http://<appName>-caddy-1/` prints `403`.
+'%{http_code}\n' http://<appName>-caddy-1/` prints `403`.
    - The API sees the visitor's real IP (the login rate limit and the logs depend on it): a wrong login,
      `curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'X-Requested-With: blog-admin' -H 'Content-Type:
-     application/json' -d '{"password":"wrong"}' https://alanshalem.com/api/auth/login` (staging: add `-u staging`)
+application/json' -d '{"password":"wrong"}' https://alanshalem.com/api/auth/login` (staging: add `-u staging`)
      prints `401`, and then `docker logs --since 5m <appName>-api-1 2>&1 | grep 'Failed login'` shows
      `Failed login from <your public IP>`. A private address (`10.…`, `172.…`) means every visitor shares one login
      rate limit: check `CADDY_TRUSTED_PROXIES` (`compose.dokploy.yml`) and the address Traefik itself sees.
@@ -453,6 +466,7 @@ steps, one action at a time: [guide Phases 7–9](vps-guide.md#8-phase-7--projec
 
    The full list of checks, with the expected output of each:
    [guide 10.2 and 10.3](vps-guide.md#102-check-from-your-pc).
+
 9. Automatic deploys come from GitHub, not from Dokploy's webhook: turn Auto Deploy off in General (before the deploy
    workflow reaches `master`, or the webhook races it); the workflow keeps it off and sets the branch on every deploy
    (see "Dokploy: release flow"). Its GitHub environments, the API key and the public
@@ -485,7 +499,7 @@ Build once, promote by tag. Step by step: [release-guide.md](release-guide.md).
   never "the head of `master`". A tag on a commit without a green CI run (a `[skip ci]` one) fails before touching
   Dokploy.
 - Rollback of the code = run the Deploy workflow with an older tag (`gh workflow run deploy.yml -f
-  environment=production -f ref=v…`): its images are still in GHCR. Data goes back only with `restore.sh` ("Rollback").
+environment=production -f ref=v…`): its images are still in GHCR. Data goes back only with `restore.sh` ("Rollback").
 - Each deploy sets the Dokploy environment's `IMAGE_TAG`, writes the command above with the service's App Name, turns
   Auto Deploy off and sets the branch (the tag for a release, `master` for staging), then calls `compose.deploy` and
   waits for Dokploy's result. Pressing **Deploy** in the panel redeploys the version last set.
@@ -650,7 +664,7 @@ Careful: Docker opens the ports it publishes in iptables without going through u
 - `docker system df` shows images, build cache and volumes. After several updates: `docker system prune` (stopped
   containers, unnamed images, build cache). **Never** `--volumes` nor `down -v`: they delete the database and the media.
 - Under Dokploy every release pulls three tagged images that stay after the next one. `docker image ls
-  'ghcr.io/alanshalem/*'` lists them; `docker image rm` the old `sha-…` tags you no longer want to roll back to
+'ghcr.io/alanshalem/*'` lists them; `docker image rm` the old `sha-…` tags you no longer want to roll back to
   without pulling (a rollback pulls them again from GHCR).
 - The media (`media`) grows with every uploaded image and video (several AVIF and WebP widths are kept for each image)
   and is never deleted on its own; the backup accumulates it too. The builder keeps the last 3 versions of the site
@@ -678,14 +692,14 @@ Staging is behind basic auth: a check there needs the credentials (or watch prod
   is the one Traefik reports (Caddy trusts it with `CADDY_TRUSTED_PROXIES`; Traefik drops what a visitor sends), and
   only on requests that carry Traefik's `X-Proxy-Secret` (`PROXY_SECRET`): any other request gets a 403, so another
   container on the shared `dokploy-network` can neither forge it nor skip the staging basic auth.
-- Image uploads validated by *magic bytes* (PNG, JPG, GIF, WebP, AVIF, TIFF, SVG), max 8 MB and 100 MP. SVG is only
+- Image uploads validated by _magic bytes_ (PNG, JPG, GIF, WebP, AVIF, TIFF, SVG), max 8 MB and 100 MP. SVG is only
   rasterized on the server (librsvg in the bundled libvips, without loading external references; entity declarations
   refused): the site stores and serves the AVIF/WebP, never the SVG. HEIC, BMP, ICO and JPEG XL are recognized and
   refused by name (the bundled libvips has no decoder for them).
-- Videos (MP4, MOV, WebM, MKV) validated by *magic bytes* and ffprobe, max 200 MB and 15 s; the original (with audio
+- Videos (MP4, MOV, WebM, MKV) validated by _magic bytes_ and ffprobe, max 200 MB and 15 s; the original (with audio
   and metadata) never reaches `/media`.
 - Markdown **does not accept raw HTML** (everything is escaped) and URLs pass an allowlist (`http`, `https`, `mailto`,
-  `tel`, relative). TeX math (`$...$`, `$$` blocks, ```` ```math ````) renders with Temml with `trust: false`: no
+  `tel`, relative). TeX math (`$...$`, `$$` blocks, ` ```math `) renders with Temml with `trust: false`: no
   links, images, classes or styles from TeX; invalid TeX shows its escaped source.
 - `/api/internal` (used by the builder) requires a Bearer token and Caddy blocks it from outside.
 - Containers with `no-new-privileges`, no Linux capabilities except the ones needed, `pids_limit` and memory caps;

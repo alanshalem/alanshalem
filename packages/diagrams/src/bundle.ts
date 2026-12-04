@@ -27,7 +27,9 @@ export const MERMAID_BUNDLE_PATH = MERMAID_SCRIPT_URL.slice(0, MERMAID_SCRIPT_UR
 
 /** The bundle's files, relative to `dist/` and to `MERMAID_BUNDLE_PATH`: the entry and every chunk (.mjs only). */
 export function mermaidBundleFiles(): string[] {
-  const chunks = readdirSync(join(MERMAID_DIST, CHUNKS)).filter((name) => name.endsWith('.mjs')).sort();
+  const chunks = readdirSync(join(MERMAID_DIST, CHUNKS))
+    .filter((name) => name.endsWith('.mjs'))
+    .sort();
   return [ENTRY, ...chunks.map((name) => `${CHUNKS}/${name}`)];
 }
 

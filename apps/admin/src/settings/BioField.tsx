@@ -24,7 +24,9 @@ export function BioField({ name, label, lang, value, error, hint, placeholder, o
   // Deferred: rendering the Markdown does not slow typing.
   const deferred = useDeferredValue(value);
   const html = useMemo(() => renderMarkdown(deferred, { headingOffset: 2 }).html, [deferred]);
-  const describedBy = [error ? `${id}-error` : null, `${id}-count`, hint ? `${id}-hint` : null].filter(Boolean).join(' ');
+  const describedBy = [error ? `${id}-error` : null, `${id}-count`, hint ? `${id}-hint` : null]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div className="bio-editor">

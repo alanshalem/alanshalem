@@ -16,7 +16,11 @@ function parse(text: string): EditorState {
   const open = text.indexOf('«');
   if (open !== -1) {
     const close = text.indexOf('»');
-    return { value: text.slice(0, open) + text.slice(open + 1, close) + text.slice(close + 1), start: open, end: close - 1 };
+    return {
+      value: text.slice(0, open) + text.slice(open + 1, close) + text.slice(close + 1),
+      start: open,
+      end: close - 1,
+    };
   }
   const cursor = text.indexOf('¦');
   return { value: text.replace('¦', ''), start: cursor, end: cursor };
@@ -27,7 +31,9 @@ function run(command: Command, text: string): string {
   const edit = command(state);
   if (!edit) return 'null';
   const { value, start, end } = applyEditToState(state, edit);
-  return start === end ? `${value.slice(0, start)}¦${value.slice(start)}` : `${value.slice(0, start)}«${value.slice(start, end)}»${value.slice(end)}`;
+  return start === end
+    ? `${value.slice(0, start)}¦${value.slice(start)}`
+    : `${value.slice(0, start)}«${value.slice(start, end)}»${value.slice(end)}`;
 }
 
 describe('footnote: reference at the caret and definition at the end with the next free number', () => {
@@ -90,11 +96,16 @@ describe('registry: the new actions reach the toolbar and the palette', () => {
     const toolbar = ids(actions.filter((action) => action.toolbar));
     for (const id of ['footnote', 'callout.note', 'figure', 'compare']) assert.ok(toolbar.includes(id), id);
     const palette = ids(actions.filter(inPalette));
-    for (const id of ['footnote', 'callout.note', 'callout.tip', 'callout.warning', 'figure']) assert.ok(palette.includes(id), id);
+    for (const id of ['footnote', 'callout.note', 'callout.tip', 'callout.warning', 'figure'])
+      assert.ok(palette.includes(id), id);
   });
 
   it('availableActions: without upload there is no image; without another version there is no "view original"', () => {
-    assert.ok(!ids(availableActions(actions, { canUpload: false, canCompare: false })).some((id) => id === 'image' || id === 'compare'));
+    assert.ok(
+      !ids(availableActions(actions, { canUpload: false, canCompare: false })).some(
+        (id) => id === 'image' || id === 'compare',
+      ),
+    );
     const all = ids(availableActions(actions, { canUpload: true, canCompare: true }));
     assert.ok(all.includes('image') && all.includes('compare'));
     assert.equal(availableActions(actions, { canUpload: true, canCompare: true }).length, actions.length);
@@ -103,7 +114,15 @@ describe('registry: the new actions reach the toolbar and the palette', () => {
 
 describe('preview with the same options as the site', () => {
   it('post language, smart typography, figures, standard headings and math', () => {
-    assert.deepEqual(previewOptions('en'), { minHeadingLevel: 2, lang: 'en', smartTypography: true, figures: true, diagrams: true, math: renderTex, highlight: highlightCode });
+    assert.deepEqual(previewOptions('en'), {
+      minHeadingLevel: 2,
+      lang: 'en',
+      smartTypography: true,
+      figures: true,
+      diagrams: true,
+      math: renderTex,
+      highlight: highlightCode,
+    });
     assert.deepEqual(previewOptions('es'), postBodyOptions('es'));
     const html = renderPreview('# Hola\n\n## Sección\n\n### Sub\n\n"citas" -- y...\n\n> [!NOTE]\n> x', 'en').html;
     // ## = h2, ### = h3 (what the H2/H3 buttons say) and a body # is a section too: the h1 is the title.
@@ -118,7 +137,10 @@ describe('preview with the same options as the site', () => {
     const markdown = '($D = \\sigma^2/2$) y ($N_{\\text{ef}}$), cuesta $5 y $10\n\n```math\n\\mu\n```';
     const preview = renderPreview(markdown, 'es');
     assert.equal(preview.html, renderMarkdown(markdown, postBodyOptions('es')).html);
-    assert.match(preview.html, /^<p><span class="math-nowrap">\(<math>.*<\/math>\)<\/span> y <span class="math-nowrap">\(<math><msub><mi>N<\/mi>/);
+    assert.match(
+      preview.html,
+      /^<p><span class="math-nowrap">\(<math>.*<\/math>\)<\/span> y <span class="math-nowrap">\(<math><msub><mi>N<\/mi>/,
+    );
     assert.match(preview.html, /cuesta \$5 y \$10<\/p>\n<div class="math-display" tabindex="0"><math display="block"/);
     assert.equal(preview.text, '(D = \\sigma^2/2) y (N_{\\text{ef}}), cuesta $5 y $10 \\mu');
   });
@@ -132,7 +154,11 @@ describe('counter', () => {
   const stats = (markdown: string, lang: 'es' | 'en' = 'es') => documentStats(renderPreview(markdown, lang).text);
 
   it('words, characters of the read text and minutes with the site formula', () => {
-    assert.deepEqual(stats('# Título\n\nUna **frase** [con](https://x.com) link.'), { words: 5, characters: 26, readingMinutes: 1 });
+    assert.deepEqual(stats('# Título\n\nUna **frase** [con](https://x.com) link.'), {
+      words: 5,
+      characters: 26,
+      readingMinutes: 1,
+    });
     assert.deepEqual(stats(''), { words: 0, characters: 0, readingMinutes: 1 });
     assert.equal(stats(Array(401).fill('palabra').join(' ')).readingMinutes, 3);
   });
@@ -158,9 +184,15 @@ describe('heading outline', () => {
   });
 
   it('if the counts do not match, no line (the outline only moves the preview)', () => {
-    const headings = [{ id: 'x', text: 'x', level: 2 }, { id: 'y', text: 'y', level: 2 }];
+    const headings = [
+      { id: 'x', text: 'x', level: 2 },
+      { id: 'y', text: 'y', level: 2 },
+    ];
     const entries = outlineEntries('    # sangrado', { headings, blockStarts: [0] });
-    assert.deepEqual(entries.map((entry) => entry.line), [null, null]);
+    assert.deepEqual(
+      entries.map((entry) => entry.line),
+      [null, null],
+    );
   });
 
   it('lineOffsets: where each requested line starts', () => {

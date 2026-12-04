@@ -28,24 +28,24 @@ Caddy ─► /srv/site/current (HTML) · /srv/media (uploads) · /srv/admin (SPA
 
 ## Where things live
 
-| You are adding… | Put it in |
-|---|---|
-| A business rule or validation limit | `apps/api/src/Blog.Domain` (entity or `*Content` record, `Max*` constants) |
-| A use case | `apps/api/src/Blog.Application/<Area>/<Area>Service.cs` (+ DTOs in `<Area>Dtos.cs`) |
-| A port (DB, disk, ffmpeg, clock) | interface in `Blog.Application/Abstractions/Ports.cs`, adapter in `Blog.Infrastructure`, registered in `DependencyInjection.cs` |
-| An HTTP route | `Blog.Api/Endpoints/<Area>Endpoints.cs` (maps only its routes; the group in `Program.cs` adds auth) |
-| A user-facing API message | `Blog.Domain/MessageKeys.cs` + `MessageCatalog.cs` (es + en) |
-| Site logic (URLs, data shaping, HTML builders) | `apps/web/src/lib/<topic>.ts` (pure, tested) |
-| Site markup | `apps/web/src/pages/**`, `components/*.astro`, `layouts/BaseLayout.astro` (render only) |
-| Admin HTTP calls | `apps/admin/src/api/client.ts` (only HTTP), types in `api/types.ts` |
-| Admin rules | pure `.ts` module next to its feature (`hero/heroSize.ts`, `posts/lint.ts`, `editor/commands.ts`) |
-| Admin state/effects | `use*.ts` hook in the feature folder; UI in `*.tsx` components |
-| Markdown syntax | `packages/markdown/src` (shared by site and admin preview) |
-| TeX math rendering (formula → MathML) | `packages/math/src/index.ts` (`renderTex`, Temml with `trust: false`), injected into the renderer's `math` option |
-| Code highlighting (fenced code → `hljs-*` spans) | `packages/highlight/src/index.ts` (`highlightCode`, highlight.js core, curated languages), injected into the renderer's `highlight` option; colors are the `--code-*` tokens |
-| Mermaid diagrams | `packages/diagrams` (strict Mermaid, theme from the paper tokens); site: `apps/web/src/components/Diagrams.astro` only on pages with a diagram; admin: `apps/admin/src/editor/useDiagrams.ts` |
-| Colors, fonts, spacing | `packages/tokens/src/tokens.css` (+ `prose.css` for post bodies) |
-| Caching, headers, routing of public URLs | `infra/caddy/Caddyfile` |
+| You are adding…                                  | Put it in                                                                                                                                                                                     |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A business rule or validation limit              | `apps/api/src/Blog.Domain` (entity or `*Content` record, `Max*` constants)                                                                                                                    |
+| A use case                                       | `apps/api/src/Blog.Application/<Area>/<Area>Service.cs` (+ DTOs in `<Area>Dtos.cs`)                                                                                                           |
+| A port (DB, disk, ffmpeg, clock)                 | interface in `Blog.Application/Abstractions/Ports.cs`, adapter in `Blog.Infrastructure`, registered in `DependencyInjection.cs`                                                               |
+| An HTTP route                                    | `Blog.Api/Endpoints/<Area>Endpoints.cs` (maps only its routes; the group in `Program.cs` adds auth)                                                                                           |
+| A user-facing API message                        | `Blog.Domain/MessageKeys.cs` + `MessageCatalog.cs` (es + en)                                                                                                                                  |
+| Site logic (URLs, data shaping, HTML builders)   | `apps/web/src/lib/<topic>.ts` (pure, tested)                                                                                                                                                  |
+| Site markup                                      | `apps/web/src/pages/**`, `components/*.astro`, `layouts/BaseLayout.astro` (render only)                                                                                                       |
+| Admin HTTP calls                                 | `apps/admin/src/api/client.ts` (only HTTP), types in `api/types.ts`                                                                                                                           |
+| Admin rules                                      | pure `.ts` module next to its feature (`hero/heroSize.ts`, `posts/lint.ts`, `editor/commands.ts`)                                                                                             |
+| Admin state/effects                              | `use*.ts` hook in the feature folder; UI in `*.tsx` components                                                                                                                                |
+| Markdown syntax                                  | `packages/markdown/src` (shared by site and admin preview)                                                                                                                                    |
+| TeX math rendering (formula → MathML)            | `packages/math/src/index.ts` (`renderTex`, Temml with `trust: false`), injected into the renderer's `math` option                                                                             |
+| Code highlighting (fenced code → `hljs-*` spans) | `packages/highlight/src/index.ts` (`highlightCode`, highlight.js core, curated languages), injected into the renderer's `highlight` option; colors are the `--code-*` tokens                  |
+| Mermaid diagrams                                 | `packages/diagrams` (strict Mermaid, theme from the paper tokens); site: `apps/web/src/components/Diagrams.astro` only on pages with a diagram; admin: `apps/admin/src/editor/useDiagrams.ts` |
+| Colors, fonts, spacing                           | `packages/tokens/src/tokens.css` (+ `prose.css` for post bodies)                                                                                                                              |
+| Caching, headers, routing of public URLs         | `infra/caddy/Caddyfile`                                                                                                                                                                       |
 
 ## Contracts between apps
 
@@ -60,21 +60,21 @@ Caddy ─► /srv/site/current (HTML) · /srv/media (uploads) · /srv/admin (SPA
 
 ## Single sources of truth (do not duplicate)
 
-| Fact | Owner | Mirrors guarded by |
-|---|---|---|
-| Languages `es` (default) / `en` | `Blog.Domain/Language.cs`, `apps/web/src/lib/i18n.ts`, `apps/admin/src/languages.ts` | one definition per app, nothing generic |
-| Validation limits | C# domain constants | `apps/admin/src/limits.ts` + `apps/admin/test/limits.test.ts` (reads the C#) |
-| Public URLs | `paths` in `apps/web/src/lib/i18n.ts` | pages never build URLs by hand |
-| Site URL | Astro `site` (`apps/web/src/lib/site.ts`) | — |
-| Markdown block boundaries | `renderMarkdown(...).blockStarts` (or `blockStartLines()`) from `@blog/markdown` | the admin outline (and the scroll sync's fallback) read it from the single preview render (a copied regex drifted in 3 cases) |
-| Split-view scroll anchors (blocks + every list item) | `renderMarkdown(...).anchorLines` from `@blog/markdown` | the admin scroll sync pairs it with the preview's top-level elements and `li`s (`apps/admin/test/editor-scroll.test.ts`) |
-| Body render options | `postBodyOptions(lang)` (`packages/math/src/index.ts`) = `POST_BODY_RENDER_OPTIONS` (`packages/markdown/src/presets.ts`) + the TeX renderer + the code highlighter + the post's language | the site build and the admin preview (`apps/admin/src/editor/preview.ts`) both call it; `packages/math/test/math.test.ts` pins the wiring |
-| Editor actions | `apps/admin/src/editor/actions.ts` | toolbar, palette, shortcuts and help read the same list |
-| Design tokens | `packages/tokens/src/tokens.css` | `apps/web/test/contrast.test.ts`; the profile SVGs read the same file (`tooling/profile/src/theme.ts`) |
-| Dev file watching | `tooling/dev-watch.ts` | used by both Vite configs |
-| Agent skills | `.agents/skills/` | `node tooling/agents/sync.ts --check` |
-| How a change is verified | `.github/workflows/ci.yml` (jobs node, dotnet, infra, images, security) | README "How to verify" lists the same commands |
-| Base images and their versions | the Dockerfiles (pinned by digest) | CI reads Node and Caddy from them; `infra/test/compose.test.ts` |
+| Fact                                                 | Owner                                                                                                                                                                                    | Mirrors guarded by                                                                                                                        |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Languages `es` (default) / `en`                      | `Blog.Domain/Language.cs`, `apps/web/src/lib/i18n.ts`, `apps/admin/src/languages.ts`                                                                                                     | one definition per app, nothing generic                                                                                                   |
+| Validation limits                                    | C# domain constants                                                                                                                                                                      | `apps/admin/src/limits.ts` + `apps/admin/test/limits.test.ts` (reads the C#)                                                              |
+| Public URLs                                          | `paths` in `apps/web/src/lib/i18n.ts`                                                                                                                                                    | pages never build URLs by hand                                                                                                            |
+| Site URL                                             | Astro `site` (`apps/web/src/lib/site.ts`)                                                                                                                                                | —                                                                                                                                         |
+| Markdown block boundaries                            | `renderMarkdown(...).blockStarts` (or `blockStartLines()`) from `@blog/markdown`                                                                                                         | the admin outline (and the scroll sync's fallback) read it from the single preview render (a copied regex drifted in 3 cases)             |
+| Split-view scroll anchors (blocks + every list item) | `renderMarkdown(...).anchorLines` from `@blog/markdown`                                                                                                                                  | the admin scroll sync pairs it with the preview's top-level elements and `li`s (`apps/admin/test/editor-scroll.test.ts`)                  |
+| Body render options                                  | `postBodyOptions(lang)` (`packages/math/src/index.ts`) = `POST_BODY_RENDER_OPTIONS` (`packages/markdown/src/presets.ts`) + the TeX renderer + the code highlighter + the post's language | the site build and the admin preview (`apps/admin/src/editor/preview.ts`) both call it; `packages/math/test/math.test.ts` pins the wiring |
+| Editor actions                                       | `apps/admin/src/editor/actions.ts`                                                                                                                                                       | toolbar, palette, shortcuts and help read the same list                                                                                   |
+| Design tokens                                        | `packages/tokens/src/tokens.css`                                                                                                                                                         | `apps/web/test/contrast.test.ts`; the profile SVGs read the same file (`tooling/profile/src/theme.ts`)                                    |
+| Dev file watching                                    | `tooling/dev-watch.ts`                                                                                                                                                                   | used by both Vite configs                                                                                                                 |
+| Agent skills                                         | `.agents/skills/`                                                                                                                                                                        | `node tooling/agents/sync.ts --check`                                                                                                     |
+| How a change is verified                             | `.github/workflows/ci.yml` (jobs node, dotnet, infra, images, security)                                                                                                                  | README "How to verify" lists the same commands                                                                                            |
+| Base images and their versions                       | the Dockerfiles (pinned by digest)                                                                                                                                                       | CI reads Node and Caddy from them; `infra/test/compose.test.ts`                                                                           |
 
 ## CI and dependency updates
 

@@ -9,7 +9,7 @@ const quote = (file) => `"${file}"`;
 
 export default {
   '*.{ts,tsx,mts,cts,js,mjs,cjs}': ['eslint --max-warnings 0 --no-warn-ignored', 'prettier --write --ignore-unknown'],
-  '*.{astro,json,yml,yaml,html}': 'prettier --write --ignore-unknown',
+  '*.{json,yml,yaml,html,md,css}': 'prettier --write --ignore-unknown',
   'apps/api/**/*.cs': (files) =>
     `dotnet format whitespace "${api}" --folder --include ${files.map((file) => quote(relative(api, file))).join(' ')}`,
 };

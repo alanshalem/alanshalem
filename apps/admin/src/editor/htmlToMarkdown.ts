@@ -21,20 +21,99 @@ export interface Converted {
 }
 
 // Dropped with all their content.
-const DROPPED = new Set(['script', 'style', 'head', 'title', 'template', 'noscript', 'iframe', 'object', 'svg', 'math', 'select']);
-const VOID = new Set(['br', 'hr', 'img', 'input', 'meta', 'link', 'wbr', 'col', 'source', 'area', 'base', 'embed', 'param', 'track']);
+const DROPPED = new Set([
+  'script',
+  'style',
+  'head',
+  'title',
+  'template',
+  'noscript',
+  'iframe',
+  'object',
+  'svg',
+  'math',
+  'select',
+]);
+const VOID = new Set([
+  'br',
+  'hr',
+  'img',
+  'input',
+  'meta',
+  'link',
+  'wbr',
+  'col',
+  'source',
+  'area',
+  'base',
+  'embed',
+  'param',
+  'track',
+]);
 const BLOCK = new Set([
-  'p', 'div', 'section', 'article', 'header', 'footer', 'main', 'aside', 'nav', 'figure', 'figcaption', 'address',
-  'body', 'html', 'center', 'dl', 'dt', 'dd', 'details', 'summary', 'form', 'fieldset', 'li',
-  'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'blockquote', 'pre', 'hr', 'table',
+  'p',
+  'div',
+  'section',
+  'article',
+  'header',
+  'footer',
+  'main',
+  'aside',
+  'nav',
+  'figure',
+  'figcaption',
+  'address',
+  'body',
+  'html',
+  'center',
+  'dl',
+  'dt',
+  'dd',
+  'details',
+  'summary',
+  'form',
+  'fieldset',
+  'li',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'ul',
+  'ol',
+  'blockquote',
+  'pre',
+  'hr',
+  'table',
 ]);
 // Opening one of these closes the open sibling of the same kind (HTML allows omitting </p>, </li>, </td>…).
 const SELF_CLOSING_SIBLINGS: Readonly<Record<string, readonly string[]>> = {
-  p: ['p'], li: ['li'], tr: ['tr', 'td', 'th'], td: ['td', 'th'], th: ['td', 'th'],
+  p: ['p'],
+  li: ['li'],
+  tr: ['tr', 'td', 'th'],
+  td: ['td', 'th'],
+  th: ['td', 'th'],
 };
 const ENTITIES: Readonly<Record<string, string>> = {
-  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', mdash: '—', ndash: '–', hellip: '…',
-  laquo: '«', raquo: '»', ldquo: '“', rdquo: '”', lsquo: '‘', rsquo: '’', copy: '©', reg: '®', trade: '™',
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+  mdash: '—',
+  ndash: '–',
+  hellip: '…',
+  laquo: '«',
+  raquo: '»',
+  ldquo: '“',
+  rdquo: '”',
+  lsquo: '‘',
+  rsquo: '’',
+  copy: '©',
+  reg: '®',
+  trade: '™',
 };
 const TOKEN = /<!--[\s\S]*?(?:-->|$)|<![^>]*>|<\/?([a-zA-Z][\w:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
 const ATTRIBUTE = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
@@ -99,7 +178,11 @@ interface Format {
   strike: boolean;
 }
 const NO_FORMAT: Format = { bold: false, italic: false, strike: false };
-const MARKERS: ReadonlyArray<[keyof Format, string]> = [['strike', '~~'], ['bold', '**'], ['italic', '*']];
+const MARKERS: ReadonlyArray<[keyof Format, string]> = [
+  ['strike', '~~'],
+  ['bold', '**'],
+  ['italic', '*'],
+];
 
 const styleOf = (element: Element): string => (element.attrs.style ?? '').toLowerCase().replace(/\s+/g, '');
 
@@ -111,7 +194,10 @@ function formatOf(element: Element): Format {
   const normalWeight = weight === 'normal' || (weight !== undefined && Number(weight) < 600);
   return {
     // The <b style="font-weight:normal"> that wraps everything pasted from Google Docs is NOT bold.
-    bold: ((element.tag === 'b' || element.tag === 'strong') && !normalWeight) || weight === 'bold' || Number(weight) >= 600,
+    bold:
+      ((element.tag === 'b' || element.tag === 'strong') && !normalWeight) ||
+      weight === 'bold' ||
+      Number(weight) >= 600,
     italic: ((element.tag === 'i' || element.tag === 'em') && fontStyle !== 'normal') || fontStyle === 'italic',
     strike: ['s', 'del', 'strike'].includes(element.tag) || /text-decoration[\w-]*:[^;]*line-through/.test(style),
   };
@@ -211,7 +297,14 @@ class Converter {
       case 'blockquote': {
         this.formatted = true;
         const body = this.blocks(element.children).join('\n\n');
-        return body ? [body.split('\n').map((line) => (line ? `> ${line}` : '>')).join('\n')] : [];
+        return body
+          ? [
+              body
+                .split('\n')
+                .map((line) => (line ? `> ${line}` : '>'))
+                .join('\n'),
+            ]
+          : [];
       }
       case 'pre':
         this.formatted = true;
@@ -332,7 +425,10 @@ class Converter {
 }
 
 const indent = (text: string, width: number): string =>
-  text.split('\n').map((line) => (line ? ' '.repeat(width) + line : line)).join('\n');
+  text
+    .split('\n')
+    .map((line) => (line ? ' '.repeat(width) + line : line))
+    .join('\n');
 
 export function htmlToMarkdown(html: string): Converted {
   const converter = new Converter();

@@ -45,7 +45,13 @@ export function HeroTileGrid({ tiles, activeId, onActiveChange, onOpen, describe
   };
 
   return (
-    <ol ref={ref} className="hero-grid" aria-label={t('hero.savedList')} aria-describedby={describedBy} onKeyDown={handleKeyDown}>
+    <ol
+      ref={ref}
+      className="hero-grid"
+      aria-label={t('hero.savedList')}
+      aria-describedby={describedBy}
+      onKeyDown={handleKeyDown}
+    >
       {tiles.map((tile, index) => (
         <li key={tile.image.id}>
           <button

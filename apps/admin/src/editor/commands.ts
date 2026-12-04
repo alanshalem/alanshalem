@@ -7,9 +7,26 @@ import type { Command, TextEdit } from './types.ts';
  * Placeholder texts that end up INSIDE the post: they are in the post's language, not the UI's (the spell checker and
  * the post's readers use that language). The commands that use them exist once per language (`insertLink.en`).
  */
-const CONTENT_PLACEHOLDERS: Record<Lang, { text: string; column: string; cell: string; uploading: string; alt: string; caption: string }> = {
-  es: { text: 'texto', column: 'Columna', cell: 'Dato', uploading: 'Subiendo…', alt: 'descripción', caption: 'epígrafe' },
-  en: { text: 'text', column: 'Column', cell: 'Value', uploading: 'Uploading…', alt: 'description', caption: 'caption' },
+const CONTENT_PLACEHOLDERS: Record<
+  Lang,
+  { text: string; column: string; cell: string; uploading: string; alt: string; caption: string }
+> = {
+  es: {
+    text: 'texto',
+    column: 'Columna',
+    cell: 'Dato',
+    uploading: 'Subiendo…',
+    alt: 'descripción',
+    caption: 'epígrafe',
+  },
+  en: {
+    text: 'text',
+    column: 'Column',
+    cell: 'Value',
+    uploading: 'Uploading…',
+    alt: 'description',
+    caption: 'caption',
+  },
 };
 /** The placeholder target of Ctrl+K: the reviewer treats it as an empty link. */
 export const URL_PLACEHOLDER = 'url';
@@ -22,7 +39,13 @@ export const uploadPlaceholder = (lang: Lang): string => `![${CONTENT_PLACEHOLDE
 
 /** Replaces the selection with `text` and leaves the caret at the end (already converted pasted HTML, markers). */
 export function insertText(text: string): Command {
-  return ({ start, end }) => ({ from: start, to: end, insert: text, selectStart: start + text.length, selectEnd: start + text.length });
+  return ({ start, end }) => ({
+    from: start,
+    to: end,
+    insert: text,
+    selectStart: start + text.length,
+    selectEnd: start + text.length,
+  });
 }
 
 /* =========================================================================
@@ -220,7 +243,7 @@ function toggleLineKind(kind: LineKind): Command {
   const { has, make } = LINE_KINDS[kind];
 
   return (state) => {
-    const { value, start, end } = state;
+    const { value } = state;
     const { lineStart, lineEnd } = selectedLinesRange(state);
     const lines = value.slice(lineStart, lineEnd).split('\n');
 
@@ -324,7 +347,13 @@ export const continueMarkdownBlock: Command = ({ value, start, end }) => {
   const line = value.slice(lineStart, lineEnd);
   const column = start - lineStart;
 
-  const exitBlock = (): TextEdit => ({ from: lineStart, to: lineEnd, insert: '', selectStart: lineStart, selectEnd: lineStart });
+  const exitBlock = (): TextEdit => ({
+    from: lineStart,
+    to: lineEnd,
+    insert: '',
+    selectStart: lineStart,
+    selectEnd: lineStart,
+  });
   const nextLine = (prefix: string): TextEdit => {
     const insert = `\n${prefix}`;
     const cursor = start + insert.length;
@@ -394,8 +423,7 @@ export const insertTable = perLang((lang): Command => {
   return (state) => insertAsBlock(state, template, { from: 2, to: 2 + column.length });
 });
 
-export const insertHorizontalRule: Command = (state) =>
-  insertAsBlock(state, '---', { from: 3, to: 3 });
+export const insertHorizontalRule: Command = (state) => insertAsBlock(state, '---', { from: 3, to: 3 });
 
 /**
  * `markdown` in its own paragraph (a pasted or dropped image): not glued to the next word and, alone in its
@@ -419,7 +447,8 @@ export function insertBlock(markdown: string): Command {
 export function blockSpan(value: string, from: number, to: number): { from: number; to: number } {
   const newlinesAfter = /^\n*/.exec(value.slice(to))?.[0].length ?? 0;
   // The last one of the document: also the line breaks that separated it from the previous one.
-  if (to + newlinesAfter === value.length) return { from: from - (/\n*$/.exec(value.slice(0, from))?.[0].length ?? 0), to: value.length };
+  if (to + newlinesAfter === value.length)
+    return { from: from - (/\n*$/.exec(value.slice(0, from))?.[0].length ?? 0), to: value.length };
   const startsParagraph = from === 0 || value.slice(0, from).endsWith('\n\n');
   return { from, to: startsParagraph ? to + Math.min(2, newlinesAfter) : to };
 }
@@ -431,7 +460,10 @@ export const insertFigure = perLang((lang): Command => {
   const { alt, caption } = CONTENT_PLACEHOLDERS[lang];
   const urlStart = alt.length + 4; // "![" + alt + "]("
   return (state) =>
-    insertAsBlock(state, `![${alt}](${URL_PLACEHOLDER} "${caption}")`, { from: urlStart, to: urlStart + URL_PLACEHOLDER.length });
+    insertAsBlock(state, `![${alt}](${URL_PLACEHOLDER} "${caption}")`, {
+      from: urlStart,
+      to: urlStart + URL_PLACEHOLDER.length,
+    });
 });
 
 /** Callout with the selected lines (or the caret's line) inside; without text, the placeholder selected. */
@@ -439,7 +471,10 @@ export function insertCallout(kind: CalloutKind): Record<Lang, Command> {
   return perLang((lang) => (state) => {
     const { lineStart, lineEnd } = selectedLinesRange(state);
     const selected = state.value.slice(lineStart, lineEnd);
-    const body = (selected.trim() === '' ? CONTENT_PLACEHOLDERS[lang].text : selected).split('\n').map((line) => `> ${line}`).join('\n');
+    const body = (selected.trim() === '' ? CONTENT_PLACEHOLDERS[lang].text : selected)
+      .split('\n')
+      .map((line) => `> ${line}`)
+      .join('\n');
     const marker = `> ${calloutMarker(kind)}\n`;
     return insertAsBlock({ ...state, start: lineStart, end: lineEnd }, marker + body, {
       from: marker.length + 2,
@@ -462,5 +497,11 @@ export const insertFootnote = perLang((lang): Command => ({ value, end }) => {
   const definition = `${FOOTNOTE_DEFINITION.test(lastLine) ? '\n' : '\n\n'}[^${n}]: `;
   const insert = before.slice(end) + definition + CONTENT_PLACEHOLDERS[lang].text;
   const selectEnd = end + insert.length;
-  return { from: end, to: value.length, insert, selectStart: selectEnd - CONTENT_PLACEHOLDERS[lang].text.length, selectEnd };
+  return {
+    from: end,
+    to: value.length,
+    insert,
+    selectStart: selectEnd - CONTENT_PLACEHOLDERS[lang].text.length,
+    selectEnd,
+  };
 });

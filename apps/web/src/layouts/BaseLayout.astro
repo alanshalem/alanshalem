@@ -61,7 +61,9 @@ const t = ui(lang);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
-    {hreflangLinks(alternates).map(({ hreflang, href }) => <link rel="alternate" hreflang={hreflang} href={absoluteUrl(href)} />)}
+    {hreflangLinks(alternates).map(({ hreflang, href }) => (
+      <link rel="alternate" hreflang={hreflang} href={absoluteUrl(href)} />
+    ))}
 
     <meta property="og:site_name" content={settings.name} />
     <meta property="og:type" content={type} />
@@ -82,8 +84,16 @@ const t = ui(lang);
     <link rel="preload" as="font" type="font/woff2" href="/fonts/gloock-latin.woff2" crossorigin />
   </head>
   <body>
-    <a class="skip-link" href="#main-content">{t.skipToContent}</a>
-    <Header lang={lang} currentPath={path} alternates={alternates} switchFallback={switchFallback} overlay={overlayHeader} />
+    <a class="skip-link" href="#main-content">
+      {t.skipToContent}
+    </a>
+    <Header
+      lang={lang}
+      currentPath={path}
+      alternates={alternates}
+      switchFallback={switchFallback}
+      overlay={overlayHeader}
+    />
     <main id="main-content">
       <slot />
     </main>

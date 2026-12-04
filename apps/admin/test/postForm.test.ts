@@ -28,7 +28,15 @@ const post = (overrides: Partial<Post> = {}): Post => ({
 
 describe('EMPTY_POST_FORM: a new post', () => {
   it('starts with every field empty', () => {
-    assert.deepEqual(EMPTY_POST_FORM, { title: '', slug: '', summary: '', tags: '', body: '', coverUrl: '', coverAlt: '' });
+    assert.deepEqual(EMPTY_POST_FORM, {
+      title: '',
+      slug: '',
+      summary: '',
+      tags: '',
+      body: '',
+      coverUrl: '',
+      coverAlt: '',
+    });
   });
 });
 

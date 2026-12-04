@@ -5,8 +5,21 @@
  */
 
 const MIRRORED_STYLES = [
-  'boxSizing', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'fontFamily', 'fontSize', 'fontWeight',
-  'fontStyle', 'letterSpacing', 'lineHeight', 'textTransform', 'wordSpacing', 'textIndent', 'tabSize',
+  'boxSizing',
+  'paddingTop',
+  'paddingRight',
+  'paddingBottom',
+  'paddingLeft',
+  'fontFamily',
+  'fontSize',
+  'fontWeight',
+  'fontStyle',
+  'letterSpacing',
+  'lineHeight',
+  'textTransform',
+  'wordSpacing',
+  'textIndent',
+  'tabSize',
 ] as const;
 
 const ZERO_WIDTH_SPACE = String.fromCharCode(0x200b);
@@ -20,7 +33,11 @@ export interface Box {
 }
 
 /** Builds the mirror with `nodes` inside, lets it be measured and removes it from the document. */
-function withMirror<T>(textarea: HTMLTextAreaElement, nodes: ReadonlyArray<Node | string>, measure: (mirror: HTMLElement) => T): T {
+function withMirror<T>(
+  textarea: HTMLTextAreaElement,
+  nodes: ReadonlyArray<Node | string>,
+  measure: (mirror: HTMLElement) => T,
+): T {
   const mirror = document.createElement('div');
   const computed = getComputedStyle(textarea);
   for (const property of MIRRORED_STYLES) mirror.style[property] = computed[property];
@@ -54,7 +71,9 @@ function marker(text: string): HTMLSpanElement {
 export function measureOffsetTops(textarea: HTMLTextAreaElement, offsets: readonly number[]): number[] {
   const value = textarea.value;
   const markers = offsets.map((offset, i) => marker(value.slice(offset, offsets[i + 1] ?? value.length)));
-  return withMirror(textarea, [value.slice(0, offsets[0] ?? 0), ...markers], () => markers.map((span) => span.offsetTop));
+  return withMirror(textarea, [value.slice(0, offsets[0] ?? 0), ...markers], () =>
+    markers.map((span) => span.offsetTop),
+  );
 }
 
 /** The box of the first line of [from, to): enough to mark a search match. */

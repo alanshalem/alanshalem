@@ -7,12 +7,12 @@ description: "How this blog runs in Docker and on the VPS, covering the dev comp
 
 ## Ways to run it
 
-| Goal | Command | Notes |
-|---|---|---|
+| Goal                                         | Command                                                                                                                                                                                                                                                             | Notes                                                                                                                                                                     |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Dokploy on srv2192513 (production + staging) | Dokploy runs `compose -p <appName> --env-file infra/.env -f infra/docker-compose.yml -f infra/compose.dokploy.yml up -d --remove-orphans --wait` from the repo root (`code/`), with `docker` in front; `.github/workflows/deploy.yml` sets it and starts the deploy | project `<appName>` (one Compose service per environment); the images CI published (`IMAGE_TAG`), no build; Traefik on 80/443 does TLS; Caddy on :80 in `dokploy-network` |
-| Dev, only Docker installed (repo root) | `docker compose -f infra/compose.dev.yml --env-file infra/local.env up --build` | project `blog-dev`; API :5090 (`dotnet watch`), admin :5173 (Vite HMR), site :4321 (`astro dev`); code mounted, deps/bin/obj/NuGet/data in volumes |
-| Local production copy (from `infra/`) | `docker compose -f docker-compose.yml -f compose.local.yml --env-file local.env up -d --build` | project `blog-local`; same images, caps and volumes as the VPS; HTTP only on `127.0.0.1:${LOCAL_PORT}` (8080) |
-| VPS without Dokploy (from `infra/`) | `docker compose --env-file .env up -d --build` | project `blog`; Caddy with automatic TLS on 80/443 |
+| Dev, only Docker installed (repo root)       | `docker compose -f infra/compose.dev.yml --env-file infra/local.env up --build`                                                                                                                                                                                     | project `blog-dev`; API :5090 (`dotnet watch`), admin :5173 (Vite HMR), site :4321 (`astro dev`); code mounted, deps/bin/obj/NuGet/data in volumes                        |
+| Local production copy (from `infra/`)        | `docker compose -f docker-compose.yml -f compose.local.yml --env-file local.env up -d --build`                                                                                                                                                                      | project `blog-local`; same images, caps and volumes as the VPS; HTTP only on `127.0.0.1:${LOCAL_PORT}` (8080)                                                             |
+| VPS without Dokploy (from `infra/`)          | `docker compose --env-file .env up -d --build`                                                                                                                                                                                                                      | project `blog`; Caddy with automatic TLS on 80/443                                                                                                                        |
 
 - `--env-file` goes on **every** command of a project (`up`, `logs`, `ps`, `down`); without it compose names the
   missing variable and stops (accepted trade-off: one env file for dev and the local copy, no silent defaults).
@@ -72,7 +72,7 @@ into the workflow.
   `node -e`), then the pinned Caddy with the Caddyfile and `/srv/admin`.
 - **Published images (build once, promote by tag).** CI's `images` job builds each image with `docker compose build`,
   scans it with Trivy and, on a push to `master`, publishes it as `ghcr.io/alanshalem/blog-<service>:sha-<40-char
-  commit>` (skipped when that tag already exists: a tag is never repointed). Only the Dokploy override uses them;
+commit>` (skipped when that tag already exists: a tag is never repointed). Only the Dokploy override uses them;
   local dev, the local copy and a plain VPS keep `build:` (`infra/test/compose.test.ts` pins both sides). The
   packages must be public: Dokploy pulls without credentials.
 - `.dockerignore` at the root is a **whitelist** (context ~1 MB; no `.env`, data or `node_modules` can leak). A new
@@ -173,7 +173,7 @@ it.
   deleting the service with "delete volumes" ticked runs `down --volumes`.
 - `init-permissions` (one-shot) and the `depends_on` conditions behave as with plain compose. The command ends with
   `--wait` (A2c), so the deploy fails when a container exits or does not get healthy (`container <appName>-caddy-1 is
-  unhealthy` for a SITE_ENV typo, ~4 s; measured locally, compose v5.7.1); `--wait` accepts the one-shot exiting 0.
+unhealthy` for a SITE_ENV typo, ~4 s; measured locally, compose v5.7.1); `--wait` accepts the one-shot exiting 0.
   A failed deploy is not rolled back. `infra/test/compose.test.ts` requires the same command (without `--build`) in
   the header of `compose.dokploy.yml`, the README, `docs/vps-guide.md`, this skill and `deploy.yml`.
 - Availability: Traefik only routes to a healthy container. A deploy that does not change Caddy does not recreate it
@@ -224,14 +224,14 @@ sizes); a helper used by one script lives in that script.
   (a top-level `respond` never ran because `handle` is evaluated first; security fix `48f0158`).
 - `/api/admin/*` → `>Cache-Control "no-store"`. Health check `/api/health` every 2 s, 3 fails.
 - Global options first: `{$CADDY_ACME_EMAIL}` (the whole `email …` option or nothing), `servers {
-  {$CADDY_TRUSTED_PROXIES} }` (empty = trust nobody, the plain VPS; the Dokploy override fills it) and
+{$CADDY_TRUSTED_PROXIES} }` (empty = trust nobody, the plain VPS; the Dokploy override fills it) and
   `order error before handle`. No `trusted_proxies_strict`: it skips every trusted (private) address, and a visitor
   Traefik sees as Docker's gateway became Traefik's IP in the API.
 - Proxy gate, first in the site block: `@unproxied expression {env.PROXY_SECRET} != "" && {header.X-Proxy-Secret} !=
-  {env.PROXY_SECRET}` + `error @unproxied 403`. `error` normally runs after `handle` (the `/api/internal` lesson), hence
+{env.PROXY_SECRET}` + `error @unproxied 403`. `error` normally runs after `handle` (the `/api/internal` lesson), hence
   the global `order`; it is the only `error` in the file (a test counts them). Without `PROXY_SECRET` it matches
   nothing. The secret goes no further: `header_up -X-Proxy-Secret` and the access log's `format filter { wrap json;
-  request>headers>X-Proxy-Secret delete }` (Caddy only redacts Cookie/Authorization on its own).
+request>headers>X-Proxy-Secret delete }` (Caddy only redacts Cookie/Authorization on its own).
 - `SITE_ENV` allowlist: empty snippets `(site-env-production)` and `(site-env-staging)`, and the site block does
   `import site-env-{$SITE_ENV:production}`; any other value fails at load ("File to import not found: site-env-prod"),
   so `caddy validate` fails and the container does not start. Compose cannot validate an enum.

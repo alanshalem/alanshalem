@@ -38,7 +38,11 @@ export function diffLines(before: string, after: string): DiffLine[] {
 
   const oldMiddle = a.slice(start, a.length - end);
   const newMiddle = b.slice(start, b.length - end);
-  return [...run('same', a.slice(0, start)), ...diffMiddle(oldMiddle, newMiddle), ...run('same', a.slice(a.length - end))];
+  return [
+    ...run('same', a.slice(0, start)),
+    ...diffMiddle(oldMiddle, newMiddle),
+    ...run('same', a.slice(a.length - end)),
+  ];
 }
 
 function diffMiddle(a: readonly string[], b: readonly string[]): DiffLine[] {
@@ -52,7 +56,9 @@ function diffMiddle(a: readonly string[], b: readonly string[]): DiffLine[] {
   for (let i = a.length - 1; i >= 0; i--) {
     for (let j = b.length - 1; j >= 0; j--) {
       lcs[i * columns + j] =
-        a[i] === b[j] ? lcs[(i + 1) * columns + j + 1]! + 1 : Math.max(lcs[(i + 1) * columns + j]!, lcs[i * columns + j + 1]!);
+        a[i] === b[j]
+          ? lcs[(i + 1) * columns + j + 1]! + 1
+          : Math.max(lcs[(i + 1) * columns + j]!, lcs[i * columns + j + 1]!);
     }
   }
 

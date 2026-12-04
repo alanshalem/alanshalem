@@ -27,16 +27,27 @@ const path = paths.tag(lang, tag.slug);
 // Topics are written per version and not translated one to one: the switcher leads to the other language's index.
 ---
 
-<BaseLayout lang={lang} title={tag.name} description={`${about}.`} path={path} alternates={{ [lang]: path }} switchFallback={paths.tags}>
+<BaseLayout
+  lang={lang}
+  title={tag.name}
+  description={`${about}.`}
+  path={path}
+  alternates={{ [lang]: path }}
+  switchFallback={paths.tags}
+>
   <header class="page-head">
-    <p class="eyebrow"><a href={paths.tags(lang)}>{t.topics}</a></p>
+    <p class="eyebrow">
+      <a href={paths.tags(lang)}>{t.topics}</a>
+    </p>
     <h1>{tag.name}</h1>
     <p class="page-dek">{articleCount(lang, posts.length)}</p>
   </header>
 
   <section class="section section--flush" aria-label={about}>
     <div class="card-grid">
-      {posts.map((post) => <PostCard post={post} headingLevel={2} />)}
+      {posts.map((post) => (
+        <PostCard post={post} headingLevel={2} />
+      ))}
     </div>
   </section>
 </BaseLayout>

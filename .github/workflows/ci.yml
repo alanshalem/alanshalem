@@ -30,7 +30,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # the base commit, to format-check and lint only the files the change touches
           persist-credentials: false
 
       # The Node of the production images (apps/builder/Dockerfile, the same as infra/caddy/Dockerfile: a test in
@@ -70,15 +69,11 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # Only the files changed against the base branch (the pull request's base, or the previous tip on a push): the
-      # existing code is not reformatted in bulk. scripts/changed-files.mjs falls back to origin/master.
-      - name: Prettier (files changed against the base branch)
+      # The whole repo: it was formatted once (.git-blame-ignore-revs), so any unformatted file or lint error is new.
+      - name: Prettier (whole repo)
         run: pnpm format:check
-        env: &changed-since
-          CHANGED_SINCE: ${{ github.event.pull_request.base.sha || github.event.before }}
-      - name: ESLint (files changed against the base branch)
+      - name: ESLint (whole repo)
         run: pnpm lint
-        env: *changed-since
 
       - run: pnpm typecheck
       - run: pnpm test
@@ -92,7 +87,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # the base commit, to check the formatting of only the C# the change touches
           persist-credentials: false
 
       # The `dev` target of apps/api/Dockerfile: the SDK and ffmpeg 9.1 (SVT-AV1 + x264) pinned by digest, the same as
@@ -100,11 +94,10 @@ jobs:
       - name: API dev image (SDK + ffmpeg)
         run: docker build --target dev --tag blog-api-dev apps/api
 
-      # `dotnet format whitespace --verify-no-changes` on the C# changed against the base branch, with the SDK of the
-      # image (read-only mount, no restore needed). The runner's own Node runs the plain-JavaScript helper.
-      - name: dotnet format (C# changed against the base branch)
-        run: node scripts/changed-files.mjs dotnet-format
-        env: *changed-since
+      # `dotnet format whitespace --verify-no-changes` over every C# file of the API (the solution's folder), with the
+      # SDK of the image: --folder needs no restore, so the read-only mount is enough.
+      - name: dotnet format (whole API)
+        run: docker run --rm --volume "$PWD/apps/api:/src:ro" blog-api-dev dotnet format whitespace /src --folder --verify-no-changes
 
       # The NuGet packages the restore downloads, kept between runs in a runner folder the build mounts (the key changes
       # with the package versions; a near match is restored and topped up).

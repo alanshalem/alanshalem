@@ -5,11 +5,7 @@ import { confirmLeave } from './navigation/leaveGuard.ts';
  * Minimal hash-based router (#/posts/abc). With 4 screens no library is needed, and the hash avoids configuring
  * rewrites on the static server.
  */
-export type Route =
-  | { name: 'posts' }
-  | { name: 'new' }
-  | { name: 'edit'; id: string }
-  | { name: 'settings' };
+export type Route = { name: 'posts' } | { name: 'new' } | { name: 'edit'; id: string } | { name: 'settings' };
 
 function parse(hash: string): Route {
   const path = hash.replace(/^#\/?/, '');
@@ -44,7 +40,15 @@ export function useRoute(): Route {
   useEffect(() => {
     // Links are decided before the hash changes: if cancelled, no history entry is left to undo.
     const onClick = (event: MouseEvent): void => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
       const link = event.target instanceof Element ? event.target.closest('a[href^="#/"]') : null;
       const target = link?.getAttribute('href');
       if (!target) return;

@@ -98,7 +98,10 @@ describe('firstMarkdownImage', () => {
 describe('absoluteImageUrl', () => {
   it('resolves paths against the site and leaves absolute ones', () => {
     assert.equal(absoluteImageUrl('/media/a.png', 'https://blog.com/articulos/x/'), 'https://blog.com/media/a.png');
-    assert.equal(absoluteImageUrl('img/a.png', 'https://blog.com/articulos/x/'), 'https://blog.com/articulos/x/img/a.png');
+    assert.equal(
+      absoluteImageUrl('img/a.png', 'https://blog.com/articulos/x/'),
+      'https://blog.com/articulos/x/img/a.png',
+    );
     assert.equal(absoluteImageUrl('https://cdn.com/a.png', 'https://blog.com/'), 'https://cdn.com/a.png');
   });
 });

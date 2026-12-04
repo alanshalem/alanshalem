@@ -15,7 +15,8 @@ const site = readFileSync(new URL('../src/styles/site.css', import.meta.url), 'u
 
 /** The body of the first block whose selector is exactly `selector` (these stylesheets have no nesting). */
 function block(css: string, selector: string): string {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // A selector list may be split over several lines: `a, b` also matches `a,\nb`.
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replaceAll(', ', ',\\s*');
   const rule = new RegExp(String.raw`(?:^|[}\s])${escaped}\s*\{([^}]*)\}`, 'm').exec(css);
   assert.ok(rule, `missing rule ${selector}`);
   return rule[1]!;
@@ -25,7 +26,8 @@ function block(css: string, selector: string): string {
 function token(name: string, scope = ':root'): string {
   for (const body of [block(tokens, scope), block(tokens, ':root')]) {
     const value = new RegExp(String.raw`(?:^|[;\s{])${name}:\s*([^;]+);`).exec(body)?.[1]?.trim();
-    if (value !== undefined) return value.replace(/var\((--[\w-]+)\)/g, (_, reference: string) => token(reference, scope));
+    if (value !== undefined)
+      return value.replace(/var\((--[\w-]+)\)/g, (_, reference: string) => token(reference, scope));
   }
   assert.fail(`missing token ${name}`);
 }
@@ -103,7 +105,8 @@ const overWhite = (ink: Rgb, alpha: number): Rgb => ink.map((c, i) => WHITE[i]! 
 /** The lowest contrast of `text` in the band [start, end] rem from the layer's edge (every 0.25 rem). */
 function worstContrast(layer: Layer, text: Rgb, end: number, start = 0): number {
   let worst = Infinity;
-  for (let d = start; d <= end; d += 0.25) worst = Math.min(worst, contrast(text, overWhite(layer.stops[0]!.color, alphaAt(layer, d))));
+  for (let d = start; d <= end; d += 0.25)
+    worst = Math.min(worst, contrast(text, overWhite(layer.stops[0]!.color, alphaAt(layer, d))));
   return worst;
 }
 
@@ -148,7 +151,10 @@ describe('hero and cover overlay over a white photo (WCAG 1.4.3)', () => {
     const fade = veil.stops[veil.stops.length - 1]!.at;
     // The veil rises `fade` rem above the text: the text starts where the fade ends and goes down to the bottom.
     assert.equal(token('--overlay-hero-text-fade'), `${fade}rem`);
-    for (const [name, color] of [['text-primary', primary], ['text-secondary', secondary]] as const) {
+    for (const [name, color] of [
+      ['text-primary', primary],
+      ['text-secondary', secondary],
+    ] as const) {
       const ratio = worstContrast(veil, color, fade + 60, fade);
       assert.ok(ratio >= 4.5, `${name} behind the text: ${ratio.toFixed(2)}:1`);
     }
@@ -211,7 +217,10 @@ describe('focus and underline on the white sheet (WCAG 1.4.11)', () => {
 
 /** Every rule of a stylesheet (flat, no nesting) as selector + body. */
 const rulesOf = (css: string): Array<{ selector: string; body: string }> =>
-  [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^}]*)\}/g)].map((m) => ({ selector: m[1]!.trim(), body: m[2]! }));
+  [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^}]*)\}/g)].map((m) => ({
+    selector: m[1]!.trim(),
+    body: m[2]!,
+  }));
 
 describe('highlighted code on the code block background (WCAG 1.4.3)', () => {
   const codeBackground = hex(token('--code-block-bg', '.paper'));
@@ -242,7 +251,27 @@ describe('highlighted code on the code block background (WCAG 1.4.3)', () => {
       if (!/(?:^|;)\s*color:\s*var\(--code-[\w-]+\)/.test(body)) continue;
       for (const match of selector.matchAll(/\.hljs-([\w-]+)/g)) colored.add(match[1]!);
     }
-    for (const name of ['keyword', 'string', 'comment', 'number', 'title', 'built_in', 'attr', 'literal', 'type', 'meta', 'variable', 'name', 'selector-class', 'section', 'addition', 'deletion', 'regexp', 'symbol', 'bullet']) {
+    for (const name of [
+      'keyword',
+      'string',
+      'comment',
+      'number',
+      'title',
+      'built_in',
+      'attr',
+      'literal',
+      'type',
+      'meta',
+      'variable',
+      'name',
+      'selector-class',
+      'section',
+      'addition',
+      'deletion',
+      'regexp',
+      'symbol',
+      'bullet',
+    ]) {
       assert.ok(colored.has(name), `.hljs-${name} has no color`);
     }
   });

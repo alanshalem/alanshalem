@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { escapeHtml, POST_BODY_RENDER_OPTIONS, renderMarkdown, type CodeHighlighter, type RenderOptions } from '../src/index.ts';
+import {
+  escapeHtml,
+  POST_BODY_RENDER_OPTIONS,
+  renderMarkdown,
+  type CodeHighlighter,
+  type RenderOptions,
+} from '../src/index.ts';
 
 /*
  * Code blocks behind two opt-in options. `highlight`: an injected function turns a fenced block's code into HTML (the
@@ -44,7 +50,10 @@ describe('highlight option: fenced code with a language', () => {
 
   it('null keeps the escaped code, exactly as without the option', () => {
     const md = '```unknown\n<b>a</b> & "c"\n```';
-    assert.equal(html(md), '<pre tabindex="0"><code class="language-unknown">&lt;b&gt;a&lt;/b&gt; &amp; &quot;c&quot;</code></pre>');
+    assert.equal(
+      html(md),
+      '<pre tabindex="0"><code class="language-unknown">&lt;b&gt;a&lt;/b&gt; &amp; &quot;c&quot;</code></pre>',
+    );
     assert.deepEqual(renderMarkdown(md, HIGHLIGHT), renderMarkdown(md));
   });
 
@@ -120,7 +129,10 @@ describe('diagrams option: ```mermaid fences', () => {
   });
 
   it('script in a diagram is text, never a tag', () => {
-    const out = html('```mermaid\ngraph TD\n  A["<script>alert(1)</script>"] --> B[<img src=x onerror=alert(1)>]\n```', { diagrams: true });
+    const out = html(
+      '```mermaid\ngraph TD\n  A["<script>alert(1)</script>"] --> B[<img src=x onerror=alert(1)>]\n```',
+      { diagrams: true },
+    );
     assert.doesNotMatch(out, /<script|<img/);
   });
 
@@ -128,25 +140,38 @@ describe('diagrams option: ```mermaid fences', () => {
     const result = renderMarkdown('a\n\n~~~mermaid\ngraph TD\n  A --> B\n~~~\n\nb', { diagrams: true });
     assert.deepEqual(result.blockStarts, [0, 2, 7]);
     assert.equal(result.text, 'a graph TD A --> B b');
-    assert.match(html('- x\n\n  ```mermaid\n  graph TD\n  ```', { diagrams: true }), /<li><p>x<\/p>\n<figure class="diagram">/);
+    assert.match(
+      html('- x\n\n  ```mermaid\n  graph TD\n  ```', { diagrams: true }),
+      /<li><p>x<\/p>\n<figure class="diagram">/,
+    );
   });
 
   it('wins over the highlighter: a diagram source is never highlighted', () => {
-    assert.match(html('```mermaid\ngraph TD\n```', { diagrams: true, ...HIGHLIGHT }), /^<figure class="diagram"><pre class="diagram-source" tabindex="0"><code class="language-mermaid">graph TD<\/code>/);
+    assert.match(
+      html('```mermaid\ngraph TD\n```', { diagrams: true, ...HIGHLIGHT }),
+      /^<figure class="diagram"><pre class="diagram-source" tabindex="0"><code class="language-mermaid">graph TD<\/code>/,
+    );
   });
 
   it('only the exact `mermaid` language; other fences are code as always', () => {
-    assert.equal(html('```Mermaid\nx\n```', { diagrams: true }), '<pre tabindex="0"><code class="language-Mermaid">x</code></pre>');
+    assert.equal(
+      html('```Mermaid\nx\n```', { diagrams: true }),
+      '<pre tabindex="0"><code class="language-Mermaid">x</code></pre>',
+    );
   });
 });
 
 describe('without the options, code renders exactly as before', () => {
   it('a mermaid fence is a code block', () => {
-    assert.equal(html('```mermaid\nA --> B\n```', {}), '<pre tabindex="0"><code class="language-mermaid">A --&gt; B</code></pre>');
+    assert.equal(
+      html('```mermaid\nA --> B\n```', {}),
+      '<pre tabindex="0"><code class="language-mermaid">A --&gt; B</code></pre>',
+    );
   });
 
   it('Markdown without code or diagrams renders byte for byte the same with and without both options', () => {
-    const md = '## T\n\n"Hola" -- *x* `c` [a](/b)\n\n- a\n- b\n\n> [!NOTE]\n> n[^1]\n\n[^1]: nota\n\n| a |\n|---|\n| 1 |\n\n```\nplain\n```';
+    const md =
+      '## T\n\n"Hola" -- *x* `c` [a](/b)\n\n- a\n- b\n\n> [!NOTE]\n> n[^1]\n\n[^1]: nota\n\n| a |\n|---|\n| 1 |\n\n```\nplain\n```';
     const plain = renderMarkdown(md, POST_BODY_RENDER_OPTIONS);
     assert.deepEqual(renderMarkdown(md, { ...POST_BODY_RENDER_OPTIONS, ...HIGHLIGHT, diagrams: true }), plain);
   });

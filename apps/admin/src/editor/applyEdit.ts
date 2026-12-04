@@ -22,9 +22,7 @@ export function applyEditToTextarea(textarea: HTMLTextAreaElement, edit: TextEdi
 
   // An empty insert (deleting) uses "delete" so it does not depend on how the browser treats an empty text.
   const done =
-    edit.insert === ''
-      ? document.execCommand('delete')
-      : document.execCommand('insertText', false, edit.insert);
+    edit.insert === '' ? document.execCommand('delete') : document.execCommand('insertText', false, edit.insert);
 
   if (!done) {
     textarea.setRangeText(edit.insert, edit.from, edit.to, 'end');

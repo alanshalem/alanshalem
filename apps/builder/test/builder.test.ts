@@ -51,7 +51,13 @@ describe('isAuthorized', () => {
 });
 
 describe('loadConfig', () => {
-  const base = { BUILDER_TOKEN: TOKEN, SITE_DIR: '/site', WEB_DIR: '/app/apps/web', API_URL: 'http://api:8080', SITE_URL: 'https://x.com' };
+  const base = {
+    BUILDER_TOKEN: TOKEN,
+    SITE_DIR: '/site',
+    WEB_DIR: '/app/apps/web',
+    API_URL: 'http://api:8080',
+    SITE_URL: 'https://x.com',
+  };
 
   it('loads the values and applies the defaults', () => {
     const config = loadConfig(base);
@@ -91,7 +97,11 @@ describe('BuildQueue', () => {
 
   it('merges several requests in a row into one build', async () => {
     let runs = 0;
-    const queue = new BuildQueue(async () => void (runs += 1), 20, () => undefined);
+    const queue = new BuildQueue(
+      async () => void (runs += 1),
+      20,
+      () => undefined,
+    );
 
     queue.request();
     queue.request();
@@ -149,7 +159,11 @@ describe('BuildQueue', () => {
   });
 
   it('whenIdle resolves right away when nothing is pending', async () => {
-    const queue = new BuildQueue(async () => undefined, 5, () => undefined);
+    const queue = new BuildQueue(
+      async () => undefined,
+      5,
+      () => undefined,
+    );
     await queue.whenIdle();
     assert.equal(queue.isBusy, false);
   });

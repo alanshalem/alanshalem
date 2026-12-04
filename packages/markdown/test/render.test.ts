@@ -18,7 +18,10 @@ describe('paragraphs and emphasis', () => {
   });
 
   it('nests different emphasis', () => {
-    assert.equal(html('**negrita con *cursiva* adentro**'), '<p><strong>negrita con <em>cursiva</em> adentro</strong></p>');
+    assert.equal(
+      html('**negrita con *cursiva* adentro**'),
+      '<p><strong>negrita con <em>cursiva</em> adentro</strong></p>',
+    );
   });
 
   it('a triple delimiter = italic + bold', () => {
@@ -80,7 +83,10 @@ describe('code', () => {
   });
 
   it('the content of a block is not parsed as Markdown', () => {
-    assert.equal(html('```\n# no es titulo\n- ni lista\n```'), '<pre tabindex="0"><code># no es titulo\n- ni lista</code></pre>');
+    assert.equal(
+      html('```\n# no es titulo\n- ni lista\n```'),
+      '<pre tabindex="0"><code># no es titulo\n- ni lista</code></pre>',
+    );
   });
 
   it('a closing fence longer than the opening one closes too', () => {
@@ -114,7 +120,10 @@ describe('headings', () => {
   });
 
   it('the id comes from the plain text, without marks', () => {
-    assert.equal(renderMarkdown('## Usar **`fetch`** con [docs](https://x.com)').headings[0]?.id, 'usar-fetch-con-docs');
+    assert.equal(
+      renderMarkdown('## Usar **`fetch`** con [docs](https://x.com)').headings[0]?.id,
+      'usar-fetch-con-docs',
+    );
   });
 
   it('a title without letters uses a fallback id', () => {
@@ -142,7 +151,10 @@ describe('lists', () => {
   });
 
   it('nested lists', () => {
-    assert.equal(html('- a\n  - b\n  - c\n- d'), '<ul>\n<li>a\n<ul>\n<li>b</li>\n<li>c</li>\n</ul></li>\n<li>d</li>\n</ul>');
+    assert.equal(
+      html('- a\n  - b\n  - c\n- d'),
+      '<ul>\n<li>a\n<ul>\n<li>b</li>\n<li>c</li>\n</ul></li>\n<li>d</li>\n</ul>',
+    );
   });
 
   it('an item can have several paragraphs', () => {
@@ -226,15 +238,24 @@ describe('links and images', () => {
   });
 
   it('balanced parentheses in the URL', () => {
-    assert.equal(html('[w](https://es.wikipedia.org/wiki/Foo_(bar))'), '<p><a href="https://es.wikipedia.org/wiki/Foo_(bar)" rel="noopener noreferrer">w</a></p>');
+    assert.equal(
+      html('[w](https://es.wikipedia.org/wiki/Foo_(bar))'),
+      '<p><a href="https://es.wikipedia.org/wiki/Foo_(bar)" rel="noopener noreferrer">w</a></p>',
+    );
   });
 
   it('image', () => {
-    assert.equal(html('![gato](/img/gato.png "Mi gato")'), '<p><img src="/img/gato.png" alt="gato" title="Mi gato" loading="lazy" decoding="async"></p>');
+    assert.equal(
+      html('![gato](/img/gato.png "Mi gato")'),
+      '<p><img src="/img/gato.png" alt="gato" title="Mi gato" loading="lazy" decoding="async"></p>',
+    );
   });
 
   it('autolink', () => {
-    assert.equal(html('<https://ejemplo.com>'), '<p><a href="https://ejemplo.com" rel="noopener noreferrer">https://ejemplo.com</a></p>');
+    assert.equal(
+      html('<https://ejemplo.com>'),
+      '<p><a href="https://ejemplo.com" rel="noopener noreferrer">https://ejemplo.com</a></p>',
+    );
   });
 
   it('brackets without parentheses stay literal', () => {

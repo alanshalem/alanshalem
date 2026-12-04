@@ -131,7 +131,10 @@ describe('backup.sh and restore.sh', { skip }, () => {
     await mkdir(join(root, 'data', 'keys'), { recursive: true });
     await mkdir(join(root, 'data', 'backups'));
     await mkdir(join(root, 'media', 'abc'), { recursive: true });
-    for (const [name, text] of [['docker', FAKE_DOCKER], ['dotnet', FAKE_DOTNET]] as const) {
+    for (const [name, text] of [
+      ['docker', FAKE_DOCKER],
+      ['dotnet', FAKE_DOTNET],
+    ] as const) {
       await writeFile(join(root, 'bin', name), text);
       await chmod(join(root, 'bin', name), 0o755);
     }
@@ -178,7 +181,8 @@ describe('backup.sh and restore.sh', { skip }, () => {
     });
 
     it('rotates: the 7 newest daily and 4 newest weekly snapshots stay; one weekly per week', async () => {
-      for (let day = 1; day <= 8; day += 1) await mkdir(join(backups, 'daily', `202611${String(day).padStart(2, '0')}T030000Z`), { recursive: true });
+      for (let day = 1; day <= 8; day += 1)
+        await mkdir(join(backups, 'daily', `202611${String(day).padStart(2, '0')}T030000Z`), { recursive: true });
       for (const week of ['20261001', '20261008', '20261015', '20261022']) {
         const dir = join(backups, 'weekly', `${week}T030000Z`);
         await mkdir(dir, { recursive: true });
@@ -190,7 +194,14 @@ describe('backup.sh and restore.sh', { skip }, () => {
       assert.equal(result.code, 0, result.stderr);
       const daily = await list(join(backups, 'daily'));
       assert.equal(daily.length, 7);
-      assert.deepEqual(daily.slice(0, 6), ['20261103T030000Z', '20261104T030000Z', '20261105T030000Z', '20261106T030000Z', '20261107T030000Z', '20261108T030000Z']);
+      assert.deepEqual(daily.slice(0, 6), [
+        '20261103T030000Z',
+        '20261104T030000Z',
+        '20261105T030000Z',
+        '20261106T030000Z',
+        '20261107T030000Z',
+        '20261108T030000Z',
+      ]);
       const weekly = await list(join(backups, 'weekly'));
       assert.deepEqual(weekly.slice(0, 3), ['20261008T030000Z', '20261015T030000Z', '20261022T030000Z']);
       assert.equal(weekly[3], daily[6], "the new weekly is today's daily (there was none from the last 7 days)");
@@ -279,7 +290,8 @@ describe('backup.sh and restore.sh', { skip }, () => {
       await chmod(join(root, 'bin', 'rclone'), 0o755);
     });
     const sixOldDays = async (): Promise<void> => {
-      for (let day = 20; day <= 25; day += 1) await mkdir(join(backups, 'daily', `202611${day}T030000Z`), { recursive: true });
+      for (let day = 20; day <= 25; day += 1)
+        await mkdir(join(backups, 'daily', `202611${day}T030000Z`), { recursive: true });
     };
 
     it('with BACKUP_RCLONE_REMOTE but without rclone, it warns and the local backup stays', async () => {
@@ -327,33 +339,49 @@ describe('backup.sh and restore.sh', { skip }, () => {
 
       assert.equal(result.code, 0, result.stderr);
       assert.doesNotMatch(await calls(), /rclone (sync|delete|purge)/);
-      assert.match(result.stderr, /remote retention skipped: the newest daily snapshot \(29991231T000000Z\) is not this run's/);
+      assert.match(
+        result.stderr,
+        /remote retention skipped: the newest daily snapshot \(29991231T000000Z\) is not this run's/,
+      );
     });
 
     it('with the complete local set, it rotates there with a deletion cap and what is deleted goes to deleted/<date>', async () => {
       await sixOldDays();
 
-      const result = await sh('backup.sh', [], remoteEnv('secret:blog', 'secret: crypt', { FAKE_RCLONE_LSF: 'daily/\ndeleted/' }));
+      const result = await sh(
+        'backup.sh',
+        [],
+        remoteEnv('secret:blog', 'secret: crypt', { FAKE_RCLONE_LSF: 'daily/\ndeleted/' }),
+      );
 
       assert.equal(result.code, 0, result.stderr);
       const stamp = (await list(join(backups, 'daily'))).at(-1)!;
       const log = await calls();
       for (const set of ['daily', 'weekly']) {
         assert.ok(
-          log.includes(`rclone sync ${backups}/${set} secret:blog/${set} --size-only --max-delete 2 --backup-dir secret:blog/deleted/${stamp}/${set}\n`),
+          log.includes(
+            `rclone sync ${backups}/${set} secret:blog/${set} --size-only --max-delete 2 --backup-dir secret:blog/deleted/${stamp}/${set}\n`,
+          ),
           set,
         );
       }
       // Empty folders are deleted separately and without an age filter: with the filter, --rmdirs sees folders with new
       // files (the filtered ones) as empty and tries to delete them.
-      assert.match(log, /rclone delete secret:blog\/deleted --min-age 30d\nrclone rmdirs secret:blog\/deleted --leave-root\n/);
+      assert.match(
+        log,
+        /rclone delete secret:blog\/deleted --min-age 30d\nrclone rmdirs secret:blog\/deleted --leave-root\n/,
+      );
       assert.ok(log.indexOf('rclone copy') < log.indexOf('rclone sync'), 'uploads first, rotates afterwards');
     });
 
     it('without a deleted/ folder there yet, it does not try to clean it', async () => {
       await sixOldDays();
 
-      const result = await sh('backup.sh', [], remoteEnv('secret:blog', 'secret: crypt', { FAKE_RCLONE_LSF: 'daily/' }));
+      const result = await sh(
+        'backup.sh',
+        [],
+        remoteEnv('secret:blog', 'secret: crypt', { FAKE_RCLONE_LSF: 'daily/' }),
+      );
 
       assert.equal(result.code, 0, result.stderr);
       assert.match(await calls(), /rclone sync /);
@@ -368,7 +396,8 @@ describe('backup.sh and restore.sh', { skip }, () => {
       it(`backup.sh and restore.sh --apply target the project and files of that .env (values ${quote ? 'quoted' : 'unquoted'})`, async () => {
         const infra = join(root, 'etc', 'dokploy', 'compose', 'alanshalem-staging-x1y2z3', 'code', 'infra');
         await mkdir(infra, { recursive: true });
-        for (const name of ['backup.sh', 'restore.sh', 'backup-common.sh']) await writeFile(join(infra, name), await readFile(script(name)));
+        for (const name of ['backup.sh', 'restore.sh', 'backup-common.sh'])
+          await writeFile(join(infra, name), await readFile(script(name)));
         await writeFile(
           join(infra, '.env'),
           [
@@ -383,8 +412,21 @@ describe('backup.sh and restore.sh', { skip }, () => {
         const cron = { COMPOSE_PROJECT_NAME: undefined, COMPOSE_FILE: undefined, ENV_FILE: undefined };
         const run = (name: string, args: string[] = []): Promise<Run> =>
           new Promise((resolve) => {
-            execFile('sh', [join(infra, name), ...args], { cwd: root, env: { ...process.env, PATH: `${root}/bin:${process.env.PATH}`, FAKE_ROOT: root, FAKE_CUT_BYTES: '515', BACKUP_DIR: backups, ...cron } }, (error, stdout, stderr) =>
-              resolve({ code: error ? Number(error.code) : 0, stdout, stderr }),
+            execFile(
+              'sh',
+              [join(infra, name), ...args],
+              {
+                cwd: root,
+                env: {
+                  ...process.env,
+                  PATH: `${root}/bin:${process.env.PATH}`,
+                  FAKE_ROOT: root,
+                  FAKE_CUT_BYTES: '515',
+                  BACKUP_DIR: backups,
+                  ...cron,
+                },
+              },
+              (error, stdout, stderr) => resolve({ code: error ? Number(error.code) : 0, stdout, stderr }),
             );
           });
 
@@ -397,7 +439,11 @@ describe('backup.sh and restore.sh', { skip }, () => {
         const subcommands = new Set(targets.map((line) => line.split(' ').at(-1)));
         for (const step of ['exec', 'run', 'stop', 'up']) assert.ok(subcommands.has(step), `no compose ${step} call`);
         for (const line of targets) {
-          assert.match(line, new RegExp(`^${infra} alanshalem-staging-x1y2z3 docker-compose\\.yml:compose\\.dokploy\\.yml \\w+$`), line);
+          assert.match(
+            line,
+            new RegExp(`^${infra} alanshalem-staging-x1y2z3 docker-compose\\.yml:compose\\.dokploy\\.yml \\w+$`),
+            line,
+          );
         }
         // Only the env file names the stack: the scripts pass no project or file of their own.
         for (const call of (await calls()).trim().split('\n')) {
@@ -426,7 +472,8 @@ describe('backup.sh and restore.sh', { skip }, () => {
     const noKeys = async (): Promise<void> => {
       await assert.rejects(readdir(live('keys')), { code: 'ENOENT' });
     };
-    const preRestore = async (): Promise<string[]> => (await list(backups)).filter((name) => name.startsWith('pre-restore-'));
+    const preRestore = async (): Promise<string[]> =>
+      (await list(backups)).filter((name) => name.startsWith('pre-restore-'));
 
     it('without --apply it only checks (with integrity_check): it stops nothing and does not touch the database', async () => {
       const snapshot = await backupThenChange();
@@ -452,11 +499,21 @@ describe('backup.sh and restore.sh', { skip }, () => {
 
       assert.equal(result.code, 0, result.stderr);
       assert.equal(readDb(live('blog.db')), 'test database');
-      assert.deepEqual((await list(live(''))).filter((name) => name.startsWith('blog.db')), ['blog.db']);
+      assert.deepEqual(
+        (await list(live(''))).filter((name) => name.startsWith('blog.db')),
+        ['blog.db'],
+      );
       await noKeys();
       assert.equal(await readFile(join(root, 'media', 'abc', '640.webp'), 'utf8'), 'image');
-      assert.deepEqual((await list(live(''))).filter((name) => name.startsWith('.')), [], 'no temporary folders on the volume');
-      assert.deepEqual((await list(join(root, 'media'))).filter((name) => name.startsWith('.')), []);
+      assert.deepEqual(
+        (await list(live(''))).filter((name) => name.startsWith('.')),
+        [],
+        'no temporary folders on the volume',
+      );
+      assert.deepEqual(
+        (await list(join(root, 'media'))).filter((name) => name.startsWith('.')),
+        [],
+      );
 
       // The previous copy was made by the running API (a consistent copy) and is a snapshot restore.sh accepts.
       const [pre] = await preRestore();
@@ -467,10 +524,20 @@ describe('backup.sh and restore.sh', { skip }, () => {
       assert.deepEqual(await list(live('backups')), []);
 
       const log = await calls();
-      const order = ['run --rm init-permissions', 'exec -T api sh -euc dotnet Blog.Api.dll backup', 'stop api builder', 'up -d --wait', 'exec -T builder node src/request-build.ts'];
+      const order = [
+        'run --rm init-permissions',
+        'exec -T api sh -euc dotnet Blog.Api.dll backup',
+        'stop api builder',
+        'up -d --wait',
+        'exec -T builder node src/request-build.ts',
+      ];
       const positions = order.map((step) => log.indexOf(step));
       for (const [index, step] of order.entries()) assert.ok(positions[index]! >= 0, step);
-      assert.deepEqual([...positions].sort((a, b) => a - b), positions, 'in this order');
+      assert.deepEqual(
+        [...positions].sort((a, b) => a - b),
+        positions,
+        'in this order',
+      );
     });
 
     it('--apply does not bring revoked sessions back: neither the snapshot nor the volume keeps its session keys', async () => {
@@ -529,7 +596,11 @@ describe('backup.sh and restore.sh', { skip }, () => {
       assert.match(result.stderr, /blog\.db arrived incomplete at \/data\/\.restoring\/blog\.db/);
       assert.equal(readDb(live('blog.db')), 'new database');
       assert.deepEqual(await list(live('keys')), ['key-1.xml', 'key-2.xml']);
-      assert.deepEqual((await list(live(''))).filter((name) => name.startsWith('.')), [], 'no temporary folders on the volume');
+      assert.deepEqual(
+        (await list(live(''))).filter((name) => name.startsWith('.')),
+        [],
+        'no temporary folders on the volume',
+      );
       assert.doesNotMatch(await calls(), /stop api builder/);
     });
 
@@ -541,7 +612,10 @@ describe('backup.sh and restore.sh', { skip }, () => {
 
       assert.equal(result.code, 1);
       assert.deepEqual(await list(join(root, 'media', 'abc')), ['1024.webp.0f.tmp']);
-      assert.deepEqual((await list(join(root, 'media'))).filter((name) => name.startsWith('.')), []);
+      assert.deepEqual(
+        (await list(join(root, 'media'))).filter((name) => name.startsWith('.')),
+        [],
+      );
       assert.equal(readDb(live('blog.db')), 'new database');
       assert.doesNotMatch(await calls(), /stop api builder/);
     });
@@ -572,7 +646,10 @@ describe('backup.sh and restore.sh', { skip }, () => {
       const firstUp = log.findIndex((line) => line.includes('up -d --wait'));
       const stop = log.findIndex((line, index) => index > firstUp && line.includes('stop api builder'));
       const swap = log.findIndex((line, index) => index > firstUp && line.includes('mv .restoring/blog.db blog.db'));
-      assert.ok(firstUp >= 0 && stop > firstUp && stop < swap, 'the rollback never swaps the database with the API running');
+      assert.ok(
+        firstUp >= 0 && stop > firstUp && stop < swap,
+        'the rollback never swaps the database with the API running',
+      );
       assert.equal(readDb(live('blog.db')), 'new database');
     });
 
@@ -583,8 +660,17 @@ describe('backup.sh and restore.sh', { skip }, () => {
 
       assert.equal(result.code, 1);
       const [pre] = await preRestore();
-      assert.match(result.stderr, new RegExp(`the previous copy could not be put back automatically\\. By hand: sh restore\\.sh ${backups}/${pre} --apply`));
-      assert.equal((await calls()).match(/mv \.restoring\/blog\.db blog\.db/g)?.length, 1, "a single database swap: the restore's");
+      assert.match(
+        result.stderr,
+        new RegExp(
+          `the previous copy could not be put back automatically\\. By hand: sh restore\\.sh ${backups}/${pre} --apply`,
+        ),
+      );
+      assert.equal(
+        (await calls()).match(/mv \.restoring\/blog\.db blog\.db/g)?.length,
+        1,
+        "a single database swap: the restore's",
+      );
       assert.equal(readDb(live('blog.db')), 'test database');
     });
 
@@ -601,7 +687,11 @@ describe('backup.sh and restore.sh', { skip }, () => {
     });
 
     it('without a snapshot it explains the usage; with an invalid one it does nothing', async () => {
-      assert.deepEqual(await sh('restore.sh'), { code: 2, stdout: '', stderr: 'Usage: sh restore.sh <snapshot folder> [--apply]\n' });
+      assert.deepEqual(await sh('restore.sh'), {
+        code: 2,
+        stdout: '',
+        stderr: 'Usage: sh restore.sh <snapshot folder> [--apply]\n',
+      });
       const result = await sh('restore.sh', [join(backups, 'nothing'), '--apply']);
       assert.equal(result.code, 1);
       assert.match(result.stderr, /nothing\/blog\.db does not exist or is not a SQLite database/);

@@ -60,10 +60,9 @@ describe('toSiteSettings: the settings come from the API', () => {
   });
 
   it('an API without a name breaks the contract: the build fails (and the builder keeps the published site)', () => {
-    assert.throws(
-      () => toSiteSettings(api({ name: '  ' })),
-      { message: 'The API returned the site settings without a name.' },
-    );
+    assert.throws(() => toSiteSettings(api({ name: '  ' })), {
+      message: 'The API returned the site settings without a name.',
+    });
   });
 
   it('discards unsafe or non-http(s) URLs', () => {
@@ -75,7 +74,9 @@ describe('toSiteSettings: the settings come from the API', () => {
 
 describe('contactLinks', () => {
   it('only the present ones, in order: email, GitHub, LinkedIn, X', () => {
-    const s = toSiteSettings(api({ email: 'a@b.com', xUrl: 'https://x.com/a', linkedinUrl: 'https://linkedin.com/in/a' }));
+    const s = toSiteSettings(
+      api({ email: 'a@b.com', xUrl: 'https://x.com/a', linkedinUrl: 'https://linkedin.com/in/a' }),
+    );
     assert.deepEqual(contactLinks(s), [
       { label: 'a@b.com', href: 'mailto:a@b.com' },
       { label: 'LinkedIn', href: 'https://linkedin.com/in/a' },
@@ -86,7 +87,13 @@ describe('contactLinks', () => {
 });
 
 describe('toSiteSettings per language: taglineEn / bioEn on /en/, with a Spanish fallback', () => {
-  const bilingual = api({ name: 'Ana', tagline: 'Escribo sobre sistemas.', bio: 'Hola.', taglineEn: 'I write about systems.', bioEn: 'Hi.' });
+  const bilingual = api({
+    name: 'Ana',
+    tagline: 'Escribo sobre sistemas.',
+    bio: 'Hola.',
+    taglineEn: 'I write about systems.',
+    bioEn: 'Hi.',
+  });
 
   it('en uses the English fields', () => {
     const s = toSiteSettings(bilingual, 'en');

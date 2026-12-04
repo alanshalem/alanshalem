@@ -72,12 +72,17 @@ describe('cssColors', () => {
   });
 
   it('fails on a var() cycle instead of overflowing the stack', () => {
-    assert.throws(() => colorOf('loop-a'), { message: 'tokens.css has a var() cycle: --loop-a -> --loop-b -> --loop-a' });
+    assert.throws(() => colorOf('loop-a'), {
+      message: 'tokens.css has a var() cycle: --loop-a -> --loop-b -> --loop-a',
+    });
   });
 });
 
 describe('escapeXml', () => {
   it('escapes the five XML special characters', () => {
-    assert.equal(escapeXml(`<a href="x">Tom & Jerry's</a>`), '&lt;a href=&quot;x&quot;&gt;Tom &amp; Jerry&apos;s&lt;/a&gt;');
+    assert.equal(
+      escapeXml(`<a href="x">Tom & Jerry's</a>`),
+      '&lt;a href=&quot;x&quot;&gt;Tom &amp; Jerry&apos;s&lt;/a&gt;',
+    );
   });
 });

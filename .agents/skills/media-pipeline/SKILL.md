@@ -33,7 +33,7 @@ The DTOs below are the contracts between the API (`Blog.Application/Media`, `Blo
 - Files: `/media/{hash}/{width}.{avif|webp}`, hash of the original content. Same content = same asset (dedupe),
   but verify the files exist before reusing.
 - `MediaAssetDto`: `{ id, url (WebP of largest width ≤ 1600), width, height, color, placeholder, variants: [{ format,
-  width, url }], createdAt }`. `GET /api/internal/media` lists all assets so the site can build `srcset` for any
+width, url }], createdAt }`. `GET /api/internal/media` lists all assets so the site can build `srcset` for any
   `/media/...` URL.
 
 ## Pasting and dropping into the editor (admin)

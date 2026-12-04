@@ -5,26 +5,56 @@
    Applied inside a `.paper > .prose` container.
    ========================================================================== */
 
-.prose { font-family: var(--font-text); }
+.prose {
+  font-family: var(--font-text);
+}
 
-.prose > * + * { margin-top: 1.1em; }
-.prose > h2 { margin-top: 2.2em; }
-.prose > h3, .prose > h4 { margin-top: 1.8em; }
+.prose > * + * {
+  margin-top: 1.1em;
+}
+.prose > h2 {
+  margin-top: 2.2em;
+}
+.prose > h3,
+.prose > h4 {
+  margin-top: 1.8em;
+}
 
-.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
   font-family: var(--font-display);
   font-weight: 400;
   line-height: 1.15;
   scroll-margin-top: 1.5rem; /* when jumping to #anchor, keep it off the very top */
 }
-.prose h3 { font-size: 1.3rem; }
-.prose h4, .prose h5, .prose h6 { font-size: 1.1rem; }
+.prose h3 {
+  font-size: 1.3rem;
+}
+.prose h4,
+.prose h5,
+.prose h6 {
+  font-size: 1.1rem;
+}
 
-.prose p, .prose li { overflow-wrap: break-word; }
+.prose p,
+.prose li {
+  overflow-wrap: break-word;
+}
 
-.prose ul, .prose ol { padding-left: 1.4em; }
-.prose li + li { margin-top: 0.35em; }
-.prose li > ul, .prose li > ol { margin-top: 0.35em; }
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+.prose li + li {
+  margin-top: 0.35em;
+}
+.prose li > ul,
+.prose li > ol {
+  margin-top: 0.35em;
+}
 
 .prose hr {
   border: 0;
@@ -38,44 +68,118 @@
   margin-inline: auto;
 }
 
-.prose blockquote > * + * { margin-top: 0.8em; }
+.prose blockquote > * + * {
+  margin-top: 0.8em;
+}
 
 .prose pre {
   padding: 1rem 1.25rem;
   tab-size: 2;
 }
-.prose pre code { font: inherit; background: none; border: 0; padding: 0; }
+.prose pre code {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+}
 
 /* Highlighted code (@blog/highlight: highlight.js classes, built at publish time, no script): the GitHub-dark syntax
    colors of tokens.css, each 4.5:1 or more on --code-block-bg (apps/web/test/contrast.test.ts). Classes without a
    rule (params, punctuation, property…) keep the block's --code-block-fg. */
-.prose .hljs-keyword, .prose .hljs-doctag, .prose .hljs-template-tag, .prose .hljs-template-variable, .prose .hljs-type, .prose .hljs-variable.language_ { color: var(--code-keyword); }
-.prose .hljs-title, .prose .hljs-title.class_, .prose .hljs-title.function_ { color: var(--code-entity); }
-.prose .hljs-attr, .prose .hljs-attribute, .prose .hljs-literal, .prose .hljs-meta, .prose .hljs-number, .prose .hljs-operator, .prose .hljs-selector-attr, .prose .hljs-selector-class, .prose .hljs-selector-id, .prose .hljs-variable { color: var(--code-constant); }
-.prose .hljs-string, .prose .hljs-regexp, .prose .hljs-meta .hljs-string { color: var(--code-string); }
-.prose .hljs-built_in, .prose .hljs-symbol, .prose .hljs-bullet { color: var(--code-variable); }
-.prose .hljs-comment, .prose .hljs-code, .prose .hljs-formula { color: var(--code-comment); }
-.prose .hljs-name, .prose .hljs-quote, .prose .hljs-selector-pseudo, .prose .hljs-selector-tag, .prose .hljs-addition { color: var(--code-tag); }
-.prose .hljs-deletion { color: var(--code-deleted); }
-.prose .hljs-section { color: var(--code-constant); font-weight: 700; }
-.prose .hljs-subst { color: var(--code-block-fg); }
-.prose .hljs-emphasis { font-style: italic; }
-.prose .hljs-strong { font-weight: 700; }
+.prose .hljs-keyword,
+.prose .hljs-doctag,
+.prose .hljs-template-tag,
+.prose .hljs-template-variable,
+.prose .hljs-type,
+.prose .hljs-variable.language_ {
+  color: var(--code-keyword);
+}
+.prose .hljs-title,
+.prose .hljs-title.class_,
+.prose .hljs-title.function_ {
+  color: var(--code-entity);
+}
+.prose .hljs-attr,
+.prose .hljs-attribute,
+.prose .hljs-literal,
+.prose .hljs-meta,
+.prose .hljs-number,
+.prose .hljs-operator,
+.prose .hljs-selector-attr,
+.prose .hljs-selector-class,
+.prose .hljs-selector-id,
+.prose .hljs-variable {
+  color: var(--code-constant);
+}
+.prose .hljs-string,
+.prose .hljs-regexp,
+.prose .hljs-meta .hljs-string {
+  color: var(--code-string);
+}
+.prose .hljs-built_in,
+.prose .hljs-symbol,
+.prose .hljs-bullet {
+  color: var(--code-variable);
+}
+.prose .hljs-comment,
+.prose .hljs-code,
+.prose .hljs-formula {
+  color: var(--code-comment);
+}
+.prose .hljs-name,
+.prose .hljs-quote,
+.prose .hljs-selector-pseudo,
+.prose .hljs-selector-tag,
+.prose .hljs-addition {
+  color: var(--code-tag);
+}
+.prose .hljs-deletion {
+  color: var(--code-deleted);
+}
+.prose .hljs-section {
+  color: var(--code-constant);
+  font-weight: 700;
+}
+.prose .hljs-subst {
+  color: var(--code-block-fg);
+}
+.prose .hljs-emphasis {
+  font-style: italic;
+}
+.prose .hljs-strong {
+  font-weight: 700;
+}
 
 /* Code blocks, tables and display math scroll horizontally: the renderer makes them focusable (tabindex="0") so the
    arrow keys can scroll them (WCAG 2.1.1); their focus looks like the links' (WCAG 2.4.7). On the sheet, --link-accent
    is the dark accent of .paper (≥ 3:1 on white). */
-.prose pre:focus-visible, .prose .table-wrap:focus-visible, .prose .math-display:focus-visible { outline: 2px solid var(--link-accent); outline-offset: 2px; }
+.prose pre:focus-visible,
+.prose .table-wrap:focus-visible,
+.prose .math-display:focus-visible {
+  outline: 2px solid var(--link-accent);
+  outline-offset: 2px;
+}
 
 /* Math (TeX → MathML, @blog/math): Pagella Math matches the body's Pagella and takes the text color. A display
    formula is a block of its own that scrolls inside its box on a narrow screen: centered while it fits, and when it
    does not, max-content + auto margins start it at the left edge so no part is out of reach. */
-.prose math { font-family: var(--font-math); }
+.prose math {
+  font-family: var(--font-math);
+}
 /* A line may break right before or after an inline formula, even after `(`: the renderer wraps the text written
    against it in .math-nowrap so `(formula),` stays together. */
-.prose .math-nowrap { white-space: nowrap; }
-.prose .math-display { overflow-x: auto; overflow-y: hidden; padding-block: 0.2em; }
-.prose .math-display > math { width: max-content; margin-inline: auto; }
+.prose .math-nowrap {
+  white-space: nowrap;
+}
+.prose .math-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.2em;
+}
+.prose .math-display > math {
+  width: max-content;
+  margin-inline: auto;
+}
 /* TeX that does not compile shows its source as code, in the error color and with a wavy underline (not color alone). */
 .paper .prose .math-error {
   color: var(--paper-error);
@@ -84,24 +188,47 @@
   text-underline-offset: 0.2em;
   white-space: pre-wrap;
 }
-.prose .math-display > .math-error { display: block; width: max-content; margin-inline: auto; }
+.prose .math-display > .math-error {
+  display: block;
+  width: max-content;
+  margin-inline: auto;
+}
 
 /* Diagrams (```mermaid, drawn in the browser by @blog/diagrams with the paper tokens as its theme): the SVG is centered
    and scaled down to the column when it is wider. Its source is the code block shown until it is drawn, and again if
    it cannot be; once drawn it stays hidden as the diagram's description. */
-.prose .diagram-render > svg { margin-inline: auto; height: auto; }
+.prose .diagram-render > svg {
+  margin-inline: auto;
+  height: auto;
+}
 
 /* Tables: the renderer wraps them in .table-wrap so they can scroll horizontally on mobile */
-.prose .table-wrap { overflow-x: auto; }
-.prose table { border-collapse: collapse; width: 100%; font-size: 0.95em; }
-.prose th, .prose td {
+.prose .table-wrap {
+  overflow-x: auto;
+}
+.prose table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.95em;
+}
+.prose th,
+.prose td {
   padding: 0.5em 0.75em;
   border-bottom: 1px solid var(--paper-rule, var(--border-subtle));
   text-align: left;
 }
-.prose th { font-family: var(--font-ui); font-size: 0.8em; letter-spacing: 0.04em; text-transform: uppercase; }
-.prose .align-center { text-align: center; }
-.prose .align-right { text-align: right; }
+.prose th {
+  font-family: var(--font-ui);
+  font-size: 0.8em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.prose .align-center {
+  text-align: center;
+}
+.prose .align-right {
+  text-align: right;
+}
 
 /* Figures: a lone image with a title in the Markdown => <figure> with a caption (credit or explanation) */
 .prose figcaption {
@@ -121,9 +248,15 @@
   background: var(--paper-code-bg, var(--bg-surface));
   padding: 1em 1.25em 1em 25.6px;
 }
-.prose .callout-tip { --callout-accent: var(--dataviz-green); }
-.prose .callout-warning { --callout-accent: var(--dataviz-orange); }
-.prose .callout > * + * { margin-top: 0.8em; }
+.prose .callout-tip {
+  --callout-accent: var(--dataviz-green);
+}
+.prose .callout-warning {
+  --callout-accent: var(--dataviz-orange);
+}
+.prose .callout > * + * {
+  margin-top: 0.8em;
+}
 .prose .callout-title {
   font-family: var(--font-ui);
   font-size: var(--text-2xs);
@@ -135,16 +268,24 @@
 
 /* Footnotes: the reference is a superscript number that does not grow the line height;
    no underline so the thicker hover underline does not "jump" inside the line. */
-.prose .footnote-ref { line-height: 0; }
+.prose .footnote-ref {
+  line-height: 0;
+}
 .prose .footnote-ref a,
 .prose .footnote-backref {
   font-family: var(--font-ui);
   text-decoration: none;
   scroll-margin-top: 1.5rem;
 }
-.prose .footnote-ref a { font-size: 0.75em; padding-inline: 0.1em; }
+.prose .footnote-ref a {
+  font-size: 0.75em;
+  padding-inline: 0.1em;
+}
 .prose .footnote-ref a:hover,
-.prose .footnote-backref:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.prose .footnote-backref:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
 .prose .footnotes {
   margin-top: 3em;
   padding-top: 1.25em;
@@ -152,5 +293,9 @@
   font-size: 0.85em;
   color: var(--paper-muted, var(--text-secondary));
 }
-.prose .footnotes li { scroll-margin-top: 1.5rem; }
-.prose .footnotes li + li { margin-top: 0.5em; }
+.prose .footnotes li {
+  scroll-margin-top: 1.5rem;
+}
+.prose .footnotes li + li {
+  margin-top: 0.5em;
+}

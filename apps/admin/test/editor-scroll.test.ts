@@ -28,8 +28,27 @@ function topLevelElements(html: string): number {
 describe('blockStartLines: where each top-level block starts', () => {
   it('heading, multi-line paragraph, list, code with a blank line, lazy quote, table and rule', () => {
     const source = [
-      '# T', '', 'párrafo', 'sigue', '', '- a', '- b', '', '```', 'x', '', 'y', '```',
-      '> cita', 'perezosa', '', '| a | b |', '| - | - |', '| 1 | 2 |', '', '---',
+      '# T',
+      '',
+      'párrafo',
+      'sigue',
+      '',
+      '- a',
+      '- b',
+      '',
+      '```',
+      'x',
+      '',
+      'y',
+      '```',
+      '> cita',
+      'perezosa',
+      '',
+      '| a | b |',
+      '| - | - |',
+      '| 1 | 2 |',
+      '',
+      '---',
     ].join('\n');
     assert.deepEqual(blockStartLines(source), [0, 2, 5, 8, 13, 16, 20]);
   });
@@ -68,7 +87,8 @@ describe('blockStartLines: where each top-level block starts', () => {
   });
 
   it('each block is a child of the preview: the same count as the renderer HTML', () => {
-    const markdown = '# T\n\n> [!NOTE]\n> caja\n\n![a](/media/a.png "pie")\n\n- a\n\n  b\n\n1. x\n\n| a | b |\n|---|---|\n| 1 | 2 |';
+    const markdown =
+      '# T\n\n> [!NOTE]\n> caja\n\n![a](/media/a.png "pie")\n\n- a\n\n  b\n\n1. x\n\n| a | b |\n|---|---|\n| 1 | 2 |';
     assert.equal(blockStartLines(markdown).length, topLevelElements(renderPreview(markdown, 'es').html));
   });
 
@@ -96,7 +116,11 @@ describe('pairAnchors + syncedScrollTop', () => {
   it('anchors that go backwards are ignored and the result is never negative', () => {
     const anchors = pairAnchors([0, 100, 200], [0, 500, 400], { source: 300, target: 600 });
     assert.equal(syncedScrollTop(anchors, 100), 500);
-    assert.equal(syncedScrollTop(anchors, 200), 550, 'the block that goes backwards does not count: it interpolates to the end');
+    assert.equal(
+      syncedScrollTop(anchors, 200),
+      550,
+      'the block that goes backwards does not count: it interpolates to the end',
+    );
     assert.equal(syncedScrollTop(pairAnchors([], [], { source: 0, target: 0 }), 10), 0);
   });
 });
@@ -116,7 +140,14 @@ describe('list items are anchors too (anchorLines)', () => {
 
   // "### Bloque IV", a numbered list whose third item is long, "### Bloque V". Lines → editor px / preview px.
   const SAMPLE = [
-    '### Bloque IV', '', '1. uno', '   - a', '2. dos', '3. un ítem largo con $x^2$ que ocupa muchas líneas', '', '### Bloque V',
+    '### Bloque IV',
+    '',
+    '1. uno',
+    '   - a',
+    '2. dos',
+    '3. un ítem largo con $x^2$ que ocupa muchas líneas',
+    '',
+    '### Bloque V',
   ].join('\n');
   const EDITOR_TOP: Record<number, number> = { 0: 0, 2: 40, 3: 80, 4: 120, 5: 160, 7: 1000 };
   const PREVIEW_TOP: Record<number, number> = { 0: 0, 2: 60, 3: 100, 4: 140, 5: 180, 7: 500 };
@@ -135,10 +166,22 @@ describe('list items are anchors too (anchorLines)', () => {
       { lines: blockStarts, elements: blockStarts.map((line) => PREVIEW_TOP[line] ?? 0) },
     ]);
     assert.ok(set);
-    const anchors = pairAnchors(set.lines.map((line) => EDITOR_TOP[line] ?? 0), set.elements, END);
-    assert.equal(syncedScrollTop(anchors, 160), 180, 'the long item at the top of the editor is at the top of the preview');
+    const anchors = pairAnchors(
+      set.lines.map((line) => EDITOR_TOP[line] ?? 0),
+      set.elements,
+      END,
+    );
+    assert.equal(
+      syncedScrollTop(anchors, 160),
+      180,
+      'the long item at the top of the editor is at the top of the preview',
+    );
     assert.equal(syncedScrollTop(anchors, 1000), 500, 'and so is the next heading');
-    const blocksOnly = pairAnchors(blockStarts.map((line) => EDITOR_TOP[line] ?? 0), blockStarts.map((line) => PREVIEW_TOP[line] ?? 0), END);
+    const blocksOnly = pairAnchors(
+      blockStarts.map((line) => EDITOR_TOP[line] ?? 0),
+      blockStarts.map((line) => PREVIEW_TOP[line] ?? 0),
+      END,
+    );
     assert.notEqual(syncedScrollTop(blocksOnly, 160), 180, 'with blocks alone it interpolated across the whole list');
   });
 
@@ -151,11 +194,15 @@ describe('list items are anchors too (anchorLines)', () => {
   });
 
   it('without lists the anchors are exactly the blocks, as before', () => {
-    const markdown = '# T\n\npárrafo\n\n> cita\n\n```\nx\n```\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n$$\nx\n$$\n\ntexto[^1]\n\n[^1]: nota';
+    const markdown =
+      '# T\n\npárrafo\n\n> cita\n\n```\nx\n```\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n$$\nx\n$$\n\ntexto[^1]\n\n[^1]: nota';
     const { anchorLines, blockStarts, html } = renderPreview(markdown, 'es');
     assert.deepEqual(anchorLines, blockStarts);
     const tops = blockStarts.map((_, i) => i * 100);
-    const set = matchingAnchorSet([{ lines: anchorLines, elements: tops }, { lines: blockStarts, elements: tops }]);
+    const set = matchingAnchorSet([
+      { lines: anchorLines, elements: tops },
+      { lines: blockStarts, elements: tops },
+    ]);
     assert.deepEqual(set?.lines, blockStarts);
     assert.equal(anchorElements(html), topLevelElements(html));
   });
