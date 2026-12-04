@@ -3,3 +3,6 @@
 #
 # The one-time reformat (Prettier 3.10.2 + dotnet format) lands as a single squash commit; its hash is added here
 # right after it merges.
+
+# style: one-time reformat with Prettier 3.10.2 and dotnet format, and full-repo checks in CI (#22)
+b81a42263a06035d76a5b0f00240a13726675ed9
