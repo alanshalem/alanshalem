@@ -46,5 +46,8 @@ CSRF header on admin mutations, per-IP login rate limit on the real visitor IP, 
 rasterized, never served), no raw HTML in Markdown, Temml with `trust: false`, `/api/internal` behind a Bearer token
 and blocked from outside, and hardened containers (pinned digests, dropped capabilities, read-only filesystems,
 non-root users). CI runs gitleaks over the full history, dependency audits, and a Trivy scan of the production images.
+A weekly OWASP ZAP baseline scan of staging (`.github/workflows/zap.yml`, every Sunday at 06:00 UTC) fails only on new
+findings of Medium risk or higher that are not accepted in `.zap/rules.tsv`, and keeps the HTML/JSON reports as 14-day
+artifacts.
 
 A report that matches one of those documented controls and has no additional impact is a duplicate, not a new finding.

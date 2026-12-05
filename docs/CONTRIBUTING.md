@@ -66,6 +66,11 @@ The full command-by-command reproduction (format, lint, typecheck, tests, admin 
 image, compose config, Caddy validation, dependency audits) is in [README.md](README.md) "How to verify". Run the jobs
 this change touches before opening the PR, to save GitHub Actions minutes.
 
+The weekly OWASP ZAP baseline scan (`.github/workflows/zap.yml`, Sundays 06:00 UTC) is scheduled only — it is not part
+of `pnpm ci:local` and never runs as a pull request check. It scans staging and fails on new findings of Medium risk
+or higher; a finding accepted on purpose is waived in `.zap/rules.tsv` with a reason, and the HTML/JSON reports are
+kept as 14-day artifacts.
+
 ## Semantic Versioning and tags
 
 Releases today use **CalVer** tags `vYYYY.MM.DD[.N]` (`v2026.12.04`, a second same-day release is `.2`). The deploy

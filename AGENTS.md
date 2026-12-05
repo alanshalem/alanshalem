@@ -96,6 +96,10 @@ stacks, `caddy validate`), `images` (build the three production images, Trivy, p
 history, failing if it scanned no commit; `pnpm audit --prod`, vulnerable NuGet packages). `pnpm ci:local` runs the `node`, `dotnet`, `infra` and `security` jobs locally with the same steps (a test
 keeps it equal to `ci.yml`); the commands are in `docs/README.md` "How to verify"; the VPS runbook (deploy, update, rollback, backups, monitoring) is its "Operations" section.
 
+A weekly OWASP ZAP baseline scan (`.github/workflows/zap.yml`) runs every Sunday at 06:00 UTC and by hand
+(`workflow_dispatch`), never on a push or PR. It scans staging, fails only on new findings of Medium risk or higher
+that are not accepted in `.zap/rules.tsv`, and is scheduled only, so `pnpm ci:local` does not run it.
+
 ## Non-negotiable rules
 
 **Security**

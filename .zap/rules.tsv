@@ -1,0 +1,4 @@
+# Accepted findings of the weekly ZAP baseline scan (.github/workflows/zap.yml).
+# One line per accepted finding: <pluginId><TAB>IGNORE<TAB><reason>. Only Medium, High and Critical findings gate the
+# workflow (.zap/check-findings.mjs), so Informational and Low findings need no entry here.
+10055	IGNORE	The site CSP is intentional: img-src https: (API covers and Markdown images), style-src 'unsafe-inline' (photo waiting colors and Mermaid diagram styles), and frame-ancestors is left to X-Frame-Options: DENY because a <meta> ignores it (apps/web/src/lib/csp.ts)
