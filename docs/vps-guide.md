@@ -58,6 +58,7 @@ Where each step runs:
 15. [wearemaking differences](#15-wearemaking-differences)
 16. [ting differences](#16-ting-differences)
 17. [Reference: names per system](#17-reference-names-per-system)
+18. [VPS backups (restic)](#18-vps-backups-restic)
 
 ## 0. Checklist before the first deploy
 
@@ -852,3 +853,95 @@ Same phases as above, with these differences:
 | Staging middlewares       | `alanshalem-staging-proxy-secret@file`, `alanshalem-staging-auth@file`                             | `wearemaking-staging-proxy-secret@file`, `wearemaking-staging-auth@file` | `ting-staging-proxy-secret@file`, `ting-staging-auth@file`         |
 | Data to back up           | SQLite + media                                                                                     | SQLite + CVs (manual backup, its release guide section 12)               | none (by decision)                                                 |
 | Deploys                   | GitHub deploy workflow: staging after a green CI on `master`, production on a tag (Autodeploy off) | same as the blog (branch `main`)                                         | same as the blog (branch `main`; staging after a green backend CI) |
+
+## 18. VPS backups (restic)
+
+One daily, encrypted, off-VPS backup covers the whole VPS at once — the blog, wearemaking, ting, Paperclip and
+Dokploy itself — into a Backblaze B2 bucket in the owner's account. Retention is 7 daily / 4 weekly / 6 monthly,
+and a restore test runs on the 1st of each month to prove the backup restores. Every site keeps serving while the
+backup runs: it only reads.
+
+### 18.1 What is backed up
+
+| Data                                  | How                                                                                                        |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| PostgreSQL databases                  | `pg_dump -Fc` of Dokploy's database, ting (production + staging) and Paperclip                             |
+| SQLite databases                      | `sqlite3 .backup` (an online, consistent copy) of the blog and wearemaking, both environments              |
+| Uploaded media                        | tar of the blog and ting `media` volumes                                                                   |
+| CVs of job applications (wearemaking) | tar of the `api_uploads` volumes                                                                           |
+| ASP.NET Data Protection keys          | tar of the session-cookie keys (blog, wearemaking, ting; both environments)                                |
+| Paperclip home                        | tar of `/opt/paperclip/home` without the `.dotnet` SDK and the caches                                      |
+| Dokploy itself                        | tar of `/etc/dokploy` (Traefik config and `acme.json`, SSH deploy keys) and its docker volume's token seed |
+
+Not backed up, on purpose (all re-creatable): the `site` volumes (the builder rebuilds them from the database),
+Docker images (re-pulled from GHCR), the `.dotnet`/`.nuget`/`.local` caches and the buildx cache.
+
+### 18.2 How it works
+
+- The script is `/usr/local/sbin/vps-backup` (bash, `set -euo pipefail`, shellcheck-clean).
+- It builds a staging folder at `/var/backups/vps-backup/staging` with the dumps (`pg/`, `sqlite/`), the tar
+  archives (`volumes/`) and a `SHA256SUMS` manifest, then runs `restic backup` of that folder into
+  `b2:alanshalem-backups:vps-personal`. A cut or failed dump fails the run.
+- Credentials are in `/root/.config/backup/restic.env` (root only, mode 600): `B2_ACCOUNT_ID`, `B2_ACCOUNT_KEY`
+  (a key restricted to the `alanshalem-backups` bucket), `RESTIC_REPOSITORY` and `RESTIC_PASSWORD`. The script
+  sources it inside the remote shell; the values are never logged or printed.
+- After the backup it applies the retention (`restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6
+--prune`) and, on Sundays, `restic check --read-data-subset=5%`.
+- Logs go to `/var/log/vps-backup.log`. If `/root/.config/backup/healthcheck.url` exists, the script pings it on
+  start, success and failure.
+
+### 18.3 Schedule
+
+`/etc/cron.d/vps-backup` runs the backup daily at 03:15 UTC, under `flock` (a run never overlaps the previous one)
+and `nice`/`ionice` (low priority so the sites stay fast). `/etc/cron.d/vps-restore-test` runs the restore test on
+the 1st of each month at 05:15 UTC, after the daily backup.
+
+### 18.4 Check
+
+- **[VPS]** `tail /var/log/vps-backup.log` ends with `=== vps-backup complete OK ===`.
+- **[VPS]** The latest snapshot exists:
+
+  ```bash
+  set -a; . /root/.config/backup/restic.env; set +a
+  restic snapshots --latest 1
+  ```
+
+- **[VPS]** After a monthly run, `tail /var/log/vps-restore-test.log` ends with
+  `=== vps-restore-test complete OK ===`.
+
+### 18.5 Restore
+
+Restore the latest snapshot into a folder. Nothing is touched until you move files into place; the snapshot keeps
+its source path, so the files land under `<folder>/var/backups/vps-backup/staging/`:
+
+```bash
+set -a; . /root/.config/backup/restic.env; set +a
+restic restore latest --target /var/backups/vps-restore
+```
+
+Then restore each piece from `/var/backups/vps-restore/var/backups/vps-backup/staging/`:
+
+- **PostgreSQL**: `pg_restore -U <user> -d <db> < .../pg/<name>.dump` (the dumps are `-Fc` custom format).
+- **SQLite**: the `.../sqlite/<name>.db` is a complete, consistent database; copy it over the app's file and
+  rebuild (with the Data Protection keys restored too, sessions survive; without them, new keys are created and
+  the admin signs in again).
+- **Volumes**: the `.../volumes/<name>.tar` archives store `./`-relative entries, so extract into the target
+  directory: `tar -C <mountpoint> -xf .../volumes/<name>.tar`.
+
+### 18.6 Restore test
+
+`/usr/local/sbin/vps-restore-test` restores the latest snapshot into a scratch directory, restores the Paperclip
+dump into a throwaway postgres container (same major version, no ports, `--rm`) and compares the per-table row
+counts with the live database, then opens the blog production SQLite backup and runs `PRAGMA integrity_check` plus
+the row counts. The scratch data and the container are removed at the end.
+
+Because the live database keeps running, a table that gained rows since the backup (the Paperclip audit tables
+append constantly) shows as a logged "drift", not a failure. A missing or extra table, or a restored count higher
+than live, fails the test.
+
+### 18.7 Notes
+
+- `restic` is the official 0.20.0 release binary at `/usr/local/bin/restic`, sha256-checked against the published
+  `SHA256SUMS`. The Ubuntu apt package (0.18.1) was not used: it still speaks B2 API v1, which Backblaze retired.
+- The older `/etc/cron.d/paperclip-backup` (local, unencrypted Paperclip snapshots in `/var/backups/paperclip`)
+  overlaps with this backup. It can be retired once this backup has run a few nights without errors.
