@@ -25,6 +25,8 @@ pnpm --filter @blog/web test                # one workspace: @blog/markdown, @bl
 pnpm test:agents                            # skill sync + validator (tooling/agents/test)
 pnpm test:profile                           # profile SVG generator (tooling/profile/test)
 pnpm test:infra                             # compose, Dockerfiles, Caddyfile, backup/restore scripts (infra/test)
+pnpm coverage                               # coverage floors (lines + branches) per workspace; --update only raises them
+pnpm e2e                                    # Playwright + axe against a throwaway stack on a dedicated port
 cd apps/api && dotnet test                  # xUnit, all
 cd apps/api && dotnet test --filter "Category!=Ffmpeg"   # skip the slow real-ffmpeg tests
 pnpm typecheck                              # tsc / astro check: run it too, tests run with types stripped
@@ -39,10 +41,15 @@ pnpm typecheck                              # tsc / astro check: run it too, tes
 | `infra`    | `docker compose config -q` (VPS with placeholder env, local copy, dev) and `caddy validate` with the pinned Caddy                                                                                           |
 | `images`   | `docker compose build <service>` for api, builder, caddy + Trivy (CRITICAL/HIGH with a fix fails)                                                                                                           |
 | `security` | `pnpm audit --prod --audit-level high`, `dotnet list package --vulnerable --include-transitive`, gitleaks over the full history (`docker run`; fails if it scanned no commit)                               |
+| `e2e`      | Playwright + axe against a throwaway stack (seeded, dedicated port) in the pinned Playwright image (`scripts/e2e.mjs`)                                                                                      |
+| `coverage` | the committed line-and-branch floors per workspace: `node --test --experimental-test-coverage` for TS, coverlet for the API (`scripts/coverage.mjs`)                                                        |
 
-`pnpm ci:local` runs `node`, `dotnet`, `infra` and `security` on your machine with the same steps (`infra/test/ci-local.test.ts`
-keeps it equal to `ci.yml`). The exact local commands are in `docs/README.md` "How to verify" (the API one copies the code into the container,
+`pnpm ci:local` runs `node`, `dotnet`, `infra`, `security` and `coverage` on your machine with the same steps (`infra/test/ci-local.test.ts`
+keeps it equal to `ci.yml`); `e2e` stays in CI (it builds the whole throwaway stack — `pnpm e2e` runs it by hand). The exact local commands are in `docs/README.md` "How to verify" (the API one copies the code into the container,
 so Windows bind mounts and your `bin/`/`obj/` are not involved). A test that only passes on your machine is not done.
+
+The coverage floors live in `scripts/coverage-floors.json` (one `line` + `branch` per workspace), measured once and rounded down.
+`node scripts/coverage.mjs --update` re-measures and keeps the higher of the committed floor and today's value, so a floor only rises.
 
 ## node --test conventions (TypeScript, no test dependencies)
 

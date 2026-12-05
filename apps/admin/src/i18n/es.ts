@@ -70,7 +70,8 @@ export const es = {
   'versions.create': 'Crear versión en {lang}',
   // Chip of a missing version: "+ EN" is shown and the action is announced; the code is in the name (WCAG 2.5.3).
   'versions.add': '+ {code}',
-  'versions.createAria': 'Crear versión en {lang} ({code})',
+  // The visible text "+ {code}" opens the name, so a voice control user can say what they see (WCAG 2.5.3).
+  'versions.createAria': '+ {code}: crear versión en {lang}',
   'versions.creating': 'Creando…',
   'versions.createError': 'No se pudo crear la versión.',
   'versions.saveFirst': 'Guardá los cambios antes: la versión nueva parte de lo guardado.',

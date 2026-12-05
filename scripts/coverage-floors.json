@@ -1,0 +1,34 @@
+{
+  "markdown": {
+    "line": 99,
+    "branch": 89
+  },
+  "math": {
+    "line": 63,
+    "branch": 62
+  },
+  "highlight": {
+    "line": 49,
+    "branch": 71
+  },
+  "diagrams": {
+    "line": 58,
+    "branch": 63
+  },
+  "web": {
+    "line": 83,
+    "branch": 80
+  },
+  "admin": {
+    "line": 96,
+    "branch": 87
+  },
+  "builder": {
+    "line": 96,
+    "branch": 90
+  },
+  "api": {
+    "line": 92,
+    "branch": 73
+  }
+}

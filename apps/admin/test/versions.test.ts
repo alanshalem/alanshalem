@@ -119,14 +119,14 @@ describe('versionLabel: the chip text per language', () => {
 });
 
 describe('missingVersion: the chip of a missing version is the action that creates it', () => {
-  it('shows "+ EN" and announces "Crear versión en inglés", with the visible code in the name (WCAG 2.5.3)', () => {
-    assert.deepEqual(missingVersion('en', es), { text: '+ EN', label: 'Crear versión en inglés (EN)' });
-    assert.deepEqual(missingVersion('es', es), { text: '+ ES', label: 'Crear versión en español (ES)' });
+  it('shows "+ EN" and announces "+ EN: crear versión en inglés", with the visible text opening the name (WCAG 2.5.3)', () => {
+    assert.deepEqual(missingVersion('en', es), { text: '+ EN', label: '+ EN: crear versión en inglés' });
+    assert.deepEqual(missingVersion('es', es), { text: '+ ES', label: '+ ES: crear versión en español' });
   });
 
   it('in English', () => {
-    assert.deepEqual(missingVersion('en', en), { text: '+ EN', label: 'Create English version (EN)' });
-    assert.deepEqual(missingVersion('es', en), { text: '+ ES', label: 'Create Spanish version (ES)' });
+    assert.deepEqual(missingVersion('en', en), { text: '+ EN', label: '+ EN: create English version' });
+    assert.deepEqual(missingVersion('es', en), { text: '+ ES', label: '+ ES: create Spanish version' });
   });
 });
 

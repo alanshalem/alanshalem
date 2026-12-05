@@ -1,0 +1,17 @@
+{
+  "name": "@blog/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Playwright end-to-end flows with axe accessibility checks, run in the pinned Playwright image against the throwaway docker compose stack (scripts/e2e.mjs).",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "^26.0.0",
+    "typescript": "^6.0.3"
+  }
+}

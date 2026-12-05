@@ -204,12 +204,12 @@ docker compose -f docker-compose.yml -f compose.local.yml --env-file local.env r
 
 ## How to verify
 
-One command runs the CI workflow's `node`, `dotnet`, `infra` and `security` jobs on your machine, with the same steps, commands and
-environment (`scripts/ci-local.ts`; `infra/test/ci-local.test.ts` fails if it and `.github/workflows/ci.yml` drift
+One command runs the CI workflow's `node`, `dotnet`, `infra`, `security` and `coverage` jobs on your machine, with the same steps,
+commands and environment (`scripts/ci-local.ts`; `infra/test/ci-local.test.ts` fails if it and `.github/workflows/ci.yml` drift
 apart):
 
 ```bash
-pnpm ci:local               # node, dotnet, infra and security, in order; the exit code is 1 if any job failed
+pnpm ci:local               # node, dotnet, infra, security and coverage, in order; the exit code is 1 if any job failed
 pnpm ci:local node          # one job (or several: pnpm ci:local node infra)
 pnpm ci:local --list        # the steps, without running them
 ```
@@ -221,7 +221,8 @@ PowerShell. There it sets `MSYS_NO_PATHCONV=1`, without which Git Bash rewrites 
 front, naming them. The `dotnet` job keeps the NuGet packages in the Docker volume `blog-ci-nuget` (CI caches them with
 `actions/cache`), never in your own NuGet folder. The `security` job scans the whole history of your clone with
 gitleaks, audits the dependencies against online advisories, and stops at its first failing step (CI runs all three
-checks). The `images` job stays in CI (image scans and publishing).
+checks). The `images` and `e2e` jobs stay in CI: `images` scans and publishes the production images, and `e2e` builds
+and starts the whole throwaway stack to run Playwright (`pnpm e2e` runs it by hand).
 
 Formatting and lint check the whole repo (it was formatted once; `.git-blame-ignore-revs` lists those commits), so
 any unformatted file or lint error is new. The pre-commit hook already fixes the staged files.
@@ -260,6 +261,12 @@ sh infra/test/caddy-runtime.sh
 
 # Security: dependencies with known vulnerabilities
 pnpm audit --prod --audit-level high
+
+# Coverage: the floors in scripts/coverage-floors.json (measured once, rounded down; `--update` only raises them)
+pnpm coverage
+
+# E2E: the Playwright flows + axe against a throwaway stack on a dedicated port (never production or staging)
+pnpm e2e
 
 # Workflows: syntax, expressions and the shell of every run step
 docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:latest -no-color
