@@ -1,13 +1,88 @@
 # Contributing
 
 This is a personal blog; outside contributions are welcome as issues and small pull requests. The rules live in
-[`AGENTS.md`](../AGENTS.md) (for people and coding agents alike) and the project [README](README.md).
+[`AGENTS.md`](../AGENTS.md) (for people and coding agents alike) and the project [README](README.md). Code is MIT;
+posts, photos and videos are not (see [`LICENSE`](../LICENSE)).
 
-1. Branch from `master` (trunk-based: `master` is protected, every change is a pull request; releases are tags).
-2. `pnpm install` also installs the git hooks: commits must be [Conventional Commits](https://www.conventionalcommits.org/)
-   in English, and the staged files are formatted and linted ([README, "Formatting and linting"](README.md#formatting-and-linting)).
-3. Behavior changes start with a failing test. Before pushing, run `pnpm ci:local` (the CI jobs on your machine;
-   [README, "How to verify"](README.md#how-to-verify)).
-4. Open the pull request with the [template](../.github/PULL_REQUEST_TEMPLATE.md) filled in.
+## Branch flow
 
-Code is MIT; posts, photos and videos are not (see [`LICENSE`](../LICENSE)).
+Trunk-based with tags: **`master` is the only long-lived branch and is protected** (pull requests only, squash merge,
+no force push, no deletion, all CI checks green). There is no `staging` branch — the staging environment deploys on
+every green CI run on `master`, and production deploys on a `v*` tag.
+
+1. `git switch -c feat/x`, work, commit (Conventional Commits, English), `git push -u origin feat/x`.
+2. `gh pr create --fill` and fill the [template](../.github/PULL_REQUEST_TEMPLATE.md).
+3. `gh pr merge --auto --squash` merges by itself when CI is green. CI on `master` then publishes the images and the
+   Deploy workflow deploys staging.
+4. Check staging, then release to production with a tag ([release-guide.md](release-guide.md) "Release to
+   production").
+
+Dependabot patch/minor PRs merge themselves when CI is green (`.github/workflows/dependabot-auto-merge.yml`); majors
+wait for a human. The profile bot pushes its daily `[skip ci]` commit straight to `master` with a deploy key — the
+only actor the ruleset lets through.
+
+## Git hooks, Prettier and linting
+
+`pnpm install` installs two hooks (Husky) that run through Git's own shell, so they work from PowerShell, Git Bash or
+an editor:
+
+- **pre-commit** runs lint-staged on the staged files only (a few seconds): Prettier formats TypeScript, JavaScript,
+  JSON, YAML, HTML, Markdown and CSS; ESLint lints TypeScript/JavaScript (it never rewrites code);
+  `dotnet format whitespace` formats the staged C# of the API. A lint error stops the commit.
+- **commit-msg** requires a Conventional Commit, checked by commitlint.
+
+Config lives in `.editorconfig`, `.prettierrc.json`, `eslint.config.mjs`, `commitlint.config.mjs` and
+`apps/api/Directory.Build.props`; the table of what each matches is in [README.md](README.md) "Formatting and
+linting". The repo was formatted once (`.git-blame-ignore-revs` lists those commits): run `pnpm format:check` and
+`pnpm lint` before pushing, and never reformat unrelated files.
+
+## Conventional Commits
+
+`type(scope): summary` in English. Scopes used: `api`, `web`, `admin`, `markdown`, `infra`, `dev`, `a11y`, `i18n`,
+`ux` (comma-separated when a commit spans two). Types: `feat`, `fix`, `refactor`, `build`, `test`, `perf`, `chore`,
+`ci`, `docs`. Body bullets say what changed and why. One task = one commit, under ~2000 lines; risky work (schema and
+migrations, background jobs, infra, security) goes alone, and every slice must compile and pass on its own. See the
+`commit-and-review` skill for the full slicing and review rules.
+
+## Testing
+
+Behavior changes start with a failing test (RED), then the smallest fix (GREEN), then a preservation test for each
+touched behavior. Run the focused suite first, then the workspace suite and `pnpm typecheck`; API changes also run
+`cd apps/api && dotnet test`. The runners, conventions and parity tests are the `testing-tdd` skill. Infra, Caddy and
+compose changes are validated by running the real thing, not only text tests.
+
+## Local validation before a PR
+
+One command runs the CI workflow's `node`, `dotnet`, `infra` and `security` jobs on your machine with the same steps
+(`scripts/ci-local.ts`; a test keeps it equal to `ci.yml`):
+
+```bash
+pnpm ci:local               # node, dotnet, infra and security, in order; the exit code is 1 if any job failed
+pnpm ci:local node          # one job (or several: pnpm ci:local node infra)
+pnpm ci:local --list        # the steps, without running them
+```
+
+The full command-by-command reproduction (format, lint, typecheck, tests, admin build, skill sync, the API in its dev
+image, compose config, Caddy validation, dependency audits) is in [README.md](README.md) "How to verify". Run the jobs
+this change touches before opening the PR, to save GitHub Actions minutes.
+
+## Semantic Versioning and tags
+
+Releases today use **CalVer** tags `vYYYY.MM.DD[.N]` (`v2026.12.04`, a second same-day release is `.2`). The deploy
+workflow matches any `v*` tag and promotes the tag's commit images to production. The plan is to move to
+**SemVer from `v1.0.0`** when the owner decides; the `v*` pattern keeps working, existing tags stay, and the first
+SemVer tag is `v1.0.0`. Until then, keep tagging by date. The five steps of the SemVer flow (compute the bump from
+Conventional Commits, update the changelog, validate local CI, create the annotated tag, publish the GitHub Release)
+are the `release-tagging` skill and [CONTRIBUTING's sibling runbook](release-guide.md).
+
+## Changelog
+
+`CHANGELOG.md` is generated from the Conventional Commits and tags (Keep a Changelog style, grouped per tag). Do not
+edit it by hand. Regenerate it after a release or when the entries are wrong:
+
+```bash
+pnpm changelog
+```
+
+The generator is `scripts/generate-changelog.ts`; change it there if the grouping or the type mapping is wrong, then
+rerun. The changelog is committed with the release it documents.

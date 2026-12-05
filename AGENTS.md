@@ -32,9 +32,23 @@ Admin ─► API ─► SQLite ; publish ─► durable rebuild request ─► b
 | `packages/diagrams`  | Mermaid runtime shared by the site (loaded only on pages with a diagram) and the admin preview (lazy)                                                                                                                                             | TypeScript, Mermaid                        |
 | `packages/tokens`    | Design tokens (`tokens.css`, the single source) and `.prose` styles                                                                                                                                                                               | CSS                                        |
 | `infra`              | `docker-compose.yml` (VPS), `compose.dokploy.yml` (behind Dokploy's Traefik: production + staging), `compose.local.yml` + `local.env` (local prod copy), `compose.dev.yml`, `caddy/Caddyfile`, `backup.sh` / `restore.sh`, guard tests in `test/` | Docker, Caddy 2, Dokploy                   |
-| `.github`            | project `README.md`, `workflows/ci.yml` (CI), `workflows/profile.yml` (profile images), `dependabot.yml`, `PULL_REQUEST_TEMPLATE.md`                                                                                                              | GitHub Actions                             |
+| `.github`            | `workflows/ci.yml` (CI), `workflows/deploy.yml` (staging/production), `workflows/profile.yml` (profile images), `dependabot.yml`, `PULL_REQUEST_TEMPLATE.md`                                                                                      | GitHub Actions                             |
 | `tooling`            | `dev-watch.ts` (polling watcher), `agents/` (skill sync + check), `profile/` (profile README SVG generator)                                                                                                                                       | Node                                       |
 | `docs/design`        | `DESIGN-SYSTEM.md` (tokens live only in `packages/tokens`)                                                                                                                                                                                        | —                                          |
+
+## Documentation
+
+The four core docs live in `docs/` (the project README is `docs/README.md` because the root `README.md` is the
+GitHub profile):
+
+- `docs/README.md` — overview, stack, local setup, testing, local CI validation, environment variables, operations.
+- `docs/ARCHITECTURE.md` — technical decisions, data flow, patterns, testing strategy, folder structure.
+- `docs/DEPLOYMENT.md` — environments, variables, Docker, Traefik, healthchecks, backups, rollback (the step-by-step
+  procedures are the linked `docs/vps-guide.md` and `docs/release-guide.md` runbooks).
+- `docs/CONTRIBUTING.md` — branch flow, hooks, Prettier and linting, Conventional Commits, testing, local validation
+  before a PR, versioning and tags, changelog.
+- `docs/SECURITY.md` — how to report a vulnerability and what is in scope.
+- `docs/CHANGELOG.md` — generated from the commits and tags by `pnpm changelog`; never edit it by hand.
 
 ## Run, test, build
 
@@ -165,17 +179,22 @@ keeps it equal to `ci.yml`); the commands are in `docs/README.md` "How to verify
 
 ## Skills index (`.agents/skills/<name>/SKILL.md`)
 
-| Skill                     | Load when…                                                                                     |
-| ------------------------- | ---------------------------------------------------------------------------------------------- |
-| `blog-architecture`       | you need the map: where code lives, data flow, contracts between apps, single sources of truth |
-| `dotnet-api-conventions`  | touching `apps/api`: entities, use cases, endpoints, errors/messages, EF Core migrations       |
-| `astro-site-conventions`  | touching `apps/web`: pages, `src/lib` modules, build-time API reads, inline scripts            |
-| `react-admin-conventions` | touching `apps/admin`: api client, hooks, components, editor action registry, limits           |
-| `markdown-renderer`       | touching `packages/markdown` or how post bodies render in site and preview                     |
-| `bilingual-i18n`          | adding any user-visible text, a customizable field, a route, or anything language-dependent    |
-| `accessibility-wcag`      | building or reviewing any UI in site or admin                                                  |
-| `design-system`           | styling: tokens, typography, colors, overlays, components                                      |
-| `media-pipeline`          | images or videos: upload, processing, storage, serving, rendering                              |
-| `testing-tdd`             | writing or running tests in any part of the repo                                               |
-| `docker-and-deploy`       | Docker, compose, Caddy, the builder, VPS deploy, local dev environment                         |
-| `commit-and-review`       | preparing commits, splitting work for review, handling review findings                         |
+| Skill                      | Load when…                                                                                                     |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `blog-architecture`        | you need the map: where code lives, data flow, contracts between apps, single sources of truth                 |
+| `dotnet-api-conventions`   | touching `apps/api`: entities, use cases, endpoints, errors/messages, EF Core migrations                       |
+| `astro-site-conventions`   | touching `apps/web`: pages, `src/lib` modules, build-time API reads, inline scripts                            |
+| `react-admin-conventions`  | touching `apps/admin`: api client, hooks, components, editor action registry, limits                           |
+| `markdown-renderer`        | touching `packages/markdown` or how post bodies render in site and preview                                     |
+| `bilingual-i18n`           | adding any user-visible text, a customizable field, a route, or anything language-dependent                    |
+| `accessibility-wcag`       | building or reviewing any UI in site or admin                                                                  |
+| `design-system`            | styling: tokens, typography, colors, overlays, components                                                      |
+| `media-pipeline`           | images or videos: upload, processing, storage, serving, rendering                                              |
+| `testing-tdd`              | writing or running tests in any part of the repo                                                               |
+| `docker-and-deploy`        | Docker, compose, Caddy, the builder, VPS deploy, local dev environment                                         |
+| `commit-and-review`        | preparing commits, splitting work for review, handling review findings                                         |
+| `release-tagging`          | tagging a release, choosing the next version (CalVer today, SemVer `v1.0.0` later), regenerating the changelog |
+| `zero-data-loss-migration` | moving a running system into Docker/Dokploy without losing data (backups, restore test, rollback)              |
+| `dokploy-traefik`          | Dokploy services, Traefik middlewares and domains, deploy by API, and the client-VPS gotchas                   |
+| `incident-runbook`         | something is down: detection, triage, the failure tables, code/data rollback, post-incident                    |
+| `security-audit`           | the SafeVibe checklist, the extra minimums, and this repo's security gates                                     |
