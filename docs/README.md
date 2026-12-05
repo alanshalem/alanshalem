@@ -7,6 +7,15 @@
 
 A self-hosted blog with a Markdown editor, built for a small VPS shared with other apps.
 
+| Doc                                                                 | Covers                                                                                   |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [ARCHITECTURE.md](ARCHITECTURE.md)                                  | technical decisions, data flow, patterns, testing strategy, folder structure             |
+| [DEPLOYMENT.md](DEPLOYMENT.md)                                      | environments, variables, Docker, Traefik, healthchecks, backups, rollback                |
+| [CONTRIBUTING.md](CONTRIBUTING.md)                                  | branch flow, hooks, Conventional Commits, testing, local validation, versioning and tags |
+| [SECURITY.md](SECURITY.md)                                          | how to report a vulnerability and what is in scope                                       |
+| [CHANGELOG.md](CHANGELOG.md)                                        | release notes, generated from the commits and tags (`pnpm changelog`)                    |
+| [release-guide.md](release-guide.md) / [vps-guide.md](vps-guide.md) | step-by-step runbooks: release flow and VPS setup                                        |
+
 ## How it is built
 
 ```
