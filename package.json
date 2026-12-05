@@ -17,6 +17,8 @@
     "dev:admin": "pnpm --filter @blog/admin dev",
     "build:web": "pnpm --filter @blog/web build",
     "build:admin": "pnpm --filter @blog/admin build",
+    "coverage": "node scripts/coverage.mjs",
+    "e2e": "node scripts/e2e.mjs",
     "changelog": "node scripts/generate-changelog.ts",
     "test:agents": "node --test \"tooling/agents/test/*.test.ts\"",
     "agents:sync": "node tooling/agents/sync.ts",

@@ -51,6 +51,20 @@ touched behavior. Run the focused suite first, then the workspace suite and `pnp
 `cd apps/api && dotnet test`. The runners, conventions and parity tests are the `testing-tdd` skill. Infra, Caddy and
 compose changes are validated by running the real thing, not only text tests.
 
+The end-to-end flows (Playwright + axe) run in the pinned Playwright image against a throwaway stack on a dedicated
+port, seeded with one article per language: `pnpm e2e` builds, seeds, runs and tears it down (`scripts/e2e.mjs`). It is
+never run against production or staging. The reference screenshots live in `e2e/tests/screenshots/` (390 and 1440 px)
+and are regenerated with `pnpm e2e -- --update-snapshots`.
+
+## Coverage
+
+Every workspace has a committed coverage floor, on lines **and** branches (`scripts/coverage-floors.json`), measured
+with the runner each repo already has: `node --test --experimental-test-coverage` for the TypeScript packages (the
+builder in its Linux image, where its symlink and `nice` tests run) and coverlet (`XPlat Code Coverage`) in the SDK
+image for the API. `pnpm coverage` measures everything and checks the floors; `node scripts/coverage.mjs --update`
+re-measures and keeps the higher of the committed floor and today's value (rounded down) — a floor only ever rises.
+Add tests, then raise the floor; the numbers are evidence, not goals.
+
 ## Local validation before a PR
 
 One command runs the CI workflow's `node`, `dotnet`, `infra` and `security` jobs on your machine with the same steps

@@ -1,9 +1,9 @@
-// `pnpm ci:local`: the CI workflow (.github/workflows/ci.yml) on your machine, before pushing. The node, dotnet, infra
-// and security jobs run here with the same steps, commands, working directories and environment as in CI;
+// `pnpm ci:local`: the CI workflow (.github/workflows/ci.yml) on your machine, before pushing. The node, dotnet, infra,
+// security and coverage jobs run here with the same steps, commands, working directories and environment as in CI;
 // infra/test/ci-local.test.ts fails if this list and the workflow drift apart. What only makes sense on GitHub (checkout,
 // runner setup, image scans and publishing) stays in CI.
 //
-//   pnpm ci:local                 every mirrored job, in order (node, dotnet, infra, security)
+//   pnpm ci:local                 every mirrored job, in order (node, dotnet, infra, security, coverage)
 //   pnpm ci:local node infra      only those jobs
 //   pnpm ci:local --list          the steps, without running them
 //
@@ -36,6 +36,7 @@ export const ciSetupSteps = ['Node version of the production images', 'pnpm from
 export const ciOnly: Record<string, string> = {
   images:
     'builds the three production images for the Trivy scan and publishes them to GHCR: run `docker compose -f infra/docker-compose.yml build` by hand to try a Dockerfile',
+  e2e: 'builds and starts the whole throwaway stack and runs Playwright in its pinned image (scripts/e2e.mjs): run `pnpm e2e` by hand to try it',
 };
 
 // Placeholder values for the VPS compose file, as in CI (there is no .env in CI, nor should there be).
@@ -173,6 +174,10 @@ export const jobs: Record<string, Job> = {
         },
       },
     ],
+  },
+  coverage: {
+    requires: ['pnpm', 'docker'],
+    steps: [{ run: 'pnpm install --frozen-lockfile' }, { run: 'pnpm coverage' }],
   },
 };
 

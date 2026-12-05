@@ -62,7 +62,9 @@ pnpm test                         # every workspace (markdown, math, web, admin,
 pnpm typecheck                    # tsc / astro check
 pnpm agents:check                 # skill copies in sync
 pnpm format:check && pnpm lint    # Prettier and ESLint on the whole repo
-pnpm ci:local                     # the CI jobs node, dotnet, infra and security on your machine (scripts/ci-local.ts)
+pnpm coverage                     # coverage floors (lines + branches) per workspace; --update only raises them
+pnpm e2e                          # Playwright + axe against a throwaway stack on a dedicated port (never prod/staging)
+pnpm ci:local                     # the CI jobs node, dotnet, infra, security and coverage on your machine (scripts/ci-local.ts)
 cd apps/api && dotnet build -warnaserror && dotnet test   # --filter "Category!=Ffmpeg" skips the real-ffmpeg tests
 cd apps/api && dotnet run --project src/Blog.Api   # API on :5090
 pnpm dev:admin                    # http://localhost:5173/admin/ (proxies /api and /media to :5090)
@@ -92,8 +94,10 @@ VPS operations step by step (every system on the VPS, a check per phase): `docs/
 SHA): jobs `node` (install, Prettier and ESLint on the whole repo, typecheck, `pnpm test`, admin build,
 `agents:check`), `dotnet` (`dotnet format whitespace` on the whole API, `-warnaserror` build + all tests inside the `dev` target
 of `apps/api/Dockerfile`, real ffmpeg), `infra` (`docker compose config -q` for the three
-stacks, `caddy validate`), `images` (build the three production images, Trivy, publish to GHCR on `master`) and `security` (gitleaks over the full
-history, failing if it scanned no commit; `pnpm audit --prod`, vulnerable NuGet packages). `pnpm ci:local` runs the `node`, `dotnet`, `infra` and `security` jobs locally with the same steps (a test
+stacks, `caddy validate`), `images` (build the three production images, Trivy, publish to GHCR on `master`), `security` (gitleaks over the full
+history, failing if it scanned no commit; `pnpm audit --prod`, vulnerable NuGet packages), `e2e` (Playwright + axe against a
+throwaway stack, in the pinned Playwright image) and `coverage` (the committed line-and-branch floors per workspace).
+`pnpm ci:local` runs the `node`, `dotnet`, `infra`, `security` and `coverage` jobs locally with the same steps (a test
 keeps it equal to `ci.yml`); the commands are in `docs/README.md` "How to verify"; the VPS runbook (deploy, update, rollback, backups, monitoring) is its "Operations" section.
 
 A weekly OWASP ZAP baseline scan (`.github/workflows/zap.yml`) runs every Sunday at 06:00 UTC and by hand

@@ -6,6 +6,11 @@
   <ItemGroup>
     <!-- Starts the whole API in memory (TestServer) to test the HTTP contract: routes, status codes, cookies, headers. -->
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <!-- The backend coverage floor (scripts/coverage.mjs): line and branch rates from its cobertura report. -->
+    <PackageReference Include="coverlet.collector">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />

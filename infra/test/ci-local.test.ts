@@ -167,7 +167,7 @@ const ci = workflowSteps(read('.github/workflows/ci.yml'));
 
 describe('ci:local mirrors the CI workflow', () => {
   it('reads the workflow (guard for the reader itself)', () => {
-    assert.deepEqual([...ci.keys()], ['node', 'dotnet', 'infra', 'images', 'security']);
+    assert.deepEqual([...ci.keys()], ['node', 'dotnet', 'infra', 'images', 'security', 'e2e', 'coverage']);
     assert.equal(ci.get('node')!.at(-1)!.run, 'pnpm agents:check');
     assert.equal(ci.get('infra')![1]!.env!.SITE_ADDRESS, 'blog.example.com');
   });

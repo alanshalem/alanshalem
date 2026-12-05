@@ -1,0 +1,8 @@
+# Throwaway E2E stack (scripts/e2e.mjs): the production compose (infra/docker-compose.yml) on a dedicated port, with
+# its own volumes and Caddy bound to 127.0.0.1 only. Never production or staging. The script passes SITE_ADDRESS, the
+# throwaway password hash and the builder token as environment variables, so this file only replaces the published
+# ports (the production ones would clash with the VPS ports and with any local stack).
+services:
+  caddy:
+    ports: !override
+      - '127.0.0.1:${E2E_PORT:-18082}:80'
