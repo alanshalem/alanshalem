@@ -61,7 +61,8 @@ export const en: Dictionary = {
   'versions.label': 'Versions',
   'versions.create': 'Create {lang} version',
   'versions.add': '+ {code}',
-  'versions.createAria': 'Create {lang} version ({code})',
+  // The visible text "+ {code}" opens the name, so a voice control user can say what they see (WCAG 2.5.3).
+  'versions.createAria': '+ {code}: create {lang} version',
   'versions.creating': 'Creating…',
   'versions.createError': 'Couldn’t create the version.',
   'versions.saveFirst': 'Save your changes first: the new version starts from what’s saved.',

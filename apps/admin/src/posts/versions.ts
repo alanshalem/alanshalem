@@ -62,7 +62,7 @@ export const versionLabel = (lang: Lang, status: PostStatus, i18n: I18n): string
 
 /**
  * The chip of a missing version is a button that creates it: it shows "+ EN" (before, "EN · Falta", which looked like a
- * status and not an action) and announces "Crear versión en inglés (EN)", with the visible text inside the name
+ * status and not an action) and announces "+ EN: crear versión en inglés", with the visible text opening the name
  * (WCAG 2.5.3).
  */
 export const missingVersion = (lang: Lang, i18n: I18n): { text: string; label: string } => {
