@@ -1,0 +1,96 @@
+# A weekly OWASP ZAP baseline scan of staging (https://staging.alanshalem.com), which sits behind Traefik's HTTP basic
+# auth. It runs every Sunday at 06:00 UTC and on demand (workflow_dispatch). The staging credentials never reach a
+# command line: the repository secrets STAGING_BASIC_AUTH_USER / STAGING_BASIC_AUTH_PASSWORD are folded into an
+# Authorization header through ZAP's replacer, written to a config file that is mounted into the container. The scan
+# fails only on new findings of Medium risk or higher that are not accepted in .zap/rules.tsv (.zap/check-findings.mjs);
+# the HTML and JSON reports are uploaded as a 14-day artifact. Scheduled only, so `pnpm ci:local` does not run it
+# (infra/test/ci-local.test.ts keeps the ci.yml parity). Same shape as the gitleaks step of ci.yml: docker run, no
+# repository secrets printed.
+name: ZAP
+
+on:
+  schedule:
+    - cron: '0 6 * * 0' # Sundays 06:00 UTC
+  workflow_dispatch:
+
+# Read the code (and .zap/rules.tsv) only; the scan opens no issue.
+permissions:
+  contents: read
+
+# A newer run (by hand or a re-triggered schedule) supersedes a stuck one.
+concurrency:
+  group: zap
+  cancel-in-progress: true
+
+jobs:
+  baseline:
+    name: ZAP baseline (staging)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # The official image, pinned by digest. `docker run`, not `uses: docker://`, so the mounted .zap/ files are plain
+    # bind mounts like the gitleaks step (ci.yml). To update: a new tag + `docker buildx imagetools inspect`.
+    env:
+      ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:stable@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Basic auth = base64(user:password). The value is used only to write the replacer config file; nothing echoes it.
+      # A missing secret fails here with its name, never with a value.
+      - name: ZAP auth config (staging basic auth)
+        env:
+          STAGING_BASIC_AUTH_USER: ${{ secrets.STAGING_BASIC_AUTH_USER }}
+          STAGING_BASIC_AUTH_PASSWORD: ${{ secrets.STAGING_BASIC_AUTH_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [ -n "${STAGING_BASIC_AUTH_USER:-}" ] || { echo "::error::secret STAGING_BASIC_AUTH_USER is not set"; exit 1; }
+          [ -n "${STAGING_BASIC_AUTH_PASSWORD:-}" ] || { echo "::error::secret STAGING_BASIC_AUTH_PASSWORD is not set"; exit 1; }
+          auth=$(printf '%s:%s' "$STAGING_BASIC_AUTH_USER" "$STAGING_BASIC_AUTH_PASSWORD" | base64 -w0)
+          mkdir -p "$RUNNER_TEMP/zap-wrk"
+          # The ZAP container runs as uid 1000: it must be able to write its reports into the mounted folder.
+          chmod 777 "$RUNNER_TEMP/zap-wrk"
+          {
+            printf 'replacer.full_list(0).description=auth\n'
+            printf 'replacer.full_list(0).enabled=true\n'
+            printf 'replacer.full_list(0).matchtype=REQ_HEADER\n'
+            printf 'replacer.full_list(0).matchstr=Authorization\n'
+            printf 'replacer.full_list(0).regex=false\n'
+            printf 'replacer.full_list(0).replacement=Basic %s\n' "$auth"
+          } > "$RUNNER_TEMP/zap-wrk/zap-auth.cfg"
+
+      # The baseline scan: spider the target for one minute, then run the passive scan. -I keeps the baseline itself
+      # from failing on WARN so the reports are always written; the gate below fails on new Medium+ findings. The rules
+      # file (.zap/rules.tsv) lists the accepted findings, and the replacer config adds the Authorization header.
+      - name: ZAP baseline scan (staging)
+        run: |
+          set -euo pipefail
+          cp .zap/rules.tsv "$RUNNER_TEMP/zap-wrk/rules.tsv"
+          docker run --rm \
+            --volume "$RUNNER_TEMP/zap-wrk:/zap/wrk" \
+            "$ZAP_IMAGE" zap-baseline.py \
+              -t https://staging.alanshalem.com \
+              -m 1 \
+              -s \
+              -I \
+              -c rules.tsv \
+              -z "-configfile /zap/wrk/zap-auth.cfg" \
+              -r report.html \
+              -J report.json
+
+      # New findings of Medium risk or higher (ZAP riskcode >= 2) whose rule is not accepted (IGNORE) in
+      # .zap/rules.tsv fail the run; Informational and Low findings never fail.
+      - name: Fail on new Medium+ findings
+        run: node .zap/check-findings.mjs "$RUNNER_TEMP/zap-wrk/report.json" .zap/rules.tsv
+
+      # The reports are kept for 14 days even when the gate fails (if: !cancelled), so a triage never re-runs the scan.
+      - name: Upload the ZAP reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zap-reports
+          path: |
+            ${{ runner.temp }}/zap-wrk/report.html
+            ${{ runner.temp }}/zap-wrk/report.json
+          retention-days: 14
+          if-no-files-found: ignore
