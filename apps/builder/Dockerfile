@@ -52,6 +52,9 @@ COPY apps/builder apps/builder
 FROM ${NODE_IMAGE} AS builder
 # No package managers: the service runs `astro build` from node_modules and nothing else. npm comes with the base image
 # along with its own dependencies (and their CVEs); it is not used here.
+# The base image lags behind Debian security fixes (libzstd1): take them from the Debian repo at build time instead of
+# accepting them in .trivyignore.
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx
 WORKDIR /app
 COPY --from=build /app ./

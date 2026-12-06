@@ -40,5 +40,8 @@ RUN node apps/builder/src/precompress.ts apps/admin/dist
 
 # Caddy 2.11.9 (Alpine).
 FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+# The base image lags behind Alpine security fixes (busybox, OpenSSL): take them from the Alpine repo at build time
+# instead of accepting them in .trivyignore.
+RUN apk upgrade --no-cache
 COPY infra/caddy/Caddyfile /etc/caddy/Caddyfile
 COPY --from=admin-build /repo/apps/admin/dist /srv/admin
