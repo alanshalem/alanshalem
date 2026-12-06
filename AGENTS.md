@@ -187,22 +187,22 @@ that are not accepted in `.zap/rules.tsv`, and is scheduled only, so `pnpm ci:lo
 
 ## Skills index (`.agents/skills/<name>/SKILL.md`)
 
-| Skill                      | Load when…                                                                                                     |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `blog-architecture`        | you need the map: where code lives, data flow, contracts between apps, single sources of truth                 |
-| `dotnet-api-conventions`   | touching `apps/api`: entities, use cases, endpoints, errors/messages, EF Core migrations                       |
-| `astro-site-conventions`   | touching `apps/web`: pages, `src/lib` modules, build-time API reads, inline scripts                            |
-| `react-admin-conventions`  | touching `apps/admin`: api client, hooks, components, editor action registry, limits                           |
-| `markdown-renderer`        | touching `packages/markdown` or how post bodies render in site and preview                                     |
-| `bilingual-i18n`           | adding any user-visible text, a customizable field, a route, or anything language-dependent                    |
-| `accessibility-wcag`       | building or reviewing any UI in site or admin                                                                  |
-| `design-system`            | styling: tokens, typography, colors, overlays, components                                                      |
-| `media-pipeline`           | images or videos: upload, processing, storage, serving, rendering                                              |
-| `testing-tdd`              | writing or running tests in any part of the repo                                                               |
-| `docker-and-deploy`        | Docker, compose, Caddy, the builder, VPS deploy, local dev environment                                         |
-| `commit-and-review`        | preparing commits, splitting work for review, handling review findings                                         |
-| `release-tagging`          | tagging a release, choosing the next version (CalVer today, SemVer `v1.0.0` later), regenerating the changelog |
-| `zero-data-loss-migration` | moving a running system into Docker/Dokploy without losing data (backups, restore test, rollback)              |
-| `dokploy-traefik`          | Dokploy services, Traefik middlewares and domains, deploy by API, and the client-VPS gotchas                   |
-| `incident-runbook`         | something is down: detection, triage, the failure tables, code/data rollback, post-incident                    |
-| `security-audit`           | the SafeVibe checklist, the extra minimums, and this repo's security gates                                     |
+| Skill                      | Load when…                                                                                                |
+| -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `blog-architecture`        | you need the map: where code lives, data flow, contracts between apps, single sources of truth            |
+| `dotnet-api-conventions`   | touching `apps/api`: entities, use cases, endpoints, errors/messages, EF Core migrations                  |
+| `astro-site-conventions`   | touching `apps/web`: pages, `src/lib` modules, build-time API reads, inline scripts                       |
+| `react-admin-conventions`  | touching `apps/admin`: api client, hooks, components, editor action registry, limits                      |
+| `markdown-renderer`        | touching `packages/markdown` or how post bodies render in site and preview                                |
+| `bilingual-i18n`           | adding any user-visible text, a customizable field, a route, or anything language-dependent               |
+| `accessibility-wcag`       | building or reviewing any UI in site or admin                                                             |
+| `design-system`            | styling: tokens, typography, colors, overlays, components                                                 |
+| `media-pipeline`           | images or videos: upload, processing, storage, serving, rendering                                         |
+| `testing-tdd`              | writing or running tests in any part of the repo                                                          |
+| `docker-and-deploy`        | Docker, compose, Caddy, the builder, VPS deploy, local dev environment                                    |
+| `commit-and-review`        | preparing commits, splitting work for review, handling review findings                                    |
+| `release-tagging`          | tagging a release, choosing the next SemVer version (`vX.Y.Z` since `v1.0.0`), regenerating the changelog |
+| `zero-data-loss-migration` | moving a running system into Docker/Dokploy without losing data (backups, restore test, rollback)         |
+| `dokploy-traefik`          | Dokploy services, Traefik middlewares and domains, deploy by API, and the client-VPS gotchas              |
+| `incident-runbook`         | something is down: detection, triage, the failure tables, code/data rollback, post-incident               |
+| `security-audit`           | the SafeVibe checklist, the extra minimums, and this repo's security gates                                |

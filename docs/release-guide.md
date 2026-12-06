@@ -126,30 +126,32 @@ Do it when staging shows exactly what you want in production.
 
    It ends with `done: daily/<UTC>`. Without an off-site remote, drop `BACKUP_RCLONE_REMOTE=…`.
 
-3. **[PC]** Tag that commit with today's date and push the tag:
+3. **[PC]** Compute the SemVer bump from the Conventional Commits since the last `vX.Y.Z` tag (the `release-tagging`
+   skill has the five steps), then tag that commit with the new version and push it:
 
    ```bash
-   git tag v2026.11.27 "$sha"
-   git push origin v2026.11.27
+   git fetch origin --tags
+   git log "$(git describe --tags --abbrev=0)"..HEAD --format='%s'   # feat → minor, breaking → major, else patch
+   git tag -a v1.0.1 "$sha" -m "v1.0.1"
+   git push origin v1.0.1
    ```
 
-   Second release on the same day: `v2026.11.27.2`, then `.3`… Tags are never moved or reused: a new release is a new
-   tag.
+   Tags are never moved or reused: a new release is a new tag.
 
 4. **[PC]** Watch the production deploy of that tag until it is green (the run is titled
-   `Deploy v2026.11.27 to production`):
+   `Deploy v1.0.1 to production`):
 
    ```bash
    sleep 10   # GitHub takes a few seconds to start it
    gh run watch "$(gh run list --workflow deploy.yml --event push --json databaseId,displayTitle \
-     -q "[.[] | select(.displayTitle == \"Deploy v2026.11.27 to production\")][0].databaseId")"
+     -q "[.[] | select(.displayTitle == \"Deploy v1.0.1 to production\")][0].databaseId")"
    ```
 
    An empty result: the run has not started yet (run it again) or it was replaced while waiting
    ([rule 6](#1-how-it-works)); check Actions → Deploy.
 
 5. **[Dokploy]** Optional: `alanshalem` → `production` → `blog` → **Deployments** shows an entry titled
-   `v2026.11.27`, `Done`.
+   `v1.0.1`, `Done`.
 
 A deploy that changes Caddy (the Caddyfile, the admin, its image or environment) leaves the domain without Caddy for
 about 5 seconds (Traefik answers 404). Other deploys keep the site up. Volumes are never touched by a deploy.
@@ -176,7 +178,7 @@ Production is broken and the fix is small:
 
 1. **[PC]** A pull request with the fix (section 2). After the merge, wait for the green CI and the staging deploy,
    and check the fix on staging: a hotfix that was never seen running is a guess.
-2. Release it (section 3) with a new tag (`v2026.11.27.2`).
+2. Release it (section 3) with a new tag (the next bump, e.g. `v1.0.1`).
 
 If the fix needs time, roll back first (section 6) and fix calmly.
 
@@ -187,13 +189,13 @@ compose files come from the same tag:
 
 ```bash
 git tag --list 'v*' --sort=-creatordate | head -5                      # the previous release
-gh workflow run deploy.yml -f environment=production -f ref=v2026.11.20
+gh workflow run deploy.yml -f environment=production -f ref=v1.0.0
 sleep 10
 gh run watch "$(gh run list --workflow deploy.yml --event workflow_dispatch --json databaseId,displayTitle \
-  -q "[.[] | select(.displayTitle == \"Deploy v2026.11.20 to production\")][0].databaseId")"
+  -q "[.[] | select(.displayTitle == \"Deploy v1.0.0 to production\")][0].databaseId")"
 ```
 
-Or GitHub → Actions → Deploy → **Run workflow** → environment `production`, ref `v2026.11.20`. Production only takes
+Or GitHub → Actions → Deploy → **Run workflow** → environment `production`, ref `v1.0.0`. Production only takes
 a tag; staging also takes a full 40-character commit SHA. Then fix forward on `master` and release a new tag. Tags
 from before the images were published cannot be deployed this way (the workflow says so).
 
