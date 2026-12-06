@@ -59,6 +59,7 @@ Where each step runs:
 16. [ting differences](#16-ting-differences)
 17. [Reference: names per system](#17-reference-names-per-system)
 18. [VPS backups (restic)](#18-vps-backups-restic)
+19. [Uptime monitoring (Uptime Kuma)](#19-uptime-monitoring-uptime-kuma)
 
 ## 0. Checklist before the first deploy
 
@@ -945,3 +946,94 @@ than live, fails the test.
   `SHA256SUMS`. The Ubuntu apt package (0.18.1) was not used: it still speaks B2 API v1, which Backblaze retired.
 - The older `/etc/cron.d/paperclip-backup` (local, unencrypted Paperclip snapshots in `/var/backups/paperclip`)
   overlaps with this backup. It can be retired once this backup has run a few nights without errors.
+
+## 19. Uptime monitoring (Uptime Kuma)
+
+Uptime Kuma runs on the personal VPS as a Dokploy compose (project `monitoring`, service `kuma`), behind Traefik at
+`https://status.alanshalem.com`. It monitors both VPSs and every production site, and pages over Telegram once the
+owner creates a bot. The dashboard login is the admin account; the status page itself is public. The versioned compose
+is [`tooling/ops/kuma/docker-compose.yml`](../tooling/ops/kuma/docker-compose.yml).
+
+### 19.1 What is monitored
+
+| Monitor                           | URL / source                                | Up when                   |
+| --------------------------------- | ------------------------------------------- | ------------------------- |
+| Blog                              | `https://alanshalem.com/es/`                | 2xx                       |
+| Blog API health                   | `https://alanshalem.com/api/health/ready`   | 2xx                       |
+| Ting                              | `https://ting.com.ar/`                      | 2xx                       |
+| WeAreMaking                       | `https://wearemaking.com.ar/es/`            | 2xx                       |
+| CKing                             | `https://cking.com.ar/`                     | 2xx                       |
+| CKing API health                  | `https://cking.com.ar/api/health`           | 2xx                       |
+| CKinsight                         | `https://ckinsight.cking.com.ar/`           | 2xx                       |
+| CKinsight API health              | `https://ckinsight.cking.com.ar/health`     | 2xx                       |
+| Tiendafy                          | `https://puenteoriente.com.ar/`             | 2xx                       |
+| Tiendafy API health               | `https://api.puenteoriente.com.ar/health`   | 2xx                       |
+| Dokploy (client VPS)              | `https://dokploy.cking.com.ar`              | 2xx                       |
+| Paperclip                         | `https://paperclip.cking.com.ar/api/health` | 2xx                       |
+| Dokploy (personal VPS)            | `https://dokploy.alanshalem.com`            | 2xx                       |
+| Staging blog / ting / wearemaking | `https://staging.<domain>/`                 | 401 (Traefik basic auth)  |
+| VPS personal disk/RAM             | push monitor                                | pushed by `resource-push` |
+| VPS client disk/RAM               | push monitor                                | pushed by `resource-push` |
+
+Every HTTP monitor runs every 60 s with 2 retries and TLS-expiry notifications. The API health endpoints are used
+where the app exposes one publicly (blog, CKing, CKinsight, Tiendafy); Ting and wearemaking keep their health endpoints
+internal, so their site URLs are monitored. Staging sites answer 401 behind Traefik's basic auth, which counts as up.
+
+### 19.2 Where the data lives and how it is backed up
+
+- The container is `kuma-monitoring-*` (Dokploy project `monitoring`), image `louislam/uptime-kuma:2` pinned by digest
+  (2.5.13), non-root, `no-new-privileges`, `cap_drop: ALL`, `mem_limit: 256m`, read-only root with a `/tmp` tmpfs and
+  capped logs (10m × 3).
+- The data is a named Docker volume pinned to `uptime-kuma-data`, mounted at `/app/data`: inside it `kuma.db` (SQLite,
+  WAL mode) plus `db-config.json`, `upload/` and `screenshots/`.
+- `vps-backup` (§18) backs it up with `sqlite3 .backup` (an online, consistent copy) as `sqlite/uptime-kuma.db` in
+  every snapshot.
+- The admin account is `admin`; its password is `/root/course-secrets/uptime-kuma-admin` (root only, mode 600).
+
+### 19.3 Disk and RAM push checks
+
+Each VPS has a "push" monitor. `/usr/local/sbin/resource-push` runs from `/etc/cron.d/resource-push` every 5 minutes
+and pushes `status=up` while the root filesystem is under 85% used AND at least 10% of RAM is available, otherwise
+`status=down` with a message. When no push reaches Kuma (the network is down, cron stopped, or the script errors),
+Kuma marks the monitor down after the heartbeat window: that is the heartbeat.
+
+- The push URL is the monitor's **Push URL** in the dashboard, stored root-only in
+  `/root/course-secrets/kuma-push.url` (mode 600), one per VPS.
+- Logs: `/var/log/resource-push.log` on each VPS.
+- Until `status.alanshalem.com` resolves, the push fails and logs `error: push failed`; it starts working on its own
+  once the DNS record exists and the Let's Encrypt certificate is issued. It can be tested early with
+  `curl -k --resolve status.alanshalem.com:443:127.0.0.1`. The script itself is
+  [`tooling/ops/kuma/resource-push.sh`](../tooling/ops/kuma/resource-push.sh).
+
+### 19.4 Add a monitor
+
+In the dashboard (login `admin`): **Add New Monitor** → choose the type (`HTTP(s)` for a site, `Push` for a heartbeat),
+fill the URL, interval 60 s and retries, then Save. For a staging site (basic auth), set the accepted status codes to
+`401`. For a push monitor, copy the generated Push URL into the VPS's `/root/course-secrets/kuma-push.url`.
+
+### 19.5 Telegram
+
+Do not add a Telegram notification by hand while the bot does not exist. Once the owner creates the bot, run the
+helper from the worktree (it needs `python-socketio`, `websocket-client` and `requests`):
+
+```bash
+python3 tooling/ops/kuma/kuma-add-telegram.py "$BOT_TOKEN" \
+  --password-file /root/course-secrets/uptime-kuma-admin
+```
+
+It calls `getUpdates` to find the chat id (send the bot a message first), creates the Telegram notification with
+`isDefault` + `applyExisting` (the default for new monitors, attached to every existing monitor), and sends a test
+message. Details: [`tooling/ops/kuma/kuma-add-telegram.py`](../tooling/ops/kuma/kuma-add-telegram.py).
+
+### 19.6 Restore
+
+The snapshot's `sqlite/uptime-kuma.db` is a complete, consistent database. Restore it (§18.5) and copy it over the
+live file with the container stopped:
+
+```bash
+docker stop kuma-monitoring-*-kuma-1
+mp=$(docker volume inspect --format '{{.Mountpoint}}' uptime-kuma-data)
+cp <restored>/sqlite/uptime-kuma.db "$mp/kuma.db"
+rm -f "$mp/kuma.db-wal" "$mp/kuma.db-shm"
+docker start kuma-monitoring-*-kuma-1
+```
