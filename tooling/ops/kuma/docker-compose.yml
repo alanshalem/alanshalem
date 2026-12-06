@@ -1,0 +1,54 @@
+# Uptime Kuma 2.5.13 on the personal VPS, behind Dokploy's Traefik at https://status.alanshalem.com.
+#
+# This is the version-controlled copy of the Dokploy raw compose (project "monitoring",
+# service "kuma"). Deploy/update it through the Dokploy panel (or its API) with composeType
+# "docker-compose", sourceType "raw", and this file as the compose content. The domain
+# status.alanshalem.com is attached to the `kuma` service on port 3001 (https, Let's Encrypt).
+#
+# The data volume is pinned to the name `uptime-kuma-data` so the restic backup
+# (/usr/local/sbin/vps-backup) can reference it by a stable name, independent of the
+# auto-generated appName Dokploy gives the service.
+
+services:
+  kuma:
+    image: louislam/uptime-kuma:2@sha256:42cb991ea7745dfe700576731794746bc625b7a694ebd2eb0c7e75cd3c120a2f
+    restart: unless-stopped
+    user: '1000:1000'
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 256
+    mem_limit: 256m
+    read_only: true
+    tmpfs:
+      - /tmp
+    logging:
+      driver: local
+      options:
+        max-size: '10m'
+        max-file: '3'
+    volumes:
+      - kuma-data:/app/data
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3001/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - dokploy-network
+
+volumes:
+  kuma-data:
+    name: uptime-kuma-data
+
+networks:
+  dokploy-network:
+    external: true
