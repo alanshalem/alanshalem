@@ -4,12 +4,17 @@ All notable changes to this project will be documented in this file. It is gener
 Commits and tags by `pnpm changelog` (`scripts/generate-changelog.ts`); do not edit it by hand.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Production releases are tagged with
-CalVer `vYYYY.MM.DD[.N]`; the first [SemVer](https://semver.org/) tag will be `v1.0.0` when the owner decides (see
-`docs/CONTRIBUTING.md`).
+[SemVer](https://semver.org/) `vX.Y.Z` since `v1.0.0` (cut 2026-12-06); the older CalVer tags `vYYYY.MM.DD[.N]`
+stay as history.
 
 ## [Unreleased]
 
-No unreleased changes.
+### Changed
+
+- Add the restic backup and restore runbook (#26)
+- Homogeneous docs, generated changelog and five agent skills (#27)
+- Add a weekly ZAP baseline scan of staging (#28)
+- Playwright + axe flows, 390/1440 baselines and coverage floors (#29)
 
 ## [v2026.11.27] - 2026-11-27
 
@@ -166,3 +171,7 @@ No unreleased changes.
 - One-time reformat with Prettier 3.10.2 and dotnet format, and full-repo checks in CI (#22)
 - List the reformat squash commit in .git-blame-ignore-revs (#23)
 - Run gitleaks with docker run so it scans the history (it scanned 0 commits) (#24)
+
+## [v1.0.0] - 2026-12-06
+
+Same code as `v2026.12.04` (no commits of its own).

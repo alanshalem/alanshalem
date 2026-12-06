@@ -7,8 +7,12 @@ import { fileURLToPath } from 'node:url';
 //
 // Section mapping: feat -> Added, fix -> Fixed, security -> Security, everything else (refactor, perf, build, ci,
 // chore, docs, style, test) -> Changed. The profile bot's `[skip ci]` commits are noise and are skipped.
+//
+// Tags are ordered by their creation date (release order), not by name: the repo mixes SemVer `vX.Y.Z` (since
+// `v1.0.0`) with the older CalVer `vYYYY.MM.DD[.N]` tags, and `version:refname` would place `v1.0.0` before the
+// CalVer tags. A tag on the same commit as the previous one (v1.0.0 re-tags v2026.12.04) is a rename, not a release
+// with its own commits.
 
-const root = fileURLToPath(new URL('..', import.meta.url));
 const CHANGELOG = 'docs/CHANGELOG.md';
 const SECTION_ORDER = ['Added', 'Changed', 'Fixed', 'Security'] as const;
 type Section = (typeof SECTION_ORDER)[number];
@@ -18,15 +22,40 @@ interface Entry {
   text: string;
 }
 
+interface Tag {
+  name: string;
+  /** Release date in UTC (the tag's creation date; a lightweight tag falls back to its commit's date). */
+  date: string;
+  /** The commit the tag points at (the peeled commit for an annotated tag). */
+  commit: string;
+}
+
+let root = fileURLToPath(new URL('..', import.meta.url));
+
 function git(args: string[]): string {
   const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
   if (result.status !== 0) throw new Error(`git ${args.join(' ')} failed: ${result.stderr.trim()}`);
   return result.stdout;
 }
 
-/** Tag names in release order (version:refname sorts CalVer and SemVer numerically). */
-function tags(): string[] {
-  return git(['tag', '--sort=version:refname']).split('\n').filter(Boolean);
+/** Release tags in release order (oldest first). `creatordate` is the tag's creation date for annotated tags and the
+ *  commit date for lightweight tags, so a mix of CalVer and SemVer tags stays in the order they were cut. */
+function tags(): Tag[] {
+  const out = git([
+    'for-each-ref',
+    '--sort=creatordate',
+    '--format=%(refname:short)%00%(objectname)%00%(*objectname)%00%(creatordate:unix)',
+    'refs/tags',
+  ]);
+  return out
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => {
+      const [name, object, peeled, unix] = line.split('\x00');
+      const date = new Date(Number(unix) * 1000).toISOString().slice(0, 10);
+      // A lightweight tag points straight at the commit (peeled is empty); an annotated tag's target is the peeled commit.
+      return { name: name!, date, commit: (peeled === '' ? object : peeled)! };
+    });
 }
 
 /** One commit as `{ hash, subject, body }`, newest first, over the given revision range ("" = whole history). */
@@ -87,6 +116,15 @@ function renderSections(sections: Map<Section, Entry[]>): string {
   return lines.join('\n');
 }
 
+function parseArgs(args: string[]): string | null {
+  let root = fileURLToPath(new URL('..', import.meta.url));
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--root' && args[i + 1] !== undefined) root = args[++i]!;
+    else return null;
+  }
+  return root;
+}
+
 function main(): void {
   const all = tags();
   const head = git(['rev-list', '-1', 'HEAD']).trim();
@@ -97,20 +135,23 @@ function main(): void {
     'Commits and tags by `pnpm changelog` (`scripts/generate-changelog.ts`); do not edit it by hand.',
     '',
     'The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Production releases are tagged with',
-    'CalVer `vYYYY.MM.DD[.N]`; the first [SemVer](https://semver.org/) tag will be `v1.0.0` when the owner decides (see',
-    '`docs/CONTRIBUTING.md`).',
+    '[SemVer](https://semver.org/) `vX.Y.Z` since `v1.0.0` (cut 2026-12-06); the older CalVer tags `vYYYY.MM.DD[.N]`',
+    'stay as history.',
   ];
 
   const last = all[all.length - 1];
-  const unreleased = last === undefined ? commits('') : commits(`${last}..HEAD`);
+  const unreleased = last === undefined ? commits('') : commits(`${last.name}..HEAD`);
   const unreleasedBody = renderSections(group(unreleased));
   body.push('', '## [Unreleased]', unreleasedBody === '' ? '\nNo unreleased changes.' : unreleasedBody);
 
   for (let i = 0; i < all.length; i++) {
     const tag = all[i]!;
-    const range = i === 0 ? tag : `${all[i - 1]}..${tag}`;
-    const date = git(['log', '-1', '--format=%cs', tag]).trim();
-    body.push('', `## [${tag}] - ${date}`, renderSections(group(commits(range))));
+    const previous = all[i - 1];
+    const section =
+      previous !== undefined && tag.commit === previous.commit
+        ? `\nSame code as \`${previous.name}\` (no commits of its own).`
+        : renderSections(group(commits(i === 0 ? tag.name : `${previous.name}..${tag.name}`)));
+    body.push('', `## [${tag.name}] - ${tag.date}`, section);
   }
 
   const changelog = body.join('\n').trimEnd() + '\n';
@@ -118,4 +159,11 @@ function main(): void {
   console.log(`wrote ${CHANGELOG} (${all.length} tags, head ${head.slice(0, 7)})`);
 }
 
-main();
+const parsed = parseArgs(process.argv.slice(2));
+if (parsed === null) {
+  console.error('usage: node scripts/generate-changelog.ts [--root <dir>]');
+  process.exitCode = 2;
+} else {
+  root = parsed;
+  main();
+}

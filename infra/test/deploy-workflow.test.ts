@@ -221,7 +221,7 @@ describe('deploy.yml jobs', () => {
     ]) {
       assert.ok(deploy.includes(`format(${title})`), title);
     }
-    assert.match(read('docs/release-guide.md'), /select\(\.displayTitle == \\"Deploy v2026\.11\.27 to production\\"\)/);
+    assert.match(read('docs/release-guide.md'), /select\(\.displayTitle == \\"Deploy v1\.0\.1 to production\\"\)/);
   });
 });
 

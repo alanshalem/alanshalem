@@ -133,7 +133,7 @@ jobs:
               echo "::error::example a [skip ci] commit, the daily profile images) or its run failed. Tag the latest commit with a" >&2
               echo "::error::green CI run instead (docs/release-guide.md, 'Release to production'):" >&2
               echo "::error::sha=\$(gh run list --workflow CI --branch master --status success --limit 1 --json headSha -q '.[0].headSha')" >&2
-              echo "::error::git tag vYYYY.MM.DD \"\$sha\" && git push origin vYYYY.MM.DD" >&2
+              echo "::error::git tag -a vX.Y.Z \"\$sha\" -m vX.Y.Z && git push origin vX.Y.Z (bump: release-tagging skill)" >&2
               exit 1
             fi
           fi

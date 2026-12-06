@@ -87,12 +87,12 @@ kept as 14-day artifacts.
 
 ## Semantic Versioning and tags
 
-Releases today use **CalVer** tags `vYYYY.MM.DD[.N]` (`v2026.12.04`, a second same-day release is `.2`). The deploy
-workflow matches any `v*` tag and promotes the tag's commit images to production. The plan is to move to
-**SemVer from `v1.0.0`** when the owner decides; the `v*` pattern keeps working, existing tags stay, and the first
-SemVer tag is `v1.0.0`. Until then, keep tagging by date. The five steps of the SemVer flow (compute the bump from
-Conventional Commits, update the changelog, validate local CI, create the annotated tag, publish the GitHub Release)
-are the `release-tagging` skill and [CONTRIBUTING's sibling runbook](release-guide.md).
+Releases are tagged with **SemVer** `vX.Y.Z` since `v1.0.0` (cut on 2026-12-06; the same code as the last CalVer tag
+`v2026.12.04`). Every release follows the five steps of the `release-tagging` skill — compute the bump from the
+Conventional Commits since the last `vX.Y.Z` tag, update the changelog, validate local CI, create the annotated tag,
+publish the GitHub Release — with the mechanical steps in [the sibling runbook](release-guide.md). The deploy workflow
+matches any `v*` tag and promotes the tag's commit images to production. The older **CalVer** tags `vYYYY.MM.DD[.N]`
+stay as history (never moved, deleted or reused); no new CalVer tags are cut.
 
 ## Changelog
 
