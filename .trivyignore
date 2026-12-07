@@ -5,4 +5,5 @@
 # golang.org/x/net 0.60.0 compiled into /usr/bin/caddy (caddy:2.11.9-alpine, the latest release).
 # The fix (x/net 0.62.0) is not in any Caddy release yet; rebuilding Caddy with xcaddy just for this adds maintenance
 # that does not pay off. Review with the next Caddy release (Dependabot proposes it).
-CVE-2026-78661 exp:2026-12-31
+# Extended on 2026-12-07 (owner decision): no Caddy release ships x/net 0.62.0 yet; review again by 2027-03-31.
+CVE-2026-78661 exp:2027-03-31
