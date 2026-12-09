@@ -19,6 +19,7 @@ internal sealed class ApiExceptionHandler(IProblemDetailsService problemDetails,
         DomainException => StatusCodes.Status400BadRequest,
         NotFoundException => StatusCodes.Status404NotFound,
         ConflictException => StatusCodes.Status409Conflict,
+        ServiceUnavailableException => StatusCodes.Status503ServiceUnavailable,
         // In Development the framework throws malformed requests (in Production it only sets the status): this way
         // both environments answer the same.
         BadHttpRequestException badRequest => badRequest.StatusCode,

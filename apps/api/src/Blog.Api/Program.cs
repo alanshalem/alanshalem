@@ -10,6 +10,7 @@ using Blog.Application.Health;
 using Blog.Application.HeroImages;
 using Blog.Application.Media;
 using Blog.Application.Posts;
+using Blog.Application.Publish;
 using Blog.Application.Settings;
 using Blog.Application.Videos;
 using Blog.Infrastructure;
@@ -53,6 +54,7 @@ builder.Services.AddScoped<VideoService>();
 builder.Services.AddScoped<VideoProcessor>();
 builder.Services.AddScoped<AuditLogService>();
 builder.Services.AddScoped<SystemHealthService>();
+builder.Services.AddScoped<PublishStatusService>();
 
 // ---------- HTTP ----------
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -91,6 +93,9 @@ builder.Services.AddAdminSession();
 
 // Brute-force protection: 10 login attempts every 15 minutes per IP (LoginRateLimit).
 builder.Services.AddLoginRateLimit();
+
+// "Publicar de nuevo" costs a build: 6 a minute (PublishRateLimit).
+builder.Services.AddPublishRateLimit();
 
 var app = builder.Build();
 
@@ -143,6 +148,7 @@ admin.MapAdminSettingsEndpoints();
 admin.MapAdminHeroImageEndpoints();
 admin.MapAdminAuditEndpoints();
 admin.MapAdminSystemEndpoints();
+admin.MapAdminPublishEndpoints();
 
 // Internal: consumed by the Astro builder, with its token. Caddy does not expose it to the outside.
 var builderOnly = app.MapGroup("/api/internal").AddEndpointFilter<BuilderTokenFilter>();

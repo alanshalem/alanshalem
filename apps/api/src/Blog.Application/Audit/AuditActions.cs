@@ -32,11 +32,15 @@ public static class AuditActions
     public const string MediaUpload = "media.upload";
     public const string MediaUploadVideo = "media.upload-video";
 
+    // ----- Publishing -----
+    public const string PublishRequest = "publish.request";
+
     /// <summary>Every key, so a typo in an endpoint is caught by a test.</summary>
     public static readonly IReadOnlyList<string> All =
     [
         AuthLoginSucceeded, AuthLoginFailed, AuthLogout,
         PostsCreate, PostsUpdate, PostsPublish, PostsUnpublish, PostsTranslate, PostsDelete, PostsRestore, PostsSchedule, PostsUnschedule,
         SettingsUpdate, HeroCreate, HeroUpdate, HeroDelete, MediaUpload, MediaUploadVideo,
+        PublishRequest,
     ];
 }

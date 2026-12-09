@@ -48,6 +48,9 @@ public static partial class MessageCatalog
         [MessageKeys.AuditInvalidAction] = new("La acción es demasiado larga.", "The action is too long."),
         [MessageKeys.HealthInvalidLevel] = new(
             "El nivel tiene que ser \"error\" o \"warning\".", "The level must be \"error\" or \"warning\"."),
+        [MessageKeys.PublishBuilderUnavailable] = new(
+            "El constructor del sitio no responde. El pedido quedó pendiente y se reintenta solo cada minuto.",
+            "The site builder is not answering. The request stays pending and is retried every minute."),
 
         [MessageKeys.LanguageInvalid] = new(
             "El idioma tiene que ser \"{spanish}\" (español) o \"{english}\" (inglés).",

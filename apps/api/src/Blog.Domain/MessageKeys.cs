@@ -26,6 +26,7 @@ public static class MessageKeys
     public const string AuditInvalidDate = "audit.invalidDate";
     public const string AuditInvalidAction = "audit.invalidAction";
     public const string HealthInvalidLevel = "health.invalidLevel";
+    public const string PublishBuilderUnavailable = "publish.builderUnavailable";
 
     // ----- Languages -----
     public const string LanguageInvalid = "language.invalid";

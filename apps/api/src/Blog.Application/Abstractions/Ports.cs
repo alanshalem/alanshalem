@@ -311,3 +311,21 @@ public interface IJobRunRecorder
 {
     Task RecordAsync(string jobName, DateTime ranAtUtc, bool succeeded, int durationMs, string? message, CancellationToken cancellationToken = default);
 }
+
+/// <summary>
+/// The builder's status route as the admin sees it: the history of its builds. Never throws: a builder that is down,
+/// slow or answers anything else is <c>null</c>. Implemented by Infrastructure (HTTP, with the builder token).
+/// </summary>
+public interface ISiteBuilderStatus
+{
+    /// <returns>What the builder reports, or null if it cannot be reached or does not answer as the builder.</returns>
+    Task<Publish.BuilderReport?> GetReportAsync(CancellationToken cancellationToken);
+}
+
+/// <summary>What the API remembers of its last request to the builder (since it started): the status says "publishing" until a build answers it.</summary>
+public interface IBuildRequestLog
+{
+    Publish.BuildRequest? Last { get; }
+
+    void Record(Publish.BuildRequest request);
+}

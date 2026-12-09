@@ -45,6 +45,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
     internal FakeVideoTranscoder Transcoder { get; } = new();
 
+    internal FakeSiteBuilderStatus BuilderStatus { get; } = new();
+
     /// <summary>Where the API reads the host's backup status file from (nothing there until a test writes it).</summary>
     public string BackupStatusFile => Path.Combine(_directory, "backup-status", "blog.json");
 
@@ -128,6 +130,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         {
             services.AddSingleton<ISiteBuildTrigger>(Build);
             services.AddSingleton<IVideoTranscoder>(Transcoder);
+            services.AddSingleton<ISiteBuilderStatus>(BuilderStatus);
             services.AddSingleton<IStartupFilter, RemoteIpFromHeader>();
         });
     }

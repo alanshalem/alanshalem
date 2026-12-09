@@ -66,6 +66,11 @@ public static class DependencyInjection
         services.AddHostedService<SiteRebuildWorker>();
         services.AddHttpClient<IBuildRequestSender, HttpBuildRequestSender>(client => client.Timeout = HttpBuildRequestSender.RequestTimeout);
 
+        // The builder's status and the history of its builds (the admin's publish screen); both senders leave their last
+        // request in one shared log, which is how the screen knows a request never got there.
+        services.AddSingleton<IBuildRequestLog, BuildRequestLog>();
+        services.AddHttpClient<ISiteBuilderStatus, HttpSiteBuilderStatus>(client => client.Timeout = HttpBuildRequestSender.RequestTimeout);
+
         // The audit log: one trail per request, which the request's DbContext also asks while it saves.
         services.AddScoped<AuditTrail>();
         services.AddScoped<IAuditTrail>(provider => provider.GetRequiredService<AuditTrail>());
