@@ -6,7 +6,9 @@ export type PageView =
   | { name: 'new' }
   | { name: 'edit'; title: string }
   | { name: 'settings' }
+  | { name: 'publish' }
   | { name: 'audit' }
+  | { name: 'system' }
   | { name: 'login' };
 
 function pageName(view: PageView, t: Translate): string {
@@ -19,8 +21,12 @@ function pageName(view: PageView, t: Translate): string {
       return t('title.edit', { title: view.title.trim() || t('common.untitled') });
     case 'settings':
       return t('nav.settings');
+    case 'publish':
+      return t('nav.publish');
     case 'audit':
       return t('nav.audit');
+    case 'system':
+      return t('nav.system');
     case 'login':
       return t('login.submit');
   }

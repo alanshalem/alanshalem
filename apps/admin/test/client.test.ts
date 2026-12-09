@@ -316,7 +316,7 @@ describe('post paths: one builder, encoded id', () => {
   });
 });
 
-describe('the audit requests', () => {
+describe('the audit, system, publish requests', () => {
   const page = { items: [], total: 0, page: 1, pageSize: 20 };
 
   it('the audit list sends the page and only the filters that are set, as a read', async () => {
@@ -324,5 +324,31 @@ describe('the audit requests', () => {
     await api.audit.list({ action: 'posts.', outcome: 'rejected', from: '2026-12-01', to: '' }, 2);
     assert.equal(calls[0]?.url, '/api/admin/audit?page=2&pageSize=20&action=posts.&outcome=rejected&from=2026-12-01');
     assert.equal(calls[0]?.init.method, 'GET');
+  });
+
+  it('the backup card and the health read; the health filter becomes ?level=', async () => {
+    respond = () => json(200, {});
+    await api.system.backup();
+    await api.system.health('all');
+    await api.system.health('error');
+    assert.deepEqual(
+      calls.map((call) => call.url),
+      ['/api/admin/system/backup', '/api/admin/system/health', '/api/admin/system/health?level=error'],
+    );
+  });
+
+  it('publish again is a POST with the anti-CSRF header, the status a plain GET', async () => {
+    respond = () => json(202, { state: 'publishing', history: [] });
+    await api.publish.again();
+    await api.publish.status();
+    assert.equal(calls[0]?.url, '/api/admin/publish');
+    assert.equal(calls[0]?.init.method, 'POST');
+    assert.equal((calls[0]?.init.headers as Record<string, string>)['X-Requested-With'], 'blog-admin');
+    assert.equal(calls[1]?.init.method, 'GET');
+  });
+
+  it('a builder that is down is a 503 ApiError with the API text', async () => {
+    respond = () => json(503, { title: 'Servicio no disponible', detail: 'El constructor del sitio no responde.' });
+    await assert.rejects(api.publish.again(), (error: unknown) => error instanceof ApiError && error.status === 503);
   });
 });

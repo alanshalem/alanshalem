@@ -214,3 +214,75 @@ export interface AuditEntry {
   ipAddress: string | null;
   details: string | null;
 }
+
+export interface BackupRun {
+  at: string | null;
+  ok: boolean;
+  sizeBytes: number | null;
+  detail: string | null;
+}
+
+export interface OffsiteCopy {
+  at: string | null;
+  ok: boolean;
+}
+
+/** What the host's backup status file says; `reason` says why it is not available. */
+export interface BackupStatus {
+  available: boolean;
+  reason: 'missing' | 'unreadable' | null;
+  lastBackup: BackupRun | null;
+  lastOffsite: OffsiteCopy | null;
+}
+
+export interface ErrorEvent {
+  id: string;
+  atUtc: string;
+  level: 'warning' | 'error' | 'critical';
+  source: string | null;
+  message: string;
+  exception: string | null;
+  requestPath: string | null;
+}
+
+export type JobState = 'ok' | 'failing' | 'stalled' | 'neverRan';
+
+export interface JobStatus {
+  name: string;
+  status: JobState;
+  expectedEverySeconds: number | null;
+  lastRunAtUtc: string | null;
+  succeeded: boolean | null;
+  durationMs: number | null;
+  message: string | null;
+}
+
+export interface SystemHealth {
+  errors: ErrorEvent[];
+  errorsLast24Hours: number;
+  warningsLast24Hours: number;
+  jobs: JobStatus[];
+  retentionDays: number;
+  maxEvents: number;
+}
+
+export type PublishState = 'publishing' | 'published' | 'failed' | 'unknown';
+
+export interface BuildRecord {
+  startedAtUtc: string;
+  finishedAtUtc: string;
+  ok: boolean;
+  durationMs: number;
+  release: string | null;
+  detail: string;
+}
+
+/** Whether the site was updated after the last save, and the builder's latest builds, newest first. */
+export interface PublishStatus {
+  state: PublishState;
+  builderReachable: boolean;
+  active: string | null;
+  requestedAtUtc: string | null;
+  requestError: string | null;
+  history: BuildRecord[];
+}

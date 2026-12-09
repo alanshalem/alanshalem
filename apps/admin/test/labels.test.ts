@@ -29,3 +29,15 @@ describe('the actions of the audit log', () => {
     for (const group of AUDIT_GROUPS) assert.ok(keys.has(`audit.group.${group}`), `audit.group.${group}`);
   });
 });
+
+describe('the background jobs of the system screen', () => {
+  it('every job the API lists has its name', () => {
+    const source = readFileSync(
+      new URL('../../api/src/Blog.Application/Health/BackgroundJobs.cs', import.meta.url),
+      'utf8',
+    );
+    const names = [...source.matchAll(/public const string \w+ = "([a-z-]+)";/g)].map((match) => match[1]!);
+    assert.ok(names.length >= 3);
+    for (const name of names) assert.ok(keys.has(`system.job.${name}`), `system.job.${name}`);
+  });
+});

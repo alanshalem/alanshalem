@@ -5,19 +5,25 @@ import { AuditPage } from './pages/AuditPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
 import { PostEditorPage } from './pages/PostEditorPage.tsx';
 import { PostsPage } from './pages/PostsPage.tsx';
+import { PublishPage } from './pages/PublishPage.tsx';
 import { SettingsPage } from './pages/SettingsPage.tsx';
+import { SystemPage } from './pages/SystemPage.tsx';
+import { PublishBadge } from './publish/PublishBadge.tsx';
+import { usePublishStatus } from './publish/usePublishStatus.ts';
 import { SITE_URL } from './siteUrl.ts';
 import { confirmNavigation, href, markViewChange, useRoute, type Route } from './useRoute.ts';
 
 type Session = 'loading' | 'anonymous' | 'authenticated';
 
 /** Which entry of the main navigation a view belongs to (the post editor belongs to Posts). */
-const SECTION_OF: Record<Route['name'], 'posts' | 'settings' | 'audit'> = {
+const SECTION_OF: Record<Route['name'], 'posts' | 'settings' | 'publish' | 'audit' | 'system'> = {
   posts: 'posts',
   new: 'posts',
   edit: 'posts',
   settings: 'settings',
+  publish: 'publish',
   audit: 'audit',
+  system: 'system',
 };
 
 export function App() {
@@ -46,6 +52,8 @@ export function App() {
     }
     return false;
   }, []);
+
+  const publish = usePublishStatus(handleSessionExpired, session === 'authenticated');
 
   if (session === 'loading') return <p className="center-note">{t('common.loading')}</p>;
   if (session === 'anonymous') {
@@ -77,12 +85,16 @@ export function App() {
           <a href={href.audit} aria-current={section === 'audit' ? 'page' : undefined}>
             {t('nav.audit')}
           </a>
+          <a href={href.system} aria-current={section === 'system' ? 'page' : undefined}>
+            {t('nav.system')}
+          </a>
           {/* Opens in a new tab: the arrow shows it and the hidden text says it (the name starts the same). */}
           <a href={SITE_URL} target="_blank" rel="noopener">
             {t('nav.viewSite')} <span aria-hidden="true">↗</span>
             <span className="visually-hidden"> {t('nav.newTab')}</span>
           </a>
         </nav>
+        <PublishBadge publish={publish} current={section === 'publish'} />
         <UiLanguageSwitch />
         <button type="button" className="ghost" onClick={() => void handleLogout()}>
           {t('nav.logout')}
@@ -93,7 +105,9 @@ export function App() {
         {route.name === 'new' && <PostEditorPage key="new" postId={null} onError={handleSessionExpired} />}
         {route.name === 'edit' && <PostEditorPage key={route.id} postId={route.id} onError={handleSessionExpired} />}
         {route.name === 'settings' && <SettingsPage onError={handleSessionExpired} />}
+        {route.name === 'publish' && <PublishPage publish={publish} />}
         {route.name === 'audit' && <AuditPage onError={handleSessionExpired} />}
+        {route.name === 'system' && <SystemPage onError={handleSessionExpired} />}
       </main>
     </div>
   );

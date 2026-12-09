@@ -1,8 +1,11 @@
 import { DEFAULT_LANG, type Lang } from '../languages.ts';
 import { auditQuery, type AuditFilter } from '../audit/audit.ts';
+import { CONTENT_SAVED_EVENT, isContentWrite } from '../publish/publish.ts';
+import { healthQuery, type ErrorFilter } from '../system/system.ts';
 import { messageFromProblem } from './problem.ts';
 import type {
   AuditEntry,
+  BackupStatus,
   HeroImage,
   HeroImageInput,
   HeroMediaRef,
@@ -13,7 +16,9 @@ import type {
   PostRevision,
   PostRevisionSummary,
   PostSummary,
+  PublishStatus,
   SiteSettings,
+  SystemHealth,
   VideoAsset,
   VideoEdit,
 } from './types.ts';
@@ -67,6 +72,10 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     }
     throw new ApiError(response.status, messageFromProblem(problem, fallback));
   }
+
+  // A save that makes the API ask the builder for a new site: the publish badge asks how it went (usePublishStatus).
+  if (typeof window !== 'undefined' && isContentWrite(method, path))
+    window.dispatchEvent(new Event(CONTENT_SAVED_EVENT));
 
   return (response.status === 204 ? undefined : await response.json()) as T;
 }
@@ -153,5 +162,17 @@ export const api = {
   audit: {
     list: (filter: AuditFilter, page: number) =>
       request<ListPage<AuditEntry>>('GET', `/admin/audit${auditQuery(filter, page)}`),
+  },
+
+  /** What the server says about itself: the host's backups, the background jobs and the recent errors. Read only. */
+  system: {
+    backup: () => request<BackupStatus>('GET', '/admin/system/backup'),
+    health: (filter: ErrorFilter) => request<SystemHealth>('GET', `/admin/system/health${healthQuery(filter)}`),
+  },
+
+  /** Whether the site was updated after the last save, and a request for another build (202; 503 if the builder is down). */
+  publish: {
+    status: () => request<PublishStatus>('GET', '/admin/publish'),
+    again: () => request<PublishStatus>('POST', '/admin/publish'),
   },
 };

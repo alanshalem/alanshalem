@@ -153,7 +153,9 @@ describe('WCAG 2.4.2: a different document title per view', () => {
     { name: 'new' },
     { name: 'edit', title: 'Hola mundo' },
     { name: 'settings' },
+    { name: 'publish' },
     { name: 'audit' },
+    { name: 'system' },
     { name: 'login' },
   ];
 
@@ -166,7 +168,9 @@ describe('WCAG 2.4.2: a different document title per view', () => {
         'Nuevo post · Admin',
         'Editar: Hola mundo · Admin',
         'Ajustes · Admin',
+        'Publicación · Admin',
         'Registro de acciones · Admin',
+        'Sistema · Admin',
         'Entrar · Admin',
       ],
     );
@@ -276,5 +280,26 @@ describe('WCAG 1.4.11: input/select/textarea borders ≥ 3:1', () => {
     assert.ok(border !== '' && resolve(border) !== resolve('var(--field-border)'), focus);
     assert.ok(contrast(border, 'var(--bg-surface-alt)') >= 3);
     assert.ok(contrast(border, 'var(--field-border)') >= 1.5);
+  });
+});
+
+/* WCAG 1.4.3 and 1.4.11 on the new screens: the status chips are text, the chart bars and the legend are graphics. */
+describe('contrast of the audit, system, publish and reads screens', () => {
+  for (const color of ['--ok', '--danger', '--link-accent', '--text-tertiary', '--text-secondary']) {
+    it(`${color} as text over the page background ≥ 4.5:1 (chips, facts, dates)`, () => {
+      const ratio = contrast(`var(${color})`, 'var(--bg-page)');
+      assert.ok(ratio >= 4.5, `${ratio.toFixed(2)}:1`);
+    });
+  }
+
+  it('the chips use those same colors and no other', () => {
+    assert.equal(declarations('.chip.tone-ok').get('color'), 'var(--ok)');
+    assert.equal(declarations('.chip.tone-bad').get('color'), 'var(--danger)');
+    assert.equal(declarations('.chip.tone-busy').get('color'), 'var(--link-accent)');
+  });
+
+  it('the publish badge keeps its 44 px target', () => {
+    assert.equal(declarations('.publish-badge').get('min-height'), '2.75rem');
+    assert.equal(declarations('.publish-badge').get('min-width'), '2.75rem');
   });
 });

@@ -6,13 +6,21 @@ import { confirmLeave } from './navigation/leaveGuard.ts';
  * rewrites on the static server.
  */
 export type Route =
-  { name: 'posts' } | { name: 'new' } | { name: 'edit'; id: string } | { name: 'settings' } | { name: 'audit' };
+  | { name: 'posts' }
+  | { name: 'new' }
+  | { name: 'edit'; id: string }
+  | { name: 'settings' }
+  | { name: 'publish' }
+  | { name: 'audit' }
+  | { name: 'system' };
 
 function parse(hash: string): Route {
   const path = hash.replace(/^#\/?/, '');
   if (path === 'posts/new') return { name: 'new' };
   if (path === 'ajustes') return { name: 'settings' };
+  if (path === 'publicacion') return { name: 'publish' };
   if (path === 'registro') return { name: 'audit' };
+  if (path === 'sistema') return { name: 'system' };
   const edit = /^posts\/([\w-]+)$/.exec(path);
   if (edit?.[1]) return { name: 'edit', id: edit[1] };
   return { name: 'posts' };
@@ -84,7 +92,9 @@ export const href = {
   newPost: '#/posts/new',
   post: (id: string): string => `#/posts/${id}`,
   settings: '#/ajustes',
+  publish: '#/publicacion',
   audit: '#/registro',
+  system: '#/sistema',
 };
 
 /**
