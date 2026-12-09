@@ -1,9 +1,11 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Blog.Api.Audit;
 using Blog.Api.Cli;
 using Blog.Api.Endpoints;
 using Blog.Api.Http;
 using Blog.Api.Security;
+using Blog.Application.Audit;
 using Blog.Application.HeroImages;
 using Blog.Application.Media;
 using Blog.Application.Posts;
@@ -48,6 +50,7 @@ builder.Services.AddScoped<SiteSettingsService>();
 builder.Services.AddScoped<HeroImageService>();
 builder.Services.AddScoped<VideoService>();
 builder.Services.AddScoped<VideoProcessor>();
+builder.Services.AddScoped<AuditLogService>();
 
 // ---------- HTTP ----------
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -123,6 +126,9 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Every admin mutation is audited, in the same transaction as the change: a route says how with .Audited(...).
+app.UseAudit();
+
 // ---------- Routes: each module maps only its own; the group applies the protection, once ----------
 app.MapHealthEndpoints();
 app.MapAuthEndpoints();
@@ -133,6 +139,7 @@ admin.MapAdminPostEndpoints();
 admin.MapAdminMediaEndpoints();
 admin.MapAdminSettingsEndpoints();
 admin.MapAdminHeroImageEndpoints();
+admin.MapAdminAuditEndpoints();
 
 // Internal: consumed by the Astro builder, with its token. Caddy does not expose it to the outside.
 var builderOnly = app.MapGroup("/api/internal").AddEndpointFilter<BuilderTokenFilter>();

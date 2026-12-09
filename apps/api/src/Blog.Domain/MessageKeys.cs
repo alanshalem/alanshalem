@@ -20,6 +20,12 @@ public static class MessageKeys
     public const string ProblemInternalError = "problem.internalError";
     public const string ProblemUnavailable = "problem.unavailable";
 
+    // ----- Paging, audit log, system, publishing, reads, export -----
+    public const string PagingOutOfRange = "paging.outOfRange";
+    public const string AuditInvalidOutcome = "audit.invalidOutcome";
+    public const string AuditInvalidDate = "audit.invalidDate";
+    public const string AuditInvalidAction = "audit.invalidAction";
+
     // ----- Languages -----
     public const string LanguageInvalid = "language.invalid";
     public const string LanguageSpanish = "language.spanish";

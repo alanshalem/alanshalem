@@ -1,3 +1,5 @@
+using Blog.Api.Audit;
+using Blog.Application.Audit;
 using Blog.Application.Settings;
 
 namespace Blog.Api.Endpoints;
@@ -12,7 +14,7 @@ public static class SettingsEndpoints
 
         // Saves and requests a rebuild: name, bio and links appear on every page of the site.
         settings.MapPut("/", (SaveSiteSettingsRequest request, SiteSettingsService service, CancellationToken ct) =>
-            service.SaveAsync(request, ct));
+            service.SaveAsync(request, ct)).Audited(AuditActions.SettingsUpdate, null);
 
         return admin;
     }

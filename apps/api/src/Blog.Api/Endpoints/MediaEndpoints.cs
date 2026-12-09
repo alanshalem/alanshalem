@@ -2,6 +2,8 @@ using Blog.Application.Media;
 using Blog.Application.Videos;
 using Blog.Domain;
 using Blog.Infrastructure.Media;
+using Blog.Api.Audit;
+using Blog.Application.Audit;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Options;
@@ -35,7 +37,8 @@ public static class MediaEndpoints
                 await using var stream = file.OpenReadStream();
                 return await media.UploadImageAsync(stream, ct);
             })
-            .DisableAntiforgery();
+            .DisableAntiforgery()
+            .Audited(AuditActions.MediaUpload, null);
 
         // 202: the video is validated and queued; the admin polls GET .../videos/{id} until it is ready. The 200 MB
         // limit is raised only on this route (the rest of the API keeps Kestrel's). ASP.NET stores on disk every file
@@ -56,7 +59,8 @@ public static class MediaEndpoints
             })
             .DisableAntiforgery()
             .WithMetadata(new RequestSizeLimitAttribute(VideoRequestLimit))
-            .WithFormOptions(multipartBodyLengthLimit: VideoRequestLimit);
+            .WithFormOptions(multipartBodyLengthLimit: VideoRequestLimit)
+            .Audited(AuditActions.MediaUploadVideo, null);
 
         admin.MapGet("/media/videos/{id:guid}", (Guid id, VideoService videos, CancellationToken ct) => videos.GetAsync(id, ct));
 

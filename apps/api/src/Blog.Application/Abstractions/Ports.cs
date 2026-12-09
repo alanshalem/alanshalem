@@ -1,3 +1,4 @@
+using Blog.Application.Audit;
 using Blog.Application.Posts;
 using Blog.Domain;
 
@@ -245,4 +246,35 @@ public interface IVideoTranscoder
     /// <exception cref="VideoProcessingException">If ffmpeg fails or exceeds the maximum time.</exception>
     Task<TranscodedVideo> TranscodeAsync(
         string sourcePath, IReadOnlyList<VideoVariant> variants, VideoEdit edit, CancellationToken cancellationToken);
+}
+
+/// <summary>
+/// The audit log's write side for one request. The pipeline calls <see cref="Begin"/> before an admin mutation runs; the
+/// first <c>SaveChanges</c> that writes anything then also writes the audit line, in the same transaction, so a change is
+/// never stored without its line nor a line without its change. When nothing was saved (the request was rejected, failed
+/// or changed nothing), <see cref="CompleteAsync"/> writes the line on its own, with the outcome the answer's status says.
+/// Implemented by Infrastructure (scoped: one per request).
+/// </summary>
+public interface IAuditTrail
+{
+    /// <summary>Marks the request as audited. Does not write anything yet.</summary>
+    void Begin(AuditRecord record);
+
+    /// <summary>Adds a fact to the line of the request (names, counts and ids, never bodies). No-op outside an audited request.</summary>
+    void AddDetail(string key, object? value);
+
+    /// <summary>After the request: writes the line if no save carried it. Never throws.</summary>
+    Task CompleteAsync(int statusCode, CancellationToken cancellationToken);
+
+    /// <summary>Writes one line on its own (a login). Never throws.</summary>
+    /// <returns>Whether it was written.</returns>
+    Task<bool> RecordAsync(AuditRecord record, AuditOutcome outcome, CancellationToken cancellationToken);
+}
+
+/// <summary>The audit log's read side. Implemented by Infrastructure.</summary>
+public interface IAuditLogRepository
+{
+    /// <summary>The page of lines matching the filter, newest first, and how many match in all.</summary>
+    Task<(IReadOnlyList<AuditEntry> Items, int Total)> SearchAsync(
+        AuditFilter filter, int skip, int take, CancellationToken cancellationToken);
 }

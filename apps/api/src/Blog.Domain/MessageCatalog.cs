@@ -38,6 +38,15 @@ public static partial class MessageCatalog
         [MessageKeys.ProblemInternalError] = new("Error interno", "Internal error"),
         [MessageKeys.ProblemUnavailable] = new("Servicio no disponible", "Service unavailable"),
 
+        [MessageKeys.PagingOutOfRange] = new(
+            "{field} tiene que estar entre {min} y {max}.", "{field} must be between {min} and {max}."),
+        [MessageKeys.AuditInvalidOutcome] = new(
+            "El resultado tiene que ser \"succeeded\", \"rejected\" o \"failed\".", "The outcome must be \"succeeded\", \"rejected\" or \"failed\"."),
+        [MessageKeys.AuditInvalidDate] = new(
+            "El día tiene que ser una fecha válida (aaaa-mm-dd) y \"desde\" no puede ser posterior a \"hasta\".",
+            "The day must be a valid date (yyyy-mm-dd) and \"from\" can't be after \"to\"."),
+        [MessageKeys.AuditInvalidAction] = new("La acción es demasiado larga.", "The action is too long."),
+
         [MessageKeys.LanguageInvalid] = new(
             "El idioma tiene que ser \"{spanish}\" (español) o \"{english}\" (inglés).",
             "The language must be \"{spanish}\" (Spanish) or \"{english}\" (English)."),

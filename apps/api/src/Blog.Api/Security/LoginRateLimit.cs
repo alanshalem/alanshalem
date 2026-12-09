@@ -1,6 +1,3 @@
-using System.Threading.RateLimiting;
-using Microsoft.AspNetCore.RateLimiting;
-
 namespace Blog.Api.Security;
 
 /// <summary>
@@ -15,11 +12,5 @@ internal static class LoginRateLimit
     private static readonly TimeSpan Window = TimeSpan.FromMinutes(15);
 
     public static IServiceCollection AddLoginRateLimit(this IServiceCollection services) =>
-        services.AddRateLimiter(options =>
-        {
-            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            options.AddPolicy(PolicyName, httpContext => RateLimitPartition.GetFixedWindowLimiter(
-                httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                _ => new FixedWindowRateLimiterOptions { PermitLimit = PermitLimit, Window = Window, QueueLimit = 0 }));
-        });
+        services.AddPerIpRateLimit(PolicyName, PermitLimit, Window);
 }

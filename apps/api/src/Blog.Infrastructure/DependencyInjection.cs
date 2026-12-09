@@ -1,4 +1,5 @@
 using Blog.Application.Abstractions;
+using Blog.Infrastructure.Audit;
 using Blog.Infrastructure.Build;
 using Blog.Infrastructure.Media;
 using Blog.Infrastructure.Persistence;
@@ -61,6 +62,12 @@ public static class DependencyInjection
         services.AddScoped<ISiteBuildTrigger>(provider => provider.GetRequiredService<DurableSiteBuildTrigger>());
         services.AddHostedService<SiteRebuildWorker>();
         services.AddHttpClient<IBuildRequestSender, HttpBuildRequestSender>(client => client.Timeout = HttpBuildRequestSender.RequestTimeout);
+
+        // The audit log: one trail per request, which the request's DbContext also asks while it saves.
+        services.AddScoped<AuditTrail>();
+        services.AddScoped<IAuditTrail>(provider => provider.GetRequiredService<AuditTrail>());
+        services.AddScoped<IAuditPending>(provider => provider.GetRequiredService<AuditTrail>());
+        services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 
         return services;
     }
