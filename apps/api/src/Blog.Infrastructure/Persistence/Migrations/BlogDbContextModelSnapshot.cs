@@ -16,7 +16,7 @@ partial class BlogDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261209191350_AddErrorEventsAndJobRuns";
+    public override string LastMigrationId => "20261209191356_AddPostReads";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -283,6 +283,24 @@ partial class BlogDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("posts");
             });
 
+        modelBuilder.Entity("Blog.Domain.PostRead", b =>
+            {
+                b.Property<Guid>("PostId")
+                    .HasColumnType("TEXT");
+
+                b.Property<DateOnly>("Day")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Reads")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("PostId", "Day");
+
+                b.HasIndex("Day");
+
+                b.ToTable("post_reads");
+            });
+
         modelBuilder.Entity("Blog.Domain.PostRevision", b =>
             {
                 b.Property<Guid>("Id")
@@ -508,6 +526,15 @@ partial class BlogDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Media");
 
                 b.Navigation("Video");
+            });
+
+        modelBuilder.Entity("Blog.Domain.PostRead", b =>
+            {
+                b.HasOne("Blog.Domain.Post", null)
+                    .WithMany()
+                    .HasForeignKey("PostId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("Blog.Domain.PostRevision", b =>

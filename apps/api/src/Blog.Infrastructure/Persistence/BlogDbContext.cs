@@ -28,6 +28,9 @@ public sealed class BlogDbContext(DbContextOptions<BlogDbContext> options, IAudi
 
     public DbSet<JobRun> JobRuns => Set<JobRun>();
 
+    /// <summary>Reads per post and day: a number, never a visitor.</summary>
+    public DbSet<PostRead> PostReads => Set<PostRead>();
+
     /// <summary>A single row: the pending regeneration (<see cref="DurableSiteBuildTrigger"/>). Internal, like its type.</summary>
     internal DbSet<SiteBuildState> SiteBuildStates => Set<SiteBuildState>();
 

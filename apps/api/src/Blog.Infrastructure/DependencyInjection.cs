@@ -3,6 +3,7 @@ using Blog.Infrastructure.Audit;
 using Blog.Infrastructure.Backup;
 using Blog.Infrastructure.Build;
 using Blog.Infrastructure.Health;
+using Blog.Infrastructure.Reads;
 using Blog.Infrastructure.Media;
 using Blog.Infrastructure.Persistence;
 using Blog.Infrastructure.Scheduling;
@@ -93,6 +94,11 @@ public static class DependencyInjection
         // The backup card: the host's status file, read-only. A missing file is not an error (no backup data yet).
         services.AddOptions<BackupStatusOptions>().Bind(configuration.GetSection(BackupStatusOptions.Section));
         services.AddSingleton<IBackupStatusReader, FileBackupStatusReader>();
+
+        // Reads per post: the counter and the report, and the in-memory daily deduplication (never persisted).
+        services.AddScoped<PostReadStore>();
+        services.AddScoped<IPostReadCounter>(provider => provider.GetRequiredService<PostReadStore>());
+        services.AddScoped<IPostReadRepository>(provider => provider.GetRequiredService<PostReadStore>());
 
         return services;
     }

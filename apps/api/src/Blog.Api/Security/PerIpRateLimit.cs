@@ -11,12 +11,13 @@ namespace Blog.Api.Security;
 /// </summary>
 internal static class PerIpRateLimit
 {
-    public static IServiceCollection AddPerIpRateLimit(this IServiceCollection services, string policyName, int permitLimit, TimeSpan window) =>
+    public static IServiceCollection AddPerIpRateLimit(
+        this IServiceCollection services, string policyName, int permitLimit, TimeSpan window, Func<HttpContext, string?>? keyOf = null) =>
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.AddPolicy(policyName, httpContext => RateLimitPartition.GetFixedWindowLimiter(
-                httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                (keyOf?.Invoke(httpContext) ?? httpContext.Connection.RemoteIpAddress?.ToString()) ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = permitLimit, Window = window, QueueLimit = 0 }));
         });
 }

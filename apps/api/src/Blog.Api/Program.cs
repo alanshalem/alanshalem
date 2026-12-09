@@ -11,6 +11,7 @@ using Blog.Application.HeroImages;
 using Blog.Application.Media;
 using Blog.Application.Posts;
 using Blog.Application.Publish;
+using Blog.Application.Reads;
 using Blog.Application.Settings;
 using Blog.Application.Videos;
 using Blog.Infrastructure;
@@ -55,6 +56,11 @@ builder.Services.AddScoped<VideoProcessor>();
 builder.Services.AddScoped<AuditLogService>();
 builder.Services.AddScoped<SystemHealthService>();
 builder.Services.AddScoped<PublishStatusService>();
+builder.Services.AddScoped<ReadsReportService>();
+builder.Services.AddScoped<ReadService>();
+
+// The day's read deduplication lives in memory only: never persisted, replaced every UTC midnight.
+builder.Services.AddSingleton<ReadDeduplicator>();
 
 // ---------- HTTP ----------
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -94,8 +100,9 @@ builder.Services.AddAdminSession();
 // Brute-force protection: 10 login attempts every 15 minutes per IP (LoginRateLimit).
 builder.Services.AddLoginRateLimit();
 
-// "Publicar de nuevo" costs a build: 6 a minute (PublishRateLimit).
+// "Publicar de nuevo" costs a build: 6 a minute (PublishRateLimit). The public read beacon: 30 a minute per IP (ReadsRateLimit).
 builder.Services.AddPublishRateLimit();
+builder.Services.AddReadsRateLimit();
 
 var app = builder.Build();
 
@@ -120,6 +127,8 @@ app.Use(async (context, next) =>
     var isSafeMethod = HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method) || HttpMethods.IsOptions(request.Method);
     if (!isSafeMethod
         && request.Path.StartsWithSegments("/api")
+        // The public read beacon has no session to forge: it is the one route a visitor's browser may call.
+        && !request.Path.Equals(ReadsEndpoints.PublicPath, StringComparison.Ordinal)
         && request.Headers["X-Requested-With"] != "blog-admin")
     {
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
@@ -139,6 +148,7 @@ app.UseAudit();
 // ---------- Routes: each module maps only its own; the group applies the protection, once ----------
 app.MapHealthEndpoints();
 app.MapAuthEndpoints();
+app.MapPublicReadEndpoints();
 
 // Admin: requires the session cookie (and the middleware's anti-CSRF header on what changes data).
 var admin = app.MapGroup("/api/admin").RequireAuthorization();
@@ -149,6 +159,7 @@ admin.MapAdminHeroImageEndpoints();
 admin.MapAdminAuditEndpoints();
 admin.MapAdminSystemEndpoints();
 admin.MapAdminPublishEndpoints();
+admin.MapAdminReadsEndpoints();
 
 // Internal: consumed by the Astro builder, with its token. Caddy does not expose it to the outside.
 var builderOnly = app.MapGroup("/api/internal").AddEndpointFilter<BuilderTokenFilter>();

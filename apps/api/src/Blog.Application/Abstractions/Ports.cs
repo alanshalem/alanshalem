@@ -329,3 +329,23 @@ public interface IBuildRequestLog
 
     void Record(Publish.BuildRequest request);
 }
+
+/// <summary>
+/// Counts a read of a post without remembering who read it: the counter keeps one number per post and day.
+/// Implemented by Infrastructure.
+/// </summary>
+public interface IPostReadCounter
+{
+    /// <summary>Adds one read to the post's count for that day.</summary>
+    Task AddAsync(Guid postId, DateOnly day, CancellationToken cancellationToken);
+}
+
+/// <summary>The read counts, by post and day. Implemented by Infrastructure.</summary>
+public interface IPostReadRepository
+{
+    /// <summary>The counts of the days in [<paramref name="from"/>, <paramref name="to"/>], with each post's title and language.</summary>
+    Task<IReadOnlyList<Reads.PostReadDay>> ListAsync(DateOnly firstDay, DateOnly lastDay, CancellationToken cancellationToken);
+
+    /// <summary>The published post of that language and slug, or null.</summary>
+    Task<Guid?> FindPublishedIdAsync(string lang, string slug, CancellationToken cancellationToken);
+}

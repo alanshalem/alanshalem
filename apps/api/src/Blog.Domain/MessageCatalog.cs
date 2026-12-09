@@ -51,6 +51,8 @@ public static partial class MessageCatalog
         [MessageKeys.PublishBuilderUnavailable] = new(
             "El constructor del sitio no responde. El pedido quedó pendiente y se reintenta solo cada minuto.",
             "The site builder is not answering. The request stays pending and is retried every minute."),
+        [MessageKeys.ReadsInvalidRange] = new(
+            "El período tiene que ser de 1 a {max} días.", "The period must be 1 to {max} days."),
 
         [MessageKeys.LanguageInvalid] = new(
             "El idioma tiene que ser \"{spanish}\" (español) o \"{english}\" (inglés).",
