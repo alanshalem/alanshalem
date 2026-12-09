@@ -221,10 +221,20 @@ sizes); a helper used by one script lives in that script.
 - Tested by `infra/test/backup.test.ts` with a fake `docker` on the PATH (skipped on Windows; runs in CI) and end to end
   with real Docker (plain compose and the Dokploy shape).
 
+## Backup status for the admin (read-only) and the build history
+
+- `compose.dokploy.yml` bind-mounts `/run/backup-status` into the API **read-only** (`create_host_path: true`: an absent
+  folder is created empty and the card says there is no backup data). The host's backup script writes `blog.json`
+  (`{"system":"blog","last_backup":{...},"last_offsite":{...}}`, the format every system shares); the API never writes it.
+  Only the Dokploy override mounts it (`infra/test/compose.test.ts`).
+- The builder writes `build-history.json` (last 20 builds) on the `site` volume it already mounts; Caddy serves only `current`.
+
 ## Caddy rules that must not regress (`infra/caddy/Caddyfile`)
 
 - `/api/internal` → `respond @internal 404` with `no-store`, **inside** `handle /api/*` and before `reverse_proxy`
   (a top-level `respond` never ran because `handle` is evaluated first; security fix `48f0158`).
+- `/api/reads` (the public read beacon) → `>Cache-Control "no-store"`; it is the only public mutation route and the site's CSP
+  needs nothing for it (same origin).
 - `/api/admin/*` → `>Cache-Control "no-store"`. Health check `/api/health` every 2 s, 3 fails.
 - Global options first: `{$CADDY_ACME_EMAIL}` (the whole `email …` option or nothing), `servers {
 {$CADDY_TRUSTED_PROXIES} }` (empty = trust nobody, the plain VPS; the Dokploy override fills it) and

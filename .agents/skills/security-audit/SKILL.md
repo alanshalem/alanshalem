@@ -56,6 +56,13 @@ exposure in production, and input validation.
 - **OWASP ASVS level 1** as the minimum reference, plus a light DAST (ZAP baseline) against staging.
 - **Secrets:** documented rotation; Dokploy and GitHub keys with least privilege; no orphan secrets (`gh secret list`).
 
+## The audit log and the public beacon
+
+- Every admin mutation and login is a line of `audit_log`, in the same transaction as the change, with sensitive keys and
+  texts masked and the client IP from the trusted proxies; a coverage test walks the route table. Never log request bodies.
+- `POST /api/reads` is public: rate limited per IPv4 address or IPv6 /64, body capped at 1 KB, an `Origin` header that is not the site's refused, believes only `Sec-Fetch-Site: same-origin`, honours Do Not Track and
+  Global Privacy Control, answers 204 to everything, stores a number per post and day and nothing about the reader.
+
 ## What this repo already implements
 
 `docs/README.md` "Security (what is implemented)" is the source of truth. In short: `__Host-admin` session cookie with

@@ -24,6 +24,17 @@ description: "Conventions of the React 19 + Vite admin in apps/admin, where src/
 - Code imported by node --test uses erasable TypeScript only (no `enum`, `namespace`, parameter properties) and
   imports with explicit `.ts` extensions.
 
+## Server screens (audit, system, publish, reads)
+
+`src/audit/`, `src/system/`, `src/publish/`, `src/reads/`, `src/exports/` follow the three-kinds rule: a pure module
+(`audit.ts`: query, filters, how a line reads; `system.ts`: backup verdicts, ages; `publish.ts`: poll delays, which writes
+are saves; `reads.ts`: periods and the chart geometry), a `use*.ts` hook and the page in `src/pages/`. Action and job names
+come from the API: `labelFor(key, fallback, t)` shows the raw name until a sentence exists, and `test/labels.test.ts` reads
+the C# so a new audit action or job fails there. The publish badge (`publish/PublishBadge.tsx`) shares one
+`usePublishStatus` with the publish view; `api/client.ts` announces `CONTENT_SAVED_EVENT` after a content write so the badge
+asks again at once. Charts are decoration: `aria-hidden` SVG, the same numbers in a sentence and a table, languages told
+apart by pattern as well as color.
+
 ## `src/api/` only does HTTP
 
 - `client.ts` has the single `request()` used by every call: `credentials: 'same-origin'`,

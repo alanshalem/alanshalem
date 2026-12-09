@@ -77,7 +77,18 @@ half-written database), keeps 7 daily + 4 weekly snapshots in `BACKUP_DIR`, and 
 `--apply`; it saves the pre-restore state and logs the admin out). Details: `docs/README.md` "Backups";
 setup: [vps-guide.md](vps-guide.md) Phase 10.
 
+The admin's backup card shows the result: the host's backup script writes `/run/backup-status/blog.json` after each
+run (`{"system":"blog","last_backup":{"at":ISO,"ok":bool,"size_bytes":n,"detail":str},"last_offsite":{"at":ISO,"ok":bool}}`,
+the same format on every system of the VPS) and `infra/compose.dokploy.yml` mounts that folder into the API **read-only**
+(`Backup__StatusFile` changes the path). A missing file is not an error: the card says there is no backup data yet.
+
 Before a release, back up production: it is the only way back for data.
+
+## Publish history
+
+The builder keeps the last 20 builds (when, how long, the release or the error) in `build-history.json` on the `site` volume,
+next to the release folders (Caddy serves only `current`, so nothing exposes it). It survives restarts and image updates; deleting the
+file only empties the history shown in the admin's "Publicación" screen. Releases and rollback are unchanged.
 
 ## Rollback
 

@@ -50,4 +50,9 @@ A weekly OWASP ZAP baseline scan of staging (`.github/workflows/zap.yml`, every 
 findings of Medium risk or higher that are not accepted in `.zap/rules.tsv`, and keeps the HTML/JSON reports as 14-day
 artifacts.
 
+Also enforced: every admin mutation and login is recorded in an append-only audit log, in the same transaction as the change,
+with passwords, tokens and keys masked; and the read counter (`POST /api/reads`, the only public mutation) stores one number
+per post and day, nothing about the reader, is rate limited and ignores bots and visitors who ask not to be tracked
+([ARCHITECTURE.md](ARCHITECTURE.md#reads-per-post-counting-without-tracking)).
+
 A report that matches one of those documented controls and has no additional impact is a duplicate, not a new finding.
