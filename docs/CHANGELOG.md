@@ -9,12 +9,7 @@ stay as history.
 
 ## [Unreleased]
 
-### Changed
-
-- Add the restic backup and restore runbook (#26)
-- Homogeneous docs, generated changelog and five agent skills (#27)
-- Add a weekly ZAP baseline scan of staging (#28)
-- Playwright + axe flows, 390/1440 baselines and coverage floors (#29)
+No unreleased changes.
 
 ## [v2026.11.27] - 2026-11-27
 
@@ -175,3 +170,29 @@ stay as history.
 ## [v1.0.0] - 2026-12-06
 
 Same code as `v2026.12.04` (no commits of its own).
+
+## [v1.0.1] - 2026-12-06
+
+### Changed
+
+- Add the restic backup and restore runbook (#26)
+- Homogeneous docs, generated changelog and five agent skills (#27)
+- Add a weekly ZAP baseline scan of staging (#28)
+- Playwright + axe flows, 390/1440 baselines and coverage floors (#29)
+- Adopt Semantic Versioning as of v1.0.0 (#30)
+- Add the Uptime Kuma monitoring runbook and ops scripts (#31)
+- Take the distro security fixes at build time (#32)
+
+## [v1.1.0] - 2026-12-09
+
+### Added
+
+- Admin upgrades: audit log, backups, system, publish status, reads and export (#34)
+
+### Changed
+
+- Extend the CVE-2026-78661 acceptance to 2027-03-31 (#33)
+
+### Fixed
+
+- Upgrade the runtime image packages so glibc carries the security fix (#35)
