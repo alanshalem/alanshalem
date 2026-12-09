@@ -23,6 +23,11 @@ public sealed class BlogDbContext(DbContextOptions<BlogDbContext> options, IAudi
     /// <summary>What the admin did: the audit log.</summary>
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 
+    /// <summary>What the system screen shows: recent warnings and errors, and the last run of each background job.</summary>
+    public DbSet<ErrorEvent> ErrorEvents => Set<ErrorEvent>();
+
+    public DbSet<JobRun> JobRuns => Set<JobRun>();
+
     /// <summary>A single row: the pending regeneration (<see cref="DurableSiteBuildTrigger"/>). Internal, like its type.</summary>
     internal DbSet<SiteBuildState> SiteBuildStates => Set<SiteBuildState>();
 

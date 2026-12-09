@@ -16,7 +16,7 @@ partial class BlogDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261209191339_AddAuditLog";
+    public override string LastMigrationId => "20261209191350_AddErrorEventsAndJobRuns";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -66,6 +66,43 @@ partial class BlogDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("audit_log");
             });
 
+        modelBuilder.Entity("Blog.Domain.ErrorEvent", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("AtUtc")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Exception")
+                    .HasMaxLength(4000)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Level")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Message")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("RequestPath")
+                    .HasMaxLength(300)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Source")
+                    .HasMaxLength(200)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AtUtc");
+
+                b.ToTable("error_event");
+            });
+
         modelBuilder.Entity("Blog.Domain.HeroImage", b =>
             {
                 b.Property<Guid>("Id")
@@ -101,6 +138,30 @@ partial class BlogDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("VideoAssetId");
 
                 b.ToTable("hero_images");
+            });
+
+        modelBuilder.Entity("Blog.Domain.JobRun", b =>
+            {
+                b.Property<string>("Name")
+                    .HasMaxLength(64)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("DurationMs")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("LastRunAtUtc")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Message")
+                    .HasMaxLength(512)
+                    .HasColumnType("TEXT");
+
+                b.Property<bool>("Succeeded")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Name");
+
+                b.ToTable("job_run");
             });
 
         modelBuilder.Entity("Blog.Domain.MediaAsset", b =>
