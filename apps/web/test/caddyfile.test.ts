@@ -113,6 +113,14 @@ test('error responses (404 of /media, /_astro or pages) are never cached and car
   }
 });
 
+test('/api/reads (the public read beacon) is never cached and is the only public /api route that is not a health check', () => {
+  const api = block('handle /api/* {');
+  assert.ok(api.includes('@reads path /api/reads'));
+  assert.ok(api.includes('header @reads >Cache-Control "no-store"'));
+  // Nothing else of the API is opened to visitors: /api/internal stays a 404 from outside.
+  assert.ok(api.includes('respond @internal 404'));
+});
+
 test('/api/admin/* is never stored in any cache, even if the API sends its own Cache-Control', () => {
   const api = directives(block('handle /api/* {'));
   assert.ok(api.includes('@admin path /api/admin/*'));

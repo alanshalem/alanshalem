@@ -7,6 +7,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { absoluteImageUrl } from '../../../lib/cover.ts';
 import { formatDate, interpolate, paths, segments, ui, type Alternates } from '../../../lib/i18n.ts';
 import { getMediaIndex } from '../../../lib/media.ts';
+import { READ_ATTRIBUTE, READS_SCRIPT } from '../../../lib/reads.ts';
 import { alternatesByGroup, getPosts, postPath, readNextFor, tocEntries, type BlogPost } from '../../../lib/posts.ts';
 import { responsiveProseHtml } from '../../../lib/responsive-image.ts';
 import { absoluteUrl } from '../../../lib/site.ts';
@@ -96,7 +97,8 @@ const proseHtml = responsiveProseHtml(post.html, await getMediaIndex());
           </ol>
         </nav>
       )}
-      <article class="prose" set:html={proseHtml} />
+      <article class="prose" {...{ [READ_ATTRIBUTE]: post.slug }} set:html={proseHtml} />
+      <script is:inline set:html={READS_SCRIPT} />
       {hasDiagram(post.html) && <Diagrams />}
       {post.tags.length > 0 && (
         <footer class="end-matter">

@@ -95,6 +95,10 @@
 		# replaces the Cache-Control the API sends instead of adding a second value.
 		@admin path /api/admin/*
 		header @admin >Cache-Control "no-store"
+		# The read beacon (POST, public, answers 204): nothing about a visit is cached either. It is the only /api route the
+		# public site calls, and it is same-origin, so the site's CSP (default-src 'self') stays exactly as it was.
+		@reads path /api/reads
+		header @reads >Cache-Control "no-store"
 		encode zstd gzip
 		reverse_proxy api:8080 {
 			# Only the visitor's IP, alone: the API believes X-Forwarded-For from Caddy and reads one address (the login
