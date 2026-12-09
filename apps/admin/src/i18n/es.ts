@@ -591,6 +591,40 @@ export const es = {
   'system.job.scheduled-publishing': 'Posts programados',
   'system.job.site-rebuild-retry': 'Reintento de publicación del sitio',
   'system.job.video-processing': 'Procesamiento de videos',
+  'nav.reads': 'Lecturas',
+  'reads.dek':
+    'Qué posts se leen y en qué idioma, sin cookies ni rastreo: solo se cuenta cuántas veces se leyó cada post por día. Una persona cuenta una vez por día y por post.',
+  'reads.range.legend': 'Período',
+  'reads.range.7': '7 días',
+  'reads.range.30': '30 días',
+  'reads.range.90': '90 días',
+  'reads.total': 'Lecturas en el período',
+  'reads.byLanguage': 'Por idioma',
+  'reads.lang.es': 'Español',
+  'reads.lang.en': 'Inglés',
+  'reads.chart.title': 'Lecturas por día',
+  'reads.chart.summary':
+    'Lecturas en los últimos {days} días: {total} en total. El día con más lecturas fue {day}, con {reads}.',
+  'reads.chart.summaryEmpty': 'No hubo lecturas en los últimos {days} días.',
+  'reads.chart.max': 'Eje hasta {max}',
+  'reads.chart.legend': 'Referencias del gráfico',
+  'reads.daily.title': 'Lecturas por día, en tabla',
+  'reads.daily.day': 'Día',
+  'reads.daily.total': 'Total',
+  'reads.table.title': 'Lecturas por post',
+  'reads.table.post': 'Post',
+  'reads.table.lang': 'Idioma',
+  'reads.table.reads': 'Lecturas',
+  'reads.table.empty': 'Todavía no hay lecturas en este período.',
+  'reads.privacy.title': 'Cómo se cuenta, sin rastrear a nadie',
+  'reads.privacy.body':
+    'La página avisa después de unos segundos de lectura, sin cookies ni almacenamiento en el navegador. El servidor no guarda ni la IP ni el navegador: los usa solo para no contar dos veces a la misma persona el mismo día (con una huella que vive en memoria y se descarta a medianoche) y para ignorar robots. Lo único que queda guardado es un número por post y por día. No se cuenta a quien tiene activado No rastrear.',
+  'export.button': 'Exportar posts (.zip)',
+  'export.busy': 'Preparando…',
+  'export.done': 'Listo: se descargó {file}.',
+  'export.failed': 'No se pudo exportar. Probá de nuevo.',
+  'export.help':
+    'Un .zip con una carpeta por idioma y un archivo Markdown por post, con sus datos y los enlaces a sus traducciones. Incluye borradores. Queda registrado en el registro de acciones.',
 };
 
 export type MessageKey = keyof typeof es;

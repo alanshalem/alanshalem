@@ -11,6 +11,7 @@ export type Route =
   | { name: 'edit'; id: string }
   | { name: 'settings' }
   | { name: 'publish' }
+  | { name: 'reads' }
   | { name: 'audit' }
   | { name: 'system' };
 
@@ -19,6 +20,7 @@ function parse(hash: string): Route {
   if (path === 'posts/new') return { name: 'new' };
   if (path === 'ajustes') return { name: 'settings' };
   if (path === 'publicacion') return { name: 'publish' };
+  if (path === 'lecturas') return { name: 'reads' };
   if (path === 'registro') return { name: 'audit' };
   if (path === 'sistema') return { name: 'system' };
   const edit = /^posts\/([\w-]+)$/.exec(path);
@@ -93,6 +95,7 @@ export const href = {
   post: (id: string): string => `#/posts/${id}`,
   settings: '#/ajustes',
   publish: '#/publicacion',
+  reads: '#/lecturas',
   audit: '#/registro',
   system: '#/sistema',
 };

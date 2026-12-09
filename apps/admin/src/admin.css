@@ -1735,7 +1735,12 @@ button[aria-disabled='true'] {
   font-size: var(--text-sm);
   color: var(--text-secondary);
 }
-
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-0-9);
+}
 .empty {
   display: grid;
   justify-items: start;
@@ -1761,6 +1766,12 @@ button[aria-disabled='true'] {
 }
 .list-count:focus {
   outline: none;
+}
+.big-number {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .filters {
@@ -1862,6 +1873,95 @@ button[aria-disabled='true'] {
   margin-top: var(--space-1-5);
   font-size: var(--text-sm);
   color: var(--text-secondary);
+}
+
+/* Tables: the scroll box is focusable so a keyboard reader can reach what overflows (WCAG 2.1.1). */
+.table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.data-table th,
+.data-table td {
+  padding: var(--space-0-7) var(--space-1);
+  border-bottom: var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+.data-table thead th {
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.data-table tbody th {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.data-table td:last-child,
+.data-table thead th:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The reads chart: Spanish solid, English hatched (a pattern, not only a color); every number is also in the table. */
+.reads-chart {
+  display: grid;
+  gap: var(--space-0-7);
+  margin: 0 0 var(--space-1);
+}
+.reads-chart figcaption {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+.reads-chart-svg {
+  width: 100%;
+  height: auto;
+  max-height: 14rem;
+}
+.reads-axis {
+  stroke: var(--text-tertiary);
+  stroke-width: 1;
+}
+.reads-bar-es {
+  fill: var(--dataviz-blue);
+}
+.reads-bar-en {
+  fill: var(--bg-page);
+}
+.reads-bar-hatch {
+  stroke: var(--dataviz-green);
+}
+.reads-chart-scale {
+  margin: 0;
+}
+.reads-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.reads-swatch {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-right: var(--space-0-5);
+  vertical-align: -0.2rem;
+  border: 1px solid var(--text-tertiary);
+}
+.reads-swatch-es {
+  background: var(--dataviz-blue);
+}
+.reads-swatch-en {
+  background: repeating-linear-gradient(45deg, var(--bg-page) 0 3px, var(--dataviz-green) 3px 5px);
 }
 
 /* The header's publish badge: a round link below 640 px, a pill with its words above (the shape also says the state). */

@@ -316,7 +316,7 @@ describe('post paths: one builder, encoded id', () => {
   });
 });
 
-describe('the audit, system, publish requests', () => {
+describe('the audit, system, publish and reads requests', () => {
   const page = { items: [], total: 0, page: 1, pageSize: 20 };
 
   it('the audit list sends the page and only the filters that are set, as a read', async () => {
@@ -350,5 +350,11 @@ describe('the audit, system, publish requests', () => {
   it('a builder that is down is a 503 ApiError with the API text', async () => {
     respond = () => json(503, { title: 'Servicio no disponible', detail: 'El constructor del sitio no responde.' });
     await assert.rejects(api.publish.again(), (error: unknown) => error instanceof ApiError && error.status === 503);
+  });
+
+  it('the reads report asks for the period', async () => {
+    respond = () => json(200, {});
+    await api.reads.report(90);
+    assert.equal(calls[0]?.url, '/api/admin/reads?days=90');
   });
 });

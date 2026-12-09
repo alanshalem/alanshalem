@@ -154,6 +154,7 @@ describe('WCAG 2.4.2: a different document title per view', () => {
     { name: 'edit', title: 'Hola mundo' },
     { name: 'settings' },
     { name: 'publish' },
+    { name: 'reads' },
     { name: 'audit' },
     { name: 'system' },
     { name: 'login' },
@@ -169,6 +170,7 @@ describe('WCAG 2.4.2: a different document title per view', () => {
         'Editar: Hola mundo · Admin',
         'Ajustes · Admin',
         'Publicación · Admin',
+        'Lecturas · Admin',
         'Registro de acciones · Admin',
         'Sistema · Admin',
         'Entrar · Admin',
@@ -180,6 +182,7 @@ describe('WCAG 2.4.2: a different document title per view', () => {
     const { t } = i18nFor('en');
     assert.equal(pageTitle({ name: 'edit', title: 'Hello' }, t), 'Edit: Hello · Admin');
     assert.equal(pageTitle({ name: 'settings' }, t), 'Settings · Admin');
+    assert.equal(pageTitle({ name: 'reads' }, t), 'Reads · Admin');
     assert.equal(pageTitle({ name: 'audit' }, t), 'Audit log · Admin');
   });
 
@@ -296,6 +299,22 @@ describe('contrast of the audit, system, publish and reads screens', () => {
     assert.equal(declarations('.chip.tone-ok').get('color'), 'var(--ok)');
     assert.equal(declarations('.chip.tone-bad').get('color'), 'var(--danger)');
     assert.equal(declarations('.chip.tone-busy').get('color'), 'var(--link-accent)');
+  });
+
+  it('the chart bars (Spanish solid, English hatched) and the axis are ≥ 3:1 over the page', () => {
+    assert.equal(declarations('.reads-bar-es').get('fill'), 'var(--dataviz-blue)');
+    for (const color of ['--dataviz-blue', '--dataviz-green', '--text-tertiary']) {
+      const ratio = contrast(`var(${color})`, 'var(--bg-page)');
+      assert.ok(ratio >= 3, `${color} ${ratio.toFixed(2)}:1`);
+    }
+  });
+
+  it('the two languages differ by pattern too, not only by color (WCAG 1.4.1)', () => {
+    assert.match(
+      readFileSync(new URL('../src/reads/ReadsChart.tsx', import.meta.url), 'utf8'),
+      /<pattern\s+id="reads-en-pattern"/,
+    );
+    assert.match(ruleBody('.reads-swatch-en'), /repeating-linear-gradient/);
   });
 
   it('the publish badge keeps its 44 px target', () => {

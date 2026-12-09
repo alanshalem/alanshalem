@@ -6,6 +6,7 @@ import { LoginPage } from './pages/LoginPage.tsx';
 import { PostEditorPage } from './pages/PostEditorPage.tsx';
 import { PostsPage } from './pages/PostsPage.tsx';
 import { PublishPage } from './pages/PublishPage.tsx';
+import { ReadsPage } from './pages/ReadsPage.tsx';
 import { SettingsPage } from './pages/SettingsPage.tsx';
 import { SystemPage } from './pages/SystemPage.tsx';
 import { PublishBadge } from './publish/PublishBadge.tsx';
@@ -16,12 +17,13 @@ import { confirmNavigation, href, markViewChange, useRoute, type Route } from '.
 type Session = 'loading' | 'anonymous' | 'authenticated';
 
 /** Which entry of the main navigation a view belongs to (the post editor belongs to Posts). */
-const SECTION_OF: Record<Route['name'], 'posts' | 'settings' | 'publish' | 'audit' | 'system'> = {
+const SECTION_OF: Record<Route['name'], 'posts' | 'settings' | 'publish' | 'reads' | 'audit' | 'system'> = {
   posts: 'posts',
   new: 'posts',
   edit: 'posts',
   settings: 'settings',
   publish: 'publish',
+  reads: 'reads',
   audit: 'audit',
   system: 'system',
 };
@@ -82,6 +84,9 @@ export function App() {
           <a href={href.settings} aria-current={section === 'settings' ? 'page' : undefined}>
             {t('nav.settings')}
           </a>
+          <a href={href.reads} aria-current={section === 'reads' ? 'page' : undefined}>
+            {t('nav.reads')}
+          </a>
           <a href={href.audit} aria-current={section === 'audit' ? 'page' : undefined}>
             {t('nav.audit')}
           </a>
@@ -106,6 +111,7 @@ export function App() {
         {route.name === 'edit' && <PostEditorPage key={route.id} postId={route.id} onError={handleSessionExpired} />}
         {route.name === 'settings' && <SettingsPage onError={handleSessionExpired} />}
         {route.name === 'publish' && <PublishPage publish={publish} />}
+        {route.name === 'reads' && <ReadsPage onError={handleSessionExpired} />}
         {route.name === 'audit' && <AuditPage onError={handleSessionExpired} />}
         {route.name === 'system' && <SystemPage onError={handleSessionExpired} />}
       </main>

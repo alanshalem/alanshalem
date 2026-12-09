@@ -286,3 +286,34 @@ export interface PublishStatus {
   requestError: string | null;
   history: BuildRecord[];
 }
+
+export interface PostReads {
+  postId: string;
+  lang: Lang;
+  slug: string;
+  title: string;
+  reads: number;
+}
+
+export interface LanguageReads {
+  lang: Lang;
+  reads: number;
+}
+
+/** One day of the chart (`day` is `yyyy-MM-dd`, UTC). */
+export interface DayReads {
+  day: string;
+  es: number;
+  en: number;
+}
+
+/** Reads per post, language and day over the last `days` days: numbers only, nobody is identified. */
+export interface ReadsReport {
+  from: string;
+  to: string;
+  days: number;
+  total: number;
+  byLanguage: LanguageReads[];
+  posts: PostReads[];
+  perDay: DayReads[];
+}
