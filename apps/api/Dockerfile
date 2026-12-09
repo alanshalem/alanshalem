@@ -51,6 +51,11 @@ RUN --mount=type=cache,id=blog-nuget,target=/root/.nuget/packages \
 # Ubuntu (glibc, not Alpine): it ships ICU, needed to normalize accents when generating slugs, and what the libvips that
 # comes in NetVips.Native.linux-x64 needs.
 FROM mcr.microsoft.com/dotnet/aspnet:11.0.0@sha256:529e320c926237e4e65460db697c580d8f83c0c573bb340e6846a7e8d46cb8bf AS runtime
+# The pinned base can lag behind Ubuntu's security fixes (glibc CVE-2026-136270 is fixed in a later package than the
+# digest ships): upgrade the installed packages, so Trivy finds no fixable HIGH/CRITICAL until the next base bump.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 COPY --from=ffmpeg /ffmpeg /ffprobe /usr/local/bin/
 WORKDIR /app
 COPY --from=build /app ./
