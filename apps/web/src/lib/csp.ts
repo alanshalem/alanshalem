@@ -3,6 +3,7 @@ import type { AstroUserConfig } from 'astro';
 
 import { HERO_ROTATION_SCRIPT } from './hero-rotation.ts';
 import { MEDIA_GUARD_SCRIPT } from './media-guard.ts';
+import { READS_SCRIPT } from './reads.ts';
 
 /**
  * The site's Content Security Policy. With `security.csp`, Astro writes on every page a
@@ -30,7 +31,7 @@ export const cspHash = (content: string): `sha256-${string}` =>
   `sha256-${createHash('sha256').update(content, 'utf8').digest('base64')}`;
 
 /** The site's executable <script is:inline>s, by name (a test checks that src/ has no others). */
-export const INLINE_SCRIPTS = { MEDIA_GUARD_SCRIPT, HERO_ROTATION_SCRIPT } as const;
+export const INLINE_SCRIPTS = { MEDIA_GUARD_SCRIPT, HERO_ROTATION_SCRIPT, READS_SCRIPT } as const;
 
 /**
  * Pages with a diagram also accept inline <style> elements (components/Diagrams.astro, through `Astro.csp`): Mermaid

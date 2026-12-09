@@ -3,6 +3,7 @@ import { api } from '../api/client.ts';
 import type { PostSummary } from '../api/types.ts';
 import { Banner } from '../components/Banner.tsx';
 import { PageHead } from '../components/PageHead.tsx';
+import { usePostsExport } from '../exports/useExport.ts';
 import { useUiLanguage } from '../i18n/UiLanguage.tsx';
 import { pageTitle } from '../navigation/pageTitle.ts';
 import { scheduledAt, scheduledLabel } from '../posts/schedule.ts';
@@ -34,6 +35,7 @@ export function PostsPage({ onError }: Props) {
   const [posts, setPosts] = useState<PostSummary[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const translation = useCreateTranslation(onError);
+  const exporter = usePostsExport(onError);
 
   useEffect(() => {
     api
@@ -56,12 +58,18 @@ export function PostsPage({ onError }: Props) {
         documentTitle={pageTitle({ name: 'posts' }, t)}
         above={<p className="eyebrow">{t('posts.eyebrow')}</p>}
       >
-        <a className="primary button-link" href={href.newPost}>
-          {t('post.new')}
-        </a>
+        <div className="page-actions">
+          <button type="button" disabled={exporter.busy} onClick={exporter.download}>
+            {exporter.busy ? t('export.busy') : t('export.button')}
+          </button>
+          <a className="primary button-link" href={href.newPost}>
+            {t('post.new')}
+          </a>
+        </div>
       </PageHead>
 
       <Banner notice={problem ? { kind: 'error', text: problem } : null} />
+      <Banner notice={exporter.notice} />
       {posts === null && !loadFailed && <p className="center-note">{t('common.loading')}</p>}
       {posts?.length === 0 && (
         <div className="empty-state">

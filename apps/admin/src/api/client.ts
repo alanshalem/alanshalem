@@ -1,16 +1,27 @@
 import { DEFAULT_LANG, type Lang } from '../languages.ts';
+import { auditQuery, type AuditFilter } from '../audit/audit.ts';
+import { exportFileName } from '../exports/exports.ts';
+import { CONTENT_SAVED_EVENT, isContentWrite } from '../publish/publish.ts';
+import { readsQuery } from '../reads/reads.ts';
+import { healthQuery, type ErrorFilter } from '../system/system.ts';
 import { messageFromProblem } from './problem.ts';
 import type {
+  AuditEntry,
+  BackupStatus,
   HeroImage,
   HeroImageInput,
   HeroMediaRef,
+  ListPage,
   MediaAsset,
   Post,
   PostInput,
   PostRevision,
   PostRevisionSummary,
   PostSummary,
+  PublishStatus,
+  ReadsReport,
   SiteSettings,
+  SystemHealth,
   VideoAsset,
   VideoEdit,
 } from './types.ts';
@@ -53,19 +64,37 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   });
 
-  if (!response.ok) {
-    const fallback = response.statusText || `Error ${response.status}`;
-    let problem: unknown = null;
-    try {
-      // ASP.NET returns ProblemDetails: { title, detail, errors? }
-      problem = await response.json();
-    } catch {
-      /* response without JSON: keep statusText */
-    }
-    throw new ApiError(response.status, messageFromProblem(problem, fallback));
-  }
+  await throwIfFailed(response);
+
+  // A save that makes the API ask the builder for a new site: the publish badge asks how it went (usePublishStatus).
+  if (typeof window !== 'undefined' && isContentWrite(method, path))
+    window.dispatchEvent(new Event(CONTENT_SAVED_EVENT));
 
   return (response.status === 204 ? undefined : await response.json()) as T;
+}
+
+/** Turns a failed response into an `ApiError` with the API's own (already localized) text. */
+async function throwIfFailed(response: Response): Promise<void> {
+  if (response.ok) return;
+  const fallback = response.statusText || `Error ${response.status}`;
+  let problem: unknown = null;
+  try {
+    // ASP.NET returns ProblemDetails: { title, detail, errors? }
+    problem = await response.json();
+  } catch {
+    /* response without JSON: keep statusText */
+  }
+  throw new ApiError(response.status, messageFromProblem(problem, fallback));
+}
+
+/** A file the API sends (the Markdown export): the bytes and the name the API gave it. */
+async function download(path: string): Promise<{ blob: Blob; fileName: string }> {
+  const response = await fetch(`/api${path}`, {
+    headers: { ...CSRF_HEADERS, 'Accept-Language': apiLanguage },
+    credentials: 'same-origin',
+  });
+  await throwIfFailed(response);
+  return { blob: await response.blob(), fileName: exportFileName(response.headers.get('Content-Disposition')) };
 }
 
 /** Uploads an image; the API optimizes it (AVIF/WebP in several widths) and returns the asset with its variants. */
@@ -145,4 +174,32 @@ export const api = {
   updateHeroImage: (id: string, input: HeroImageInput) =>
     request<HeroImage>('PUT', `/admin/hero-images/${encodeURIComponent(id)}`, input),
   deleteHeroImage: (id: string) => request<void>('DELETE', `/admin/hero-images/${encodeURIComponent(id)}`),
+
+  /** Who did what and when (every admin change and every login), newest first. Read only. */
+  audit: {
+    list: (filter: AuditFilter, page: number) =>
+      request<ListPage<AuditEntry>>('GET', `/admin/audit${auditQuery(filter, page)}`),
+  },
+
+  /** What the server says about itself: the host's backups, the background jobs and the recent errors. Read only. */
+  system: {
+    backup: () => request<BackupStatus>('GET', '/admin/system/backup'),
+    health: (filter: ErrorFilter) => request<SystemHealth>('GET', `/admin/system/health${healthQuery(filter)}`),
+  },
+
+  /** Whether the site was updated after the last save, and a request for another build (202; 503 if the builder is down). */
+  publish: {
+    status: () => request<PublishStatus>('GET', '/admin/publish'),
+    again: () => request<PublishStatus>('POST', '/admin/publish'),
+  },
+
+  /** Reads per post, language and day over the last `days` days. */
+  reads: {
+    report: (days: number) => request<ReadsReport>('GET', `/admin/reads${readsQuery(days)}`),
+  },
+
+  /** The posts as a zip of Markdown files. */
+  exports: {
+    posts: () => download('/admin/exports/posts'),
+  },
 };

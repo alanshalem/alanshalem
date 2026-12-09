@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { isAuthorized } from './auth.ts';
 import { buildAndActivate, type BuildResult } from './build.ts';
 import { loadConfig } from './config.ts';
+import { BuildHistory } from './history.ts';
 import { BuildQueue } from './queue.ts';
 import { activeReleaseName } from './releases.ts';
 import { buildOnStartup } from './startup.ts';
@@ -17,12 +18,18 @@ interface BuildStatus {
   detail: string;
 }
 let lastBuild: BuildStatus | undefined;
+let buildStartedAt = new Date();
 
 const log = (message: string): void => console.log(`[builder] ${new Date().toISOString()} ${message}`);
+
+// The builds so far, kept on the site volume: a restart does not forget whether the last save reached the site.
+const history = new BuildHistory(config.siteDir, log);
+await history.load();
 
 const queue = new BuildQueue(
   async () => {
     log('building the site…');
+    buildStartedAt = new Date();
     const result: BuildResult = await buildAndActivate(config, version, log);
     lastBuild = {
       at: new Date().toISOString(),
@@ -32,12 +39,28 @@ const queue = new BuildQueue(
         `${result.compressedFiles} files precompressed`,
     };
     log(`published: ${lastBuild.detail}`);
+    await history.add({
+      startedAt: buildStartedAt.toISOString(),
+      finishedAt: lastBuild.at,
+      ok: true,
+      durationMs: result.durationMs,
+      release: result.release.split('/').pop() ?? null,
+      detail: lastBuild.detail,
+    });
   },
   config.debounceMs,
   (error) => {
     const detail = error instanceof Error ? error.message : String(error);
     lastBuild = { at: new Date().toISOString(), ok: false, detail };
     log(`build failed; the published site did not change.\n${detail}`);
+    void history.add({
+      startedAt: buildStartedAt.toISOString(),
+      finishedAt: lastBuild.at,
+      ok: false,
+      durationMs: Date.now() - buildStartedAt.getTime(),
+      release: null,
+      detail,
+    });
   },
 );
 
@@ -68,7 +91,13 @@ const server = createServer((request, response) => {
 
   if (method === 'GET' && url === '/status') {
     return void activeReleaseName(config.siteDir).then((active) =>
-      sendJson(response, 200, { active: active ?? null, version, busy: queue.isBusy, lastBuild: lastBuild ?? null }),
+      sendJson(response, 200, {
+        active: active ?? null,
+        version,
+        busy: queue.isBusy,
+        lastBuild: lastBuild ?? null,
+        history: history.list,
+      }),
     );
   }
 

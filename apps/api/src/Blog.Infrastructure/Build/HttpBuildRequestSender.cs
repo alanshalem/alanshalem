@@ -1,4 +1,6 @@
 using System.Net.Http.Headers;
+using Blog.Application.Abstractions;
+using Blog.Application.Publish;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -29,7 +31,8 @@ internal interface IBuildRequestSender
 internal sealed class HttpBuildRequestSender(
     HttpClient http,
     IOptions<BuilderOptions> options,
-    ILogger<HttpBuildRequestSender> logger) : IBuildRequestSender
+    ILogger<HttpBuildRequestSender> logger,
+    IBuildRequestLog? requests = null) : IBuildRequestSender
 {
     /// <summary>Short: saving a post must not wait for a builder that does not answer (it is retried later).</summary>
     public static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(5);
@@ -55,12 +58,15 @@ internal sealed class HttpBuildRequestSender(
                 logger.LogWarning("The builder answered {StatusCode} to a rebuild request.", (int)response.StatusCode);
             }
 
+            requests?.Record(new BuildRequest(
+                DateTime.UtcNow, response.IsSuccessStatusCode, response.IsSuccessStatusCode ? null : $"The builder answered {(int)response.StatusCode}."));
             return response.IsSuccessStatusCode;
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {
             // TaskCanceledException: the timeout passed, or the API is shutting down.
             logger.LogWarning(exception, "Could not reach the builder.");
+            requests?.Record(new BuildRequest(DateTime.UtcNow, false, "Could not reach the builder."));
             return false;
         }
     }

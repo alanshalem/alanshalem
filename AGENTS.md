@@ -117,6 +117,11 @@ that are not accepted in `.zap/rules.tsv`, and is scheduled only, so `pnpm ci:lo
   needs the builder Bearer token and Caddy answers 404 for it from outside. Behind Dokploy, Caddy answers 403 to any
   request without Traefik's `X-Proxy-Secret` (`PROXY_SECRET`, never in git): the shared `dokploy-network` is no trust
   boundary.
+- Every admin mutation (and every login, OK or failed, with the IP) is a line of the audit log, written in the same
+  transaction as the change: a route says `.Audited(AuditActions.X)` or `.NotAudited("why")` and
+  `AuditCoverageTests` fails otherwise. Secrets are masked before storing; request bodies are never logged.
+- Reads per post are counted without cookies or tracking: one number per post and day, nothing about the reader (the
+  de-duplication hash lives in memory and is dropped at midnight). `POST /api/reads` is the only public mutation.
 - Uploads are verified by magic bytes (SVG accepted only to be rasterized: never stored or served as SVG); originals of videos never reach `/media`.
 
 **Bilingual (es default, en)**

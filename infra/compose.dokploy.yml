@@ -26,6 +26,17 @@ services:
     build: !reset null
     image: ghcr.io/alanshalem/blog-api:${IMAGE_TAG:?IMAGE_TAG is set by the deploy workflow (docs/release-guide.md)}
     pull_policy: missing
+    volumes:
+      # The admin's backup card (Backup:StatusFile, /run/backup-status/blog.json): the host's backup scripts write the
+      # status file there and the API only reads it (the file 0644, the folder 0755: the API runs as uid 1654). Optional:
+      # while the folder does not exist Docker creates it empty, the API starts and the card says there is no backup data.
+      # Only here: the local copy runs on a PC with no host scripts.
+      - type: bind
+        source: /run/backup-status
+        target: /run/backup-status
+        read_only: true
+        bind:
+          create_host_path: true
 
   builder:
     build: !reset null

@@ -34,6 +34,13 @@ export interface I18n {
   readonly formatDateTime: (iso: string) => string;
 }
 
+/**
+ * The text of a key built from an API name (`audit.action.${action}`): if the API gained a name the admin has no label for
+ * yet, the raw name shows instead of breaking (`test/labels.test.ts` keeps them in step).
+ */
+export const labelFor = (key: string, fallback: string, t: Translate): string =>
+  key in es ? t(key as MessageKey) : fallback;
+
 const DICTIONARIES: Record<Lang, Dictionary> = { es, en };
 
 // Rioplatense Spanish, like the texts ("Entrá", "Guardá"); US English.

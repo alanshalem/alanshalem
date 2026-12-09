@@ -13,18 +13,22 @@ namespace Blog.Api.Http;
 internal sealed class ApiExceptionHandler(IProblemDetailsService problemDetails, ILogger<ApiExceptionHandler> logger)
     : IExceptionHandler
 {
+    /// <summary>The HTTP status an exception is answered with (the audit log records the same one).</summary>
+    public static int StatusOf(Exception exception) => exception switch
+    {
+        DomainException => StatusCodes.Status400BadRequest,
+        NotFoundException => StatusCodes.Status404NotFound,
+        ConflictException => StatusCodes.Status409Conflict,
+        ServiceUnavailableException => StatusCodes.Status503ServiceUnavailable,
+        // In Development the framework throws malformed requests (in Production it only sets the status): this way
+        // both environments answer the same.
+        BadHttpRequestException badRequest => badRequest.StatusCode,
+        _ => StatusCodes.Status500InternalServerError,
+    };
+
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        var status = exception switch
-        {
-            DomainException => StatusCodes.Status400BadRequest,
-            NotFoundException => StatusCodes.Status404NotFound,
-            ConflictException => StatusCodes.Status409Conflict,
-            // In Development the framework throws malformed requests (in Production it only sets the status): this way
-            // both environments answer the same.
-            BadHttpRequestException badRequest => badRequest.StatusCode,
-            _ => StatusCodes.Status500InternalServerError,
-        };
+        var status = StatusOf(exception);
 
         if (status == StatusCodes.Status500InternalServerError)
         {

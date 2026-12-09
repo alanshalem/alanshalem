@@ -15,9 +15,13 @@ internal sealed class CountingBuildTrigger : ISiteBuildTrigger
 {
     public int Requests { get; private set; }
 
+    /// <summary>What a test makes happen when a rebuild is requested (for example, leave a refused request in the log).</summary>
+    public Action? OnRequest { get; set; }
+
     public Task RequestBuildAsync(CancellationToken cancellationToken)
     {
         Requests++;
+        OnRequest?.Invoke();
         return Task.CompletedTask;
     }
 }
@@ -148,4 +152,18 @@ internal sealed class FakeVideoTranscoder : IVideoTranscoder
         {
         }
     }
+}
+
+/// <summary>The builder's status route as a test wants it: a report, or null for a builder that cannot be reached.</summary>
+internal sealed class FakeSiteBuilderStatus : ISiteBuilderStatus
+{
+    public Blog.Application.Publish.BuilderReport? Report { get; set; }
+
+    public Task<Blog.Application.Publish.BuilderReport?> GetReportAsync(CancellationToken cancellationToken) => Task.FromResult(Report);
+}
+
+/// <summary>A clock a test moves by hand.</summary>
+internal sealed class MutableClock(DateTime utcNow) : IClock
+{
+    public DateTime UtcNow { get; set; } = utcNow;
 }

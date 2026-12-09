@@ -1,3 +1,4 @@
+using Blog.Application.Audit;
 using Blog.Application.Posts;
 using Blog.Domain;
 
@@ -21,6 +22,9 @@ public interface IPostRepository
     Task<IReadOnlyList<PostSummaryDto>> ListSummariesAsync(CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Post>> ListPublishedAsync(CancellationToken cancellationToken);
+
+    /// <summary>Every post in every status, with its body, oldest first (the Markdown export).</summary>
+    Task<IReadOnlyList<Post>> ListAllAsync(CancellationToken cancellationToken);
 
     void Add(Post post);
 
@@ -245,4 +249,106 @@ public interface IVideoTranscoder
     /// <exception cref="VideoProcessingException">If ffmpeg fails or exceeds the maximum time.</exception>
     Task<TranscodedVideo> TranscodeAsync(
         string sourcePath, IReadOnlyList<VideoVariant> variants, VideoEdit edit, CancellationToken cancellationToken);
+}
+
+/// <summary>
+/// The audit log's write side for one request. The pipeline calls <see cref="Begin"/> before an admin mutation runs; the
+/// first <c>SaveChanges</c> that writes anything then also writes the audit line, in the same transaction, so a change is
+/// never stored without its line nor a line without its change. When nothing was saved (the request was rejected, failed
+/// or changed nothing), <see cref="CompleteAsync"/> writes the line on its own, with the outcome the answer's status says.
+/// Implemented by Infrastructure (scoped: one per request).
+/// </summary>
+public interface IAuditTrail
+{
+    /// <summary>Marks the request as audited. Does not write anything yet.</summary>
+    void Begin(AuditRecord record);
+
+    /// <summary>Adds a fact to the line of the request (names, counts and ids, never bodies). No-op outside an audited request.</summary>
+    void AddDetail(string key, object? value);
+
+    /// <summary>After the request: writes the line if no save carried it. Never throws.</summary>
+    Task CompleteAsync(int statusCode, CancellationToken cancellationToken);
+
+    /// <summary>Writes one line on its own (a login). Never throws.</summary>
+    /// <returns>Whether it was written.</returns>
+    Task<bool> RecordAsync(AuditRecord record, AuditOutcome outcome, CancellationToken cancellationToken);
+}
+
+/// <summary>The audit log's read side. Implemented by Infrastructure.</summary>
+public interface IAuditLogRepository
+{
+    /// <summary>The page of lines matching the filter, newest first, and how many match in all.</summary>
+    Task<(IReadOnlyList<AuditEntry> Items, int Total)> SearchAsync(
+        AuditFilter filter, int skip, int take, CancellationToken cancellationToken);
+}
+
+/// <summary>
+/// Reads the status file the host's backup scripts write (<c>/run/backup-status/blog.json</c>, mounted read-only into the
+/// API container). Never throws. Implemented by Infrastructure (the file).
+/// </summary>
+public interface IBackupStatusReader
+{
+    Task<Backup.BackupStatus> ReadAsync(CancellationToken cancellationToken = default);
+}
+
+/// <summary>The warnings and errors kept for the system screen. Implemented by Infrastructure.</summary>
+public interface IErrorEventRepository
+{
+    /// <summary>The newest events of those levels, newest first.</summary>
+    Task<IReadOnlyList<ErrorEvent>> RecentAsync(IReadOnlyCollection<string> levels, int take, CancellationToken cancellationToken);
+
+    Task<int> CountSinceAsync(IReadOnlyCollection<string> levels, DateTime sinceUtc, CancellationToken cancellationToken);
+}
+
+/// <summary>The last run of every background job. Implemented by Infrastructure.</summary>
+public interface IJobRunRepository
+{
+    Task<IReadOnlyList<JobRun>> ListAsync(CancellationToken cancellationToken);
+}
+
+/// <summary>
+/// Keeps the last run of each background job (one row per job, overwritten on every run). Never throws: a job's
+/// bookkeeping must not stop the job.
+/// </summary>
+public interface IJobRunRecorder
+{
+    Task RecordAsync(string jobName, DateTime ranAtUtc, bool succeeded, int durationMs, string? message, CancellationToken cancellationToken = default);
+}
+
+/// <summary>
+/// The builder's status route as the admin sees it: the history of its builds. Never throws: a builder that is down,
+/// slow or answers anything else is <c>null</c>. Implemented by Infrastructure (HTTP, with the builder token).
+/// </summary>
+public interface ISiteBuilderStatus
+{
+    /// <returns>What the builder reports, or null if it cannot be reached or does not answer as the builder.</returns>
+    Task<Publish.BuilderReport?> GetReportAsync(CancellationToken cancellationToken);
+}
+
+/// <summary>What the API remembers of its last request to the builder (since it started): the status says "publishing" until a build answers it.</summary>
+public interface IBuildRequestLog
+{
+    Publish.BuildRequest? Last { get; }
+
+    void Record(Publish.BuildRequest request);
+}
+
+/// <summary>
+/// Counts a read of a post without remembering who read it: the counter keeps one number per post and day.
+/// Implemented by Infrastructure.
+/// </summary>
+public interface IPostReadCounter
+{
+    /// <summary>Adds one read to the post's count for that day.</summary>
+    Task AddAsync(Guid postId, DateOnly day, CancellationToken cancellationToken);
+}
+
+/// <summary>The read counts, by post and day. Implemented by Infrastructure.</summary>
+public interface IPostReadRepository
+{
+    /// <summary>The counts of the days in [<paramref name="from"/>, <paramref name="to"/>], with each post's title and language.</summary>
+    Task<IReadOnlyList<Reads.PostReadDay>> ListAsync(DateOnly firstDay, DateOnly lastDay, CancellationToken cancellationToken);
+
+    /// <summary>The published post of that language and slug, or null.</summary>
+    Task<Guid?> FindPublishedIdAsync(string lang, string slug, CancellationToken cancellationToken);
 }

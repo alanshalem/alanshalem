@@ -26,6 +26,22 @@ Caddy ─► /srv/site/current (HTML) · /srv/media (uploads) · /srv/admin (SPA
 - Rebuild requests are durable (`apps/api/src/Blog.Infrastructure/Build/DurableSiteBuildTrigger.cs`): saving never
   fails because the builder is down; the worker retries at startup and every minute.
 
+## What the admin knows about the server (audit, backups, health, publish, reads, export)
+
+- **Audit log**: every admin mutation is one `audit_log` line written in the same transaction as the change (`BlogDbContext`
+  adds the request's pending `AuditEntry` to its first `SaveChanges`); a request that stores nothing is recorded by the audit
+  middleware on its own `DbContext`. A route declares `.Audited(AuditActions.X)` or `.NotAudited("why")`;
+  `AuditCoverageTests` walks the route table. Details go through `AuditRedactor`; request bodies are never read.
+- **Backup card**: `FileBackupStatusReader` reads the host's `/run/backup-status/blog.json` (read-only mount); never writes.
+- **Health**: warnings and errors are queued by a logger provider and written to `error_event`; every background job keeps its
+  last run in `job_run` (`BackgroundJobs.All` lists them).
+- **Publish status**: the builder keeps `build-history.json` on the site volume and serves it in `GET /status`; the API adds its
+  last request (`IBuildRequestLog`). "Publish again" goes through the durable trigger.
+- **Reads per post**: the one place a public page talks to the API. A hashed inline script (`lib/reads.ts`) posts
+  `{lang, slug}` to `POST /api/reads` after 8 s on screen; the API counts one number per post and day (`post_reads`) and
+  de-duplicates with an in-memory daily-salted hash. No cookie, no stored IP. See `docs/ARCHITECTURE.md`.
+- **Export**: `GET /api/admin/exports/posts` is a zip of Markdown with front matter, audited before its first byte.
+
 ## Where things live
 
 | You are adding…                                  | Put it in                                                                                                                                                                                     |
@@ -44,6 +60,8 @@ Caddy ─► /srv/site/current (HTML) · /srv/media (uploads) · /srv/admin (SPA
 | TeX math rendering (formula → MathML)            | `packages/math/src/index.ts` (`renderTex`, Temml with `trust: false`), injected into the renderer's `math` option                                                                             |
 | Code highlighting (fenced code → `hljs-*` spans) | `packages/highlight/src/index.ts` (`highlightCode`, highlight.js core, curated languages), injected into the renderer's `highlight` option; colors are the `--code-*` tokens                  |
 | Mermaid diagrams                                 | `packages/diagrams` (strict Mermaid, theme from the paper tokens); site: `apps/web/src/components/Diagrams.astro` only on pages with a diagram; admin: `apps/admin/src/editor/useDiagrams.ts` |
+| An audited admin action                          | key in `Blog.Application/Audit/AuditActions.cs`, `.Audited(...)` on the route, a sentence `audit.action.<key>` in both admin dictionaries (`apps/admin/test/labels.test.ts` reads the C#)     |
+| A background job the system screen lists         | `Blog.Application/Health/BackgroundJobs.cs` + `system.job.<name>` in both admin dictionaries; the worker passes `JobName` (`PeriodicWorker`)                                                  |
 | Colors, fonts, spacing                           | `packages/tokens/src/tokens.css` (+ `prose.css` for post bodies)                                                                                                                              |
 | Caching, headers, routing of public URLs         | `infra/caddy/Caddyfile`                                                                                                                                                                       |
 

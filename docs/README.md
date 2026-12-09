@@ -700,6 +700,22 @@ There is no internal monitoring. Set up an external availability check (any upti
 
 Staging is behind basic auth: a check there needs the credentials (or watch production only).
 
+## Admin tools
+
+Besides writing, the admin (`/admin/`) has: **Publicación** (whether the site was updated after the last save, the builder's
+last builds with the error when one failed, and "Publicar de nuevo": admin only, audited, 6 a minute), **Lecturas**
+(which posts are read and in which language, per day: a chart and tables; counted with no cookies and no tracking, see
+[ARCHITECTURE.md](ARCHITECTURE.md#reads-per-post-counting-without-tracking)), **Registro de acciones** (who changed what and
+when, and every login with its IP; filters by group, outcome and day) and **Sistema** (the host's last backup and last
+copy off the server, the background jobs and the recent errors). **Exportar posts (.zip)** on the Posts screen downloads every
+post as Markdown with its front matter and the links to its translations (drafts included; audited before the file is
+sent). All of it is in Spanish and English like the rest of the admin.
+
+The backup card reads `/run/backup-status/blog.json`, a file the host's backup scripts write
+(`{"system":"blog","last_backup":{"at":"2026-12-09T03:20:00Z","ok":true,"size_bytes":123456,"detail":"..."},"last_offsite":{"at":"...","ok":true}}`)
+and Dokploy mounts read-only (`infra/compose.dokploy.yml`). Without the file the card says there is no backup data yet;
+change the path with `Backup__StatusFile`.
+
 ## Security (what is implemented)
 
 - Session cookie `__Host-admin`: HttpOnly, SameSite=Strict, Secure, 12 h. Logging out invalidates every issued session
@@ -729,6 +745,12 @@ Staging is behind basic auth: a check there needs the credentials (or watch prod
   Caddy, the API and the builder with a read-only filesystem; the API and the builder do not run as root (Caddy does,
   but only with the capability to open ports 80/443). Base images pinned by digest.
 - A failed build **never touches** the published site.
+- Every admin mutation and every login (OK and failed, with the IP) is a line of the audit log, written in the same
+  transaction as the change; passwords, tokens, keys and cookies are masked before anything is stored, and the log cannot be
+  edited. A test walks the route table: a new mutation without its audit declaration fails CI.
+- Reads per post are counted without cookies, storage in the browser or any stored visitor data; the day's de-duplication
+  hash lives in memory and is dropped at midnight. `POST /api/reads` is the only public mutation: rate limited per IP,
+  same-origin only, silent for bots and for Do Not Track.
 
 ## License
 

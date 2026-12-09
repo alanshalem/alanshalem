@@ -2,7 +2,15 @@ import type { Translate } from '../i18n/i18n.ts';
 
 /** The admin views, with what their title needs (the title of the post being edited). */
 export type PageView =
-  { name: 'posts' } | { name: 'new' } | { name: 'edit'; title: string } | { name: 'settings' } | { name: 'login' };
+  | { name: 'posts' }
+  | { name: 'new' }
+  | { name: 'edit'; title: string }
+  | { name: 'settings' }
+  | { name: 'publish' }
+  | { name: 'reads' }
+  | { name: 'audit' }
+  | { name: 'system' }
+  | { name: 'login' };
 
 function pageName(view: PageView, t: Translate): string {
   switch (view.name) {
@@ -14,6 +22,14 @@ function pageName(view: PageView, t: Translate): string {
       return t('title.edit', { title: view.title.trim() || t('common.untitled') });
     case 'settings':
       return t('nav.settings');
+    case 'publish':
+      return t('nav.publish');
+    case 'reads':
+      return t('nav.reads');
+    case 'audit':
+      return t('nav.audit');
+    case 'system':
+      return t('nav.system');
     case 'login':
       return t('login.submit');
   }

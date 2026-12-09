@@ -93,6 +93,99 @@ runs the xUnit suite. The pyramid and conventions are the `testing-tdd` skill; t
 - **Infra changes need a real run:** compose and Caddy are validated with real Docker and Caddy, not only text tests.
 - **TDD:** a failing test first (RED), the smallest fix (GREEN), then a preservation test for each touched behavior.
 
+## What the admin shows besides the posts
+
+Six screens read what the server knows about itself. None of them is visible to visitors, and the public site still
+never calls the API except for the read counter described below.
+
+- **Audit log** (`#/registro`, `GET /api/admin/audit`). Every admin mutation writes one line (who, what, to what, from
+  where, how it ended) **in the same transaction as the change**: `BlogDbContext` adds the pending line (`IAuditPending`)
+  to the first `SaveChanges` of the request that writes anything, so a change is never stored without its line nor a line
+  without its change. A request that stores nothing (rejected, failed, unchanged) gets its line from the audit middleware
+  on a `DbContext` of its own, with the outcome the HTTP status says. Each route says how it is audited
+  (`.Audited(AuditActions.X)`, or `.NotAudited("reason")` for the ones that audit themselves); `AuditCoverageTests` walks
+  the real route table, so a new mutation cannot skip it. Request bodies are never read: details are facts the code adds
+  (a status, a count), and every text goes through `AuditRedactor` (key names that hold secrets, prefixed keys, JSON,
+  Basic credentials, cookies, URL user info, an empty user included). Logins, OK and failed, are recorded with the IP the
+  trusted proxies resolved (`ClientIp`), never a header of their own. Append-only; nothing edits or deletes a line.
+- **Backups** (`#/sistema`, `GET /api/admin/system/backup`). The host's backup scripts write a small file
+  (`/run/backup-status/blog.json`, mounted read-only into the API by `infra/compose.dokploy.yml`):
+  `{"system":"blog","last_backup":{"at":ISO,"ok":bool,"size_bytes":n,"detail":str},"last_offsite":{"at":ISO,"ok":bool}}`,
+  the same format on every system of the VPS. `FileBackupStatusReader` reads it on every request, never writes, and says
+  `missing` (no file) or `unreadable` (not that format, bigger than 64 KB, or a date in the future) instead of showing
+  a backup that did not happen. The screen calls a good backup older than 36 hours "stale".
+- **Health and errors** (`#/sistema`, `GET /api/admin/system/health`). A logger provider queues every warning and error
+  (masked, cut to fixed lengths) and a background job writes them to `error_event` (30 days, 5 000 rows at most, trimmed
+  while writing and hourly). Every background job (`scheduled-publishing`, `site-rebuild-retry`, `video-processing`, the
+  error writer and its prune) keeps its last run in `job_run` (one row per job), and a job that missed two runs says
+  "stalled".
+- **Publish status** (`#/publicacion`, `GET/POST /api/admin/publish`). The builder keeps the last 20 builds in
+  `build-history.json` on the site volume and reports them in `GET /status`; the API remembers its own last request to
+  the builder (`IBuildRequestLog`, fed by the same sender the durable trigger uses). "Publishing" is a request nobody
+  answered with a build yet, "failed" is a failed build or a request the builder never got. "Publish again" goes through
+  the durable trigger (so a builder that is down gets it retried every minute), is audited, and is limited to 6 a
+  minute. The header badge polls every minute, every 3 seconds while building or just after a save.
+- **Export** (`GET /api/admin/exports/posts`). A zip with `es/<slug>.md` and `en/<slug>.md`, each with a YAML front
+  matter (title, slug, language, status, dates, tags, cover, translation group and the translations as relative file
+  paths) followed by the body exactly as written. Drafts are included. The download is audited **before** its first byte:
+  with no audit line there is no file.
+- **Reads** (`#/lecturas`, `GET /api/admin/reads`): see the next section.
+
+## Reads per post: counting without tracking
+
+The question is "which posts are read, and in which language?", not "who reads". The design counts reads and nothing else.
+
+```
+Post page (static) ── after 8 s on screen ──► POST /api/reads {lang, slug}  (same origin, no cookie, no storage)
+Caddy ─► API ReadService: bot filter ─► published post? ─► already counted today? (in-memory hash) ─► post_reads +1
+Admin ◄── GET /api/admin/reads ◄── post_reads (post, day, number)
+```
+
+- **What is stored**: `post_reads(post_id, day, reads)`: one number per post and UTC day. The language is the post's own.
+  No IP, no browser string, no referrer, no time of day, no visitor key, no cookie, no `localStorage`. Deleting a post
+  deletes its numbers.
+- **Counting a person once**: the API needs to know whether it already counted this reader today, so it hashes
+  `network + User-Agent + post` (the network is an IPv4 address or the first 64 bits of an IPv6 one, because one host owns
+  a whole /64 and can rotate through it) with a random salt that exists only in memory, replaced every UTC midnight and lost on every
+  restart, and keeps the hash in an in-memory set that is cleared with the salt. Neither the salt nor a hash ever reaches
+  the disk, the database or the logs, so yesterday's hashes cannot be recomputed and today's cannot be linked to
+  tomorrow's. The set is capped (100 000): at the cap a visitor already in the set is still recognised (a repeat is never
+  counted twice), and a NEW one is neither stored nor counted until the set is emptied at midnight, rather than growing the
+  memory; nothing is locked out beyond that day. A restart forgets the day's hashes, so a person may count twice that day: an accepted inaccuracy for a blog.
+- **What the visitor's browser sends**: the language (`<html lang>`) and the slug. The script (`apps/web/src/lib/reads.ts`)
+  stays silent with Do Not Track or Global Privacy Control, and the API ignores those headers too.
+- **Bots**: the beacon only fires after the page has been on screen for 8 seconds (most crawlers and bounces never get
+  there), and the API drops a missing or absurd User-Agent and the common crawlers, headless browsers, link previewers,
+  monitors and HTTP libraries (`BotFilter`). A drop is a 204 like any other: the beacon learns nothing about which posts
+  exist, nor why a visit was not counted.
+- **Abuse**: 30 requests a minute per network (`ReadsRateLimit`, in memory, the same IPv4 address or IPv6 /64 as the
+  de-duplication), a body of about 1 KB at most (`RequestSizeLimit`, 413 over it), only a browser that says the request is
+  same-origin is believed (`Sec-Fetch-Site`, and an `Origin` header, when present, must be the site's own host and port), only
+  published posts count, and a draft or an unknown slug is a silent 204.
+- **What the beacon answers**: 204 to everything it receives (malformed JSON, an array, the wrong types, too deep, a content
+  type of any kind, a database that is down: the failure is logged and shown on the system screen, never to the reader).
+  Only the transport answers otherwise: 429 from the rate limit and 413 over the size limit.
+- **Strict CSP and Caddy**: the beacon is a `fetch` to the same origin, so the site's CSP (`default-src 'self'`) does not
+  change; its inline script is a constant registered in `INLINE_SCRIPTS`, so it has a hash like the other two. Caddy sends
+  `Cache-Control: no-store` for `/api/reads` and still answers 404 for `/api/internal`. Caddy's own access log keeps its
+  usual line per request (IP and User-Agent) like for any page; that log is the server's, rotated by Docker, and the
+  counter does not read it.
+- **CSRF**: the global rule (`X-Requested-With: blog-admin` on every `/api` mutation) exempts exactly `POST /api/reads`:
+  there is no session to forge, and the same-origin check above is what keeps other sites from calling it.
+
+## Known limits of these screens
+
+- The audit log is append-only and has no retention window: a line is a few hundred bytes and one admin writes few of them,
+  but nothing prunes it. It stores the client IP of every admin action and login attempt (that is its point), so treat the
+  database and its backups as holding personal data.
+- Caddy's own access log keeps a line per request with the IP and User-Agent, `/api/reads` included, like for any page. The
+  read counter does not read it; Docker rotates it (5 x 10 MB).
+- A client that sends no `Sec-Fetch-Site` and no `Origin` (not a modern browser) is not refused by those two checks; the bot
+  filter, the rate limit and the one-per-day rule are what bound it. The counts are a blog's, not an audited metric.
+- A restart forgets the day's hashes, so a reader may count twice that day; the same restart is what keeps the salt out of
+  any file.
+- The Origin check compares host and port only: the scheme is whatever the proxies in front forward.
+
 ## Folder structure (API)
 
 ```

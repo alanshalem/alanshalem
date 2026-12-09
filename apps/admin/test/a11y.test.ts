@@ -153,6 +153,10 @@ describe('WCAG 2.4.2: a different document title per view', () => {
     { name: 'new' },
     { name: 'edit', title: 'Hola mundo' },
     { name: 'settings' },
+    { name: 'publish' },
+    { name: 'reads' },
+    { name: 'audit' },
+    { name: 'system' },
     { name: 'login' },
   ];
 
@@ -160,7 +164,17 @@ describe('WCAG 2.4.2: a different document title per view', () => {
     const { t } = i18nFor('es');
     assert.deepEqual(
       views.map((view) => pageTitle(view, t)),
-      ['Posts · Admin', 'Nuevo post · Admin', 'Editar: Hola mundo · Admin', 'Ajustes · Admin', 'Entrar · Admin'],
+      [
+        'Posts · Admin',
+        'Nuevo post · Admin',
+        'Editar: Hola mundo · Admin',
+        'Ajustes · Admin',
+        'Publicación · Admin',
+        'Lecturas · Admin',
+        'Registro de acciones · Admin',
+        'Sistema · Admin',
+        'Entrar · Admin',
+      ],
     );
   });
 
@@ -168,6 +182,8 @@ describe('WCAG 2.4.2: a different document title per view', () => {
     const { t } = i18nFor('en');
     assert.equal(pageTitle({ name: 'edit', title: 'Hello' }, t), 'Edit: Hello · Admin');
     assert.equal(pageTitle({ name: 'settings' }, t), 'Settings · Admin');
+    assert.equal(pageTitle({ name: 'reads' }, t), 'Reads · Admin');
+    assert.equal(pageTitle({ name: 'audit' }, t), 'Audit log · Admin');
   });
 
   it('a post without a title uses "(sin título)" and extra spaces do not count', () => {
@@ -267,5 +283,42 @@ describe('WCAG 1.4.11: input/select/textarea borders ≥ 3:1', () => {
     assert.ok(border !== '' && resolve(border) !== resolve('var(--field-border)'), focus);
     assert.ok(contrast(border, 'var(--bg-surface-alt)') >= 3);
     assert.ok(contrast(border, 'var(--field-border)') >= 1.5);
+  });
+});
+
+/* WCAG 1.4.3 and 1.4.11 on the new screens: the status chips are text, the chart bars and the legend are graphics. */
+describe('contrast of the audit, system, publish and reads screens', () => {
+  for (const color of ['--ok', '--danger', '--link-accent', '--text-tertiary', '--text-secondary']) {
+    it(`${color} as text over the page background ≥ 4.5:1 (chips, facts, dates)`, () => {
+      const ratio = contrast(`var(${color})`, 'var(--bg-page)');
+      assert.ok(ratio >= 4.5, `${ratio.toFixed(2)}:1`);
+    });
+  }
+
+  it('the chips use those same colors and no other', () => {
+    assert.equal(declarations('.chip.tone-ok').get('color'), 'var(--ok)');
+    assert.equal(declarations('.chip.tone-bad').get('color'), 'var(--danger)');
+    assert.equal(declarations('.chip.tone-busy').get('color'), 'var(--link-accent)');
+  });
+
+  it('the chart bars (Spanish solid, English hatched) and the axis are ≥ 3:1 over the page', () => {
+    assert.equal(declarations('.reads-bar-es').get('fill'), 'var(--dataviz-blue)');
+    for (const color of ['--dataviz-blue', '--dataviz-green', '--text-tertiary']) {
+      const ratio = contrast(`var(${color})`, 'var(--bg-page)');
+      assert.ok(ratio >= 3, `${color} ${ratio.toFixed(2)}:1`);
+    }
+  });
+
+  it('the two languages differ by pattern too, not only by color (WCAG 1.4.1)', () => {
+    assert.match(
+      readFileSync(new URL('../src/reads/ReadsChart.tsx', import.meta.url), 'utf8'),
+      /<pattern\s+id="reads-en-pattern"/,
+    );
+    assert.match(ruleBody('.reads-swatch-en'), /repeating-linear-gradient/);
+  });
+
+  it('the publish badge keeps its 44 px target', () => {
+    assert.equal(declarations('.publish-badge').get('min-height'), '2.75rem');
+    assert.equal(declarations('.publish-badge').get('min-width'), '2.75rem');
   });
 });

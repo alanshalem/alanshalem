@@ -105,6 +105,26 @@ throw new ConflictException(MessageKeys.PostSlugTaken,                          
 - Production logs are JSON lines (`Logging__Console__FormatterName=json`); upload temp files go to `ASPNETCORE_TEMP`
   (the container filesystem is read-only).
 
+## Audit log, system screens and the public read beacon
+
+- Every `/api/admin` and `/api/auth` mutation says how it is audited: `.Audited(AuditActions.X, target)` (the middleware
+  announces the line before the handler; the first `SaveChanges` that writes carries it, same transaction; otherwise
+  `CompleteAsync` writes it with the status's outcome) or `.NotAudited("reason")`. A new action is added to
+  `AuditActions.All` and gets its sentence in both admin dictionaries. `AuditCoverageTests` fails on a route that says
+  nothing.
+- Export file names go through `PostExportService.FileNameOf` (Windows reserved device names get a trailing hyphen).
+- Never put a request body in the audit: add facts with `IAuditTrail.AddDetail` (names, counts, ids). Everything passes
+  `AuditRedactor` (prefixed keys, JSON, Basic, cookies, URL user info including an empty user).
+- Client IP for the log, the rate limits and the read de-duplication is `ClientIp.Of(context)` (the connection address after
+  `TrustedProxies`), never a header read by hand.
+- Lists page with `Paging.Of(page, pageSize)`: `Skip` is capped, so `page=int.MaxValue` is an empty page, not an overflow.
+  Day filters go through `SupportedDays.Check` (1970 to 2100): `to=9999-12-31` is a 400, never a 500.
+- Rate limits are one shape: `AddPerIpRateLimit(policy, permits, window)` (`LoginRateLimit`, `PublishRateLimit`,
+  `ReadsRateLimit`).
+- `POST /api/reads` is the only public mutation and the only `/api` route outside the CSRF header rule: it reads its own
+  1 KB body by hand (any content type, any malformed JSON) and answers 204 for everything (a failing database is logged, not shown) (bots, drafts, unknown slugs, repeats) and stores a number per post and day.
+- Background jobs derive from `PeriodicWorker` and override `JobName` so their last run reaches `job_run`.
+
 ## Endpoints
 
 - One static class per area with `Map<Admin|Internal><Area>Endpoints(this RouteGroupBuilder group)`; it maps only its

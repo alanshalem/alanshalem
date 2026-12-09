@@ -8,6 +8,8 @@ interface Props {
   documentTitle: string;
   /** Above the heading: the eyebrow or "← Posts". */
   above?: ReactNode;
+  /** One sentence under the heading that says what the view is for. */
+  dek?: ReactNode;
   /** The actions on the right (Guardar, Publicar). */
   children?: ReactNode;
   /** Sticky at the top while scrolling (editor, settings): its actions stay at hand on large screens. */
@@ -19,7 +21,7 @@ interface Props {
  * When sticky, it publishes its height in `--sticky-head` so `scroll-padding-top` (admin.css) does not leave focused
  * controls under it (WCAG 2.4.11). The CSS decides when it is sticky; here it is only measured.
  */
-export function PageHead({ heading, documentTitle, above, children, sticky = false }: Props) {
+export function PageHead({ heading, documentTitle, above, dek, children, sticky = false }: Props) {
   const headingRef = useHeadingFocus();
   const headRef = useRef<HTMLDivElement>(null);
   useDocumentTitle(documentTitle);
@@ -44,6 +46,7 @@ export function PageHead({ heading, documentTitle, above, children, sticky = fal
         <h1 ref={headingRef} className="page-title" tabIndex={-1}>
           {heading}
         </h1>
+        {dek && <p className="page-dek">{dek}</p>}
       </div>
       {children}
     </div>

@@ -33,6 +33,9 @@ public class PostServiceTests
                     post.PublishedAtUtc, post.ScheduledAtUtc, post.CoverUrl, post.CoverAlt, []))
                 .ToList());
 
+        public Task<IReadOnlyList<Post>> ListAllAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<Post>>(Items.OrderBy(post => post.CreatedAtUtc).ToList());
+
         public Task<IReadOnlyList<Post>> ListPublishedAsync(CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<Post>>(Items.Where(post => post.Status == PostStatus.Published).ToList());
 

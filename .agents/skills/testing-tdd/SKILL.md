@@ -73,6 +73,15 @@ The coverage floors live in `scripts/coverage-floors.json` (one `line` + `branch
   HTTP test (status, body, headers, language).
 - Real adapters behind `[Trait("Category", "Ffmpeg")]` (ffmpeg/ffprobe on the PATH).
 
+## Tests that guard the audit and the privacy rules
+
+- `Http/AuditCoverageTests.cs` walks the route table: a mutation without `.Audited` or `.NotAudited` fails.
+- `Http/ReadsHttpTests.cs` proves what is and is not counted (bots, Do Not Track, cross-site, drafts) and that the beacon sets no
+  cookie; `ReadsAndPublishUnitTests.cs` pins the in-memory de-duplication (midnight reset, cap, no visitor text kept).
+- `apps/web/test/reads.test.ts` runs the real inline script in a `vm` with a fake page (no cookie, no storage, silent on
+  Do Not Track); `csp-built.test.ts` checks the built post page carries it with its hash and the home page does not.
+- Date filters get the `9999-12-31` and `page=int.MaxValue` cases (400 and an empty page, never a 500).
+
 ## Parity tests (two places must agree)
 
 | Pair                                                                            | Test                                                                             |
@@ -80,6 +89,7 @@ The coverage floors live in `scripts/coverage-floors.json` (one `line` + `branch
 | API limits ↔ admin `limits.ts`                                                  | `apps/admin/test/limits.test.ts`                                                 |
 | Site dictionary es ↔ en                                                         | `apps/web/test/i18n.test.ts`                                                     |
 | Admin dictionary es ↔ en                                                        | `apps/admin/test/i18n.test.ts`                                                   |
+| API audit actions and background jobs ↔ admin sentences                         | `apps/admin/test/labels.test.ts` (reads the C#)                                  |
 | API message catalog es ↔ en                                                     | `MessageCatalogTests.cs`                                                         |
 | Skill source ↔ generated copies                                                 | `tooling/agents/test/sync.test.ts` (and `node tooling/agents/sync.ts --check`)   |
 | Node of the builder image ↔ Node of the Caddy image                             | `infra/test/compose.test.ts`                                                     |

@@ -262,6 +262,21 @@ describe('compose.dokploy.yml (behind Dokploy and its Traefik)', () => {
     assert.match(read('docs/README.md'), /^ +customRequestHeaders:\n +X-Proxy-Secret: "/m);
   });
 
+  it('the API reads the host backup status folder read-only: the host script writes it, the API never can', () => {
+    const volumes = block(service(dokploy, 'api'), 'volumes', 4);
+    assert.match(
+      volumes,
+      /^ {6}- type: bind\n {8}source: \/run\/backup-status\n {8}target: \/run\/backup-status\n {8}read_only: true\n {8}bind:\n {10}create_host_path: true$/m,
+    );
+    // The local copy runs on a developer's PC, which has no such folder: only the Dokploy override mounts it, and the
+    // API's default path (Backup:StatusFile) is where it lands.
+    assert.doesNotMatch(service(prod, 'api'), /backup-status/);
+    assert.match(
+      read('apps/api/src/Blog.Infrastructure/Backup/FileBackupStatusReader.cs'),
+      /"\/run\/backup-status\/blog\.json"/,
+    );
+  });
+
   it('Caddy joins the external dokploy-network and keeps the private network it shares with the API', () => {
     const networks = lines(block(service(dokploy, 'caddy'), 'networks', 4)).map((line) => line.trim());
     assert.deepEqual(networks, ['- default', '- dokploy-network']);

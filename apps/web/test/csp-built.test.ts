@@ -9,6 +9,7 @@ import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { cspHash, SITE_CSP } from '../src/lib/csp.ts';
+import { READS_SCRIPT } from '../src/lib/reads.ts';
 
 /*
  * The CSP Astro actually emits, read from a real `astro build` of the site against an in-process stub of the internal
@@ -144,6 +145,20 @@ describe('the CSP of the built pages', { timeout: 300_000 }, () => {
     }
   });
 
+  it('a post page carries the read beacon (marker and hashed script) and the home page does not', () => {
+    const post = page('es/articulos/sin-diagrama');
+    assert.match(post, /<article class="prose" data-read="sin-diagrama"/);
+    assert.ok(post.includes(`<script>${READS_SCRIPT}</script>`));
+    assert.ok(
+      policyOf(post)
+        .directives.get('script-src')
+        ?.includes(`'${cspHash(READS_SCRIPT)}'`),
+    );
+    const home = page('es');
+    assert.ok(!home.includes('/api/reads'));
+    assert.doesNotMatch(home, /data-read=/);
+  });
+
   it("a plain page keeps the site policy byte for byte: style hashes of its own <style>s, 'unsafe-inline' only for attributes", () => {
     const html = page('es/articulos/sin-diagrama');
     assert.doesNotMatch(html, /figure class="diagram"/);
@@ -151,7 +166,10 @@ describe('the CSP of the built pages', { timeout: 300_000 }, () => {
     const styleHashes = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(([, css]) => `'${cspHash(css!)}'`);
     assert.ok(styleHashes.length > 0, 'the page inlines its CSS');
     const scripts = directives.get('script-src') ?? [];
-    assert.deepEqual(scripts.slice(0, 3), ["'self'", ...SITE_CSP.scriptDirective.hashes.map((hash) => `'${hash}'`)]);
+    assert.deepEqual(scripts.slice(0, 1 + SITE_CSP.scriptDirective.hashes.length), [
+      "'self'",
+      ...SITE_CSP.scriptDirective.hashes.map((hash) => `'${hash}'`),
+    ]);
     assert.ok(
       scripts.slice(1).every((source) => /^'sha256-[A-Za-z0-9+/]+=*'$/.test(source)),
       'script-src: only hashes',

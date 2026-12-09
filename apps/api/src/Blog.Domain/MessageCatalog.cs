@@ -38,6 +38,25 @@ public static partial class MessageCatalog
         [MessageKeys.ProblemInternalError] = new("Error interno", "Internal error"),
         [MessageKeys.ProblemUnavailable] = new("Servicio no disponible", "Service unavailable"),
 
+        [MessageKeys.PagingOutOfRange] = new(
+            "{field} tiene que estar entre {min} y {max}.", "{field} must be between {min} and {max}."),
+        [MessageKeys.AuditInvalidOutcome] = new(
+            "El resultado tiene que ser \"succeeded\", \"rejected\" o \"failed\".", "The outcome must be \"succeeded\", \"rejected\" or \"failed\"."),
+        [MessageKeys.AuditInvalidDate] = new(
+            "El día tiene que ser una fecha válida (aaaa-mm-dd) y \"desde\" no puede ser posterior a \"hasta\".",
+            "The day must be a valid date (yyyy-mm-dd) and \"from\" can't be after \"to\"."),
+        [MessageKeys.AuditInvalidAction] = new("La acción es demasiado larga.", "The action is too long."),
+        [MessageKeys.HealthInvalidLevel] = new(
+            "El nivel tiene que ser \"error\" o \"warning\".", "The level must be \"error\" or \"warning\"."),
+        [MessageKeys.PublishBuilderUnavailable] = new(
+            "El constructor del sitio no responde. El pedido quedó pendiente y se reintenta solo cada minuto.",
+            "The site builder is not answering. The request stays pending and is retried every minute."),
+        [MessageKeys.ReadsInvalidRange] = new(
+            "El período tiene que ser de 1 a {max} días.", "The period must be 1 to {max} days."),
+        [MessageKeys.ExportAuditUnavailable] = new(
+            "No se pudo registrar la descarga, así que no se descargó nada. Probá de nuevo.",
+            "The download could not be recorded, so nothing was downloaded. Try again."),
+
         [MessageKeys.LanguageInvalid] = new(
             "El idioma tiene que ser \"{spanish}\" (español) o \"{english}\" (inglés).",
             "The language must be \"{spanish}\" (Spanish) or \"{english}\" (English)."),

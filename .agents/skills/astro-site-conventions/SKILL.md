@@ -63,6 +63,9 @@ const getApiSettings = oncePerBuild(() =>
   `HERO_ROTATION_SCRIPT` in `lib/hero-rotation.ts`), rendered with `<script is:inline set:html={...} />`. Constant
   content keeps its CSP hash stable: register every new inline script in `INLINE_SCRIPTS` (`lib/csp.ts`, hashed by
   `cspHash` into Astro `security.csp`); `test/csp.test.ts` fails if one is missing.
+- The read counter is the one inline script that talks to the API (`lib/reads.ts`, only on post pages, marker
+  `data-read` on the `<article>`): `fetch('/api/reads')` same-origin after 8 s on screen, silent with Do Not Track or Global
+  Privacy Control, no cookie and no storage. It adds no CSP directive: `default-src 'self'` already covers it.
 - Budget: the hero rotation script is capped at 800 bytes by a test; grow only when a feature needs it.
 - Data for scripts goes in `<script type="application/json">` via `jsonForScript`, never interpolated into JS.
 

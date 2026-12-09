@@ -30,6 +30,13 @@ internal sealed class PostRepository(BlogDbContext db) : IPostRepository
                 post.PublishedAtUtc, post.ScheduledAtUtc, post.CoverUrl, post.CoverAlt, new List<PostTranslationDto>()))
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<Post>> ListAllAsync(CancellationToken cancellationToken) =>
+        await db.Posts
+            .AsNoTracking()
+            .OrderBy(post => post.CreatedAtUtc)
+            .ThenBy(post => post.Id)
+            .ToListAsync(cancellationToken);
+
     public async Task<IReadOnlyList<Post>> ListPublishedAsync(CancellationToken cancellationToken) =>
         await db.Posts
             .AsNoTracking()

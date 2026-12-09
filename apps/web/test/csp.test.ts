@@ -6,6 +6,7 @@ import config from '../astro.config.mjs';
 import { cspHash, DIAGRAM_STYLE_RESOURCES, INLINE_SCRIPTS, SITE_CSP } from '../src/lib/csp.ts';
 import { HERO_ROTATION_SCRIPT } from '../src/lib/hero-rotation.ts';
 import { MEDIA_GUARD_SCRIPT } from '../src/lib/media-guard.ts';
+import { READS_SCRIPT } from '../src/lib/reads.ts';
 
 /*
  * The site CSP. Astro writes a <meta http-equiv="content-security-policy"> on every page with the hashes of the
@@ -38,10 +39,11 @@ describe('SITE_CSP: the policy astro.config.mjs passes to Astro', () => {
     assert.equal(config.security?.csp, SITE_CSP);
   });
 
-  it('the script hashes are the sha256 of MEDIA_GUARD_SCRIPT and HERO_ROTATION_SCRIPT', async () => {
+  it('the script hashes are the sha256 of MEDIA_GUARD_SCRIPT, HERO_ROTATION_SCRIPT and READS_SCRIPT', async () => {
     assert.deepEqual(SITE_CSP.scriptDirective.hashes, [
       await webCryptoHash(MEDIA_GUARD_SCRIPT),
       await webCryptoHash(HERO_ROTATION_SCRIPT),
+      await webCryptoHash(READS_SCRIPT),
     ]);
   });
 

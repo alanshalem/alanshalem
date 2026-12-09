@@ -545,6 +545,27 @@ public class MigrationTests
         Assert.Equal(post.Id, (await database.WithPostsAsync(posts => posts.GetAsync(post.Id, default))).Id);
     }
 
+    [Fact]
+    public async Task Upgrading_from_add_admin_session_epoch_keeps_the_posts_and_adds_empty_audit_error_and_read_tables()
+    {
+        await using var database = new SqliteTestDatabase();
+        await database.InScopeAsync(async provider =>
+        {
+            var db = provider.GetRequiredService<BlogDbContext>();
+            await db.GetService<IMigrator>().MigrateAsync("AddAdminSessionEpoch");
+            return true;
+        });
+        var post = await database.WithPostsAsync(posts => posts.CreateAsync(new SavePostRequest("Antes", null, null, "x", null), default));
+
+        await database.InitializeAsync();
+
+        Assert.Equal(post.Id, (await database.WithPostsAsync(posts => posts.GetAsync(post.Id, default))).Id);
+        foreach (var table in new[] { "audit_log", "error_event", "job_run", "post_reads" })
+        {
+            Assert.Equal(["0"], await database.ListAsync($"SELECT COUNT(*) FROM {table}"));
+        }
+    }
+
     private static Task<IReadOnlyList<string>> SettingsColumnsAsync(SqliteTestDatabase database) =>
         database.ListAsync("SELECT name FROM pragma_table_info('site_settings')");
 

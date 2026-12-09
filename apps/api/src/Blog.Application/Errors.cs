@@ -21,3 +21,13 @@ public sealed class ConflictException : UserMessageException
     {
     }
 }
+
+/// <summary>A service the request needs is not answering (HTTP 503), for example the builder that publishes the site.</summary>
+public sealed class ServiceUnavailableException : UserMessageException
+{
+    /// <param name="key">One of <see cref="MessageKeys"/>.</param>
+    public ServiceUnavailableException(string key, params (string Name, object Value)[] arguments)
+        : base(new UserMessage(key, arguments))
+    {
+    }
+}
