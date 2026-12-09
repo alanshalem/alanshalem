@@ -6,6 +6,7 @@ using Blog.Api.Endpoints;
 using Blog.Api.Http;
 using Blog.Api.Security;
 using Blog.Application.Audit;
+using Blog.Application.Exports;
 using Blog.Application.Health;
 using Blog.Application.HeroImages;
 using Blog.Application.Media;
@@ -58,6 +59,7 @@ builder.Services.AddScoped<SystemHealthService>();
 builder.Services.AddScoped<PublishStatusService>();
 builder.Services.AddScoped<ReadsReportService>();
 builder.Services.AddScoped<ReadService>();
+builder.Services.AddScoped<PostExportService>();
 
 // The day's read deduplication lives in memory only: never persisted, replaced every UTC midnight.
 builder.Services.AddSingleton<ReadDeduplicator>();
@@ -160,6 +162,7 @@ admin.MapAdminAuditEndpoints();
 admin.MapAdminSystemEndpoints();
 admin.MapAdminPublishEndpoints();
 admin.MapAdminReadsEndpoints();
+admin.MapAdminExportEndpoints();
 
 // Internal: consumed by the Astro builder, with its token. Caddy does not expose it to the outside.
 var builderOnly = app.MapGroup("/api/internal").AddEndpointFilter<BuilderTokenFilter>();

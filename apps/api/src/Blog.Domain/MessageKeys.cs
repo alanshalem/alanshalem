@@ -28,6 +28,7 @@ public static class MessageKeys
     public const string HealthInvalidLevel = "health.invalidLevel";
     public const string PublishBuilderUnavailable = "publish.builderUnavailable";
     public const string ReadsInvalidRange = "reads.invalidRange";
+    public const string ExportAuditUnavailable = "export.auditUnavailable";
 
     // ----- Languages -----
     public const string LanguageInvalid = "language.invalid";

@@ -23,6 +23,9 @@ public interface IPostRepository
 
     Task<IReadOnlyList<Post>> ListPublishedAsync(CancellationToken cancellationToken);
 
+    /// <summary>Every post in every status, with its body, oldest first (the Markdown export).</summary>
+    Task<IReadOnlyList<Post>> ListAllAsync(CancellationToken cancellationToken);
+
     void Add(Post post);
 
     /// <summary>Deletes the post and, in cascade, its history.</summary>

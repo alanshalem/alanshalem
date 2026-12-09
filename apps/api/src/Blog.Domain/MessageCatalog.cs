@@ -53,6 +53,9 @@ public static partial class MessageCatalog
             "The site builder is not answering. The request stays pending and is retried every minute."),
         [MessageKeys.ReadsInvalidRange] = new(
             "El período tiene que ser de 1 a {max} días.", "The period must be 1 to {max} days."),
+        [MessageKeys.ExportAuditUnavailable] = new(
+            "No se pudo registrar la descarga, así que no se descargó nada. Probá de nuevo.",
+            "The download could not be recorded, so nothing was downloaded. Try again."),
 
         [MessageKeys.LanguageInvalid] = new(
             "El idioma tiene que ser \"{spanish}\" (español) o \"{english}\" (inglés).",

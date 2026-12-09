@@ -35,12 +35,17 @@ public static class AuditActions
     // ----- Publishing -----
     public const string PublishRequest = "publish.request";
 
+    // ----- Exports -----
+
+    /// <summary>The posts were downloaded as Markdown.</summary>
+    public const string ExportsDownload = "exports.download";
+
     /// <summary>Every key, so a typo in an endpoint is caught by a test.</summary>
     public static readonly IReadOnlyList<string> All =
     [
         AuthLoginSucceeded, AuthLoginFailed, AuthLogout,
         PostsCreate, PostsUpdate, PostsPublish, PostsUnpublish, PostsTranslate, PostsDelete, PostsRestore, PostsSchedule, PostsUnschedule,
         SettingsUpdate, HeroCreate, HeroUpdate, HeroDelete, MediaUpload, MediaUploadVideo,
-        PublishRequest,
+        PublishRequest, ExportsDownload,
     ];
 }

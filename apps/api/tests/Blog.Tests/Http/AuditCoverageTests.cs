@@ -15,11 +15,12 @@ public class AuditCoverageTests(ApiFactory api)
 {
     /// <summary>
     /// The actions the code writes itself and no route carries: the login and logout endpoints (their routes say why they are not
-    /// audited by the middleware).
+    /// audited by the middleware) and the export, which audits before the first byte.
     /// </summary>
     private static readonly string[] WrittenByCode =
     [
         AuditActions.AuthLoginSucceeded, AuditActions.AuthLoginFailed, AuditActions.AuthLogout,
+        AuditActions.ExportsDownload,
     ];
 
     [Fact]
