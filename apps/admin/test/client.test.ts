@@ -315,3 +315,14 @@ describe('post paths: one builder, encoded id', () => {
     );
   });
 });
+
+describe('the audit requests', () => {
+  const page = { items: [], total: 0, page: 1, pageSize: 20 };
+
+  it('the audit list sends the page and only the filters that are set, as a read', async () => {
+    respond = () => json(200, page);
+    await api.audit.list({ action: 'posts.', outcome: 'rejected', from: '2026-12-01', to: '' }, 2);
+    assert.equal(calls[0]?.url, '/api/admin/audit?page=2&pageSize=20&action=posts.&outcome=rejected&from=2026-12-01');
+    assert.equal(calls[0]?.init.method, 'GET');
+  });
+});

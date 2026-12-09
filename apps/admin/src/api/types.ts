@@ -192,3 +192,25 @@ export interface HeroImageInput {
   credit: string | null;
   altEn: string | null;
 }
+
+/** A page of a list and how many items the whole list has. */
+export interface ListPage<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export type AuditOutcome = 'succeeded' | 'rejected' | 'failed';
+
+/** One line of the audit log: who did what, to what, when and from where. `details` is JSON, already redacted by the API. */
+export interface AuditEntry {
+  id: string;
+  atUtc: string;
+  actor: string | null;
+  action: string;
+  target: string | null;
+  outcome: AuditOutcome;
+  ipAddress: string | null;
+  details: string | null;
+}

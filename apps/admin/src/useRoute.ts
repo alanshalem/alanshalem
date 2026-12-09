@@ -2,15 +2,17 @@ import { useEffect, useState } from 'react';
 import { confirmLeave } from './navigation/leaveGuard.ts';
 
 /**
- * Minimal hash-based router (#/posts/abc). With 4 screens no library is needed, and the hash avoids configuring
+ * Minimal hash-based router (#/posts/abc). With 8 screens no library is needed, and the hash avoids configuring
  * rewrites on the static server.
  */
-export type Route = { name: 'posts' } | { name: 'new' } | { name: 'edit'; id: string } | { name: 'settings' };
+export type Route =
+  { name: 'posts' } | { name: 'new' } | { name: 'edit'; id: string } | { name: 'settings' } | { name: 'audit' };
 
 function parse(hash: string): Route {
   const path = hash.replace(/^#\/?/, '');
   if (path === 'posts/new') return { name: 'new' };
   if (path === 'ajustes') return { name: 'settings' };
+  if (path === 'registro') return { name: 'audit' };
   const edit = /^posts\/([\w-]+)$/.exec(path);
   if (edit?.[1]) return { name: 'edit', id: edit[1] };
   return { name: 'posts' };
@@ -82,6 +84,7 @@ export const href = {
   newPost: '#/posts/new',
   post: (id: string): string => `#/posts/${id}`,
   settings: '#/ajustes',
+  audit: '#/registro',
 };
 
 /**

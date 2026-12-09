@@ -1,9 +1,12 @@
 import { DEFAULT_LANG, type Lang } from '../languages.ts';
+import { auditQuery, type AuditFilter } from '../audit/audit.ts';
 import { messageFromProblem } from './problem.ts';
 import type {
+  AuditEntry,
   HeroImage,
   HeroImageInput,
   HeroMediaRef,
+  ListPage,
   MediaAsset,
   Post,
   PostInput,
@@ -145,4 +148,10 @@ export const api = {
   updateHeroImage: (id: string, input: HeroImageInput) =>
     request<HeroImage>('PUT', `/admin/hero-images/${encodeURIComponent(id)}`, input),
   deleteHeroImage: (id: string) => request<void>('DELETE', `/admin/hero-images/${encodeURIComponent(id)}`),
+
+  /** Who did what and when (every admin change and every login), newest first. Read only. */
+  audit: {
+    list: (filter: AuditFilter, page: number) =>
+      request<ListPage<AuditEntry>>('GET', `/admin/audit${auditQuery(filter, page)}`),
+  },
 };

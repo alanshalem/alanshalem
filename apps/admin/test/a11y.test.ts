@@ -153,6 +153,7 @@ describe('WCAG 2.4.2: a different document title per view', () => {
     { name: 'new' },
     { name: 'edit', title: 'Hola mundo' },
     { name: 'settings' },
+    { name: 'audit' },
     { name: 'login' },
   ];
 
@@ -160,7 +161,14 @@ describe('WCAG 2.4.2: a different document title per view', () => {
     const { t } = i18nFor('es');
     assert.deepEqual(
       views.map((view) => pageTitle(view, t)),
-      ['Posts · Admin', 'Nuevo post · Admin', 'Editar: Hola mundo · Admin', 'Ajustes · Admin', 'Entrar · Admin'],
+      [
+        'Posts · Admin',
+        'Nuevo post · Admin',
+        'Editar: Hola mundo · Admin',
+        'Ajustes · Admin',
+        'Registro de acciones · Admin',
+        'Entrar · Admin',
+      ],
     );
   });
 
@@ -168,6 +176,7 @@ describe('WCAG 2.4.2: a different document title per view', () => {
     const { t } = i18nFor('en');
     assert.equal(pageTitle({ name: 'edit', title: 'Hello' }, t), 'Edit: Hello · Admin');
     assert.equal(pageTitle({ name: 'settings' }, t), 'Settings · Admin');
+    assert.equal(pageTitle({ name: 'audit' }, t), 'Audit log · Admin');
   });
 
   it('a post without a title uses "(sin título)" and extra spaces do not count', () => {
