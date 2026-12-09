@@ -1,6 +1,8 @@
 using Blog.Application.Abstractions;
 using Blog.Infrastructure.Audit;
+using Blog.Infrastructure.Backup;
 using Blog.Infrastructure.Build;
+using Blog.Infrastructure.Health;
 using Blog.Infrastructure.Media;
 using Blog.Infrastructure.Persistence;
 using Blog.Infrastructure.Scheduling;
@@ -9,6 +11,7 @@ using Blog.Infrastructure.Videos;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Blog.Infrastructure;
 
@@ -68,6 +71,23 @@ public static class DependencyInjection
         services.AddScoped<IAuditTrail>(provider => provider.GetRequiredService<AuditTrail>());
         services.AddScoped<IAuditPending>(provider => provider.GetRequiredService<AuditTrail>());
         services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+
+        // The system screen: the logger queues warnings and errors (a provider next to the others, never instead of them),
+        // a background job writes them, and every job keeps its last run in job_run.
+        services.AddHttpContextAccessor();
+        services.AddSingleton<ErrorEventQueue>();
+        services.AddSingleton<ErrorEventStore>();
+        services.AddSingleton<ILoggerProvider, ErrorCaptureLoggerProvider>();
+        services.AddSingleton<IJobRunRecorder, JobRunRecorder>();
+        services.AddScoped<IErrorEventRepository, ErrorEventRepository>();
+        services.AddScoped<IJobRunRepository, JobRunRepository>();
+
+        services.AddSingleton<ErrorEventWriter>();
+        services.AddHostedService(provider => provider.GetRequiredService<ErrorEventWriter>());
+
+        // The backup card: the host's status file, read-only. A missing file is not an error (no backup data yet).
+        services.AddOptions<BackupStatusOptions>().Bind(configuration.GetSection(BackupStatusOptions.Section));
+        services.AddSingleton<IBackupStatusReader, FileBackupStatusReader>();
 
         return services;
     }

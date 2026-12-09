@@ -1,4 +1,5 @@
 using Blog.Application.Abstractions;
+using Blog.Application.Health;
 using Blog.Application.Posts;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -10,13 +11,15 @@ namespace Blog.Infrastructure.Scheduling;
 /// the API was down) and then every <see cref="Interval"/>. The time is decided by <see cref="IClock"/>; the timer only
 /// marks when to look again.
 /// </summary>
-internal sealed class ScheduledPublishingWorker(IServiceScopeFactory scopes, ILogger<ScheduledPublishingWorker> logger)
-    : PeriodicWorker(logger)
+internal sealed class ScheduledPublishingWorker(IServiceScopeFactory scopes, ILogger<ScheduledPublishingWorker> logger, IJobRunRecorder? jobs = null)
+    : PeriodicWorker(logger, jobs)
 {
     /// <summary>A post goes out at most this long after its time: plenty for a blog, and the query on the posts is cheap.</summary>
     public static readonly TimeSpan Interval = TimeSpan.FromSeconds(30);
 
     protected override TimeSpan Period => Interval;
+
+    protected override string? JobName => BackgroundJobs.ScheduledPublishing;
 
     protected override string Work => "scheduled posts check";
 

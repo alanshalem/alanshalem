@@ -1,6 +1,8 @@
 using System.Threading.Channels;
 using Blog.Application.Abstractions;
+using Blog.Application.Health;
 using Blog.Application.Videos;
+using Blog.Infrastructure.Health;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -25,7 +27,8 @@ internal sealed class ChannelVideoQueue : IVideoQueue
 internal sealed class VideoProcessingWorker(
     ChannelVideoQueue queue,
     IServiceScopeFactory scopes,
-    ILogger<VideoProcessingWorker> logger) : BackgroundService
+    ILogger<VideoProcessingWorker> logger,
+    IJobRunRecorder? jobs = null) : BackgroundService
 {
     public override async Task StartAsync(CancellationToken cancellationToken)
     {
@@ -41,10 +44,12 @@ internal sealed class VideoProcessingWorker(
     {
         await foreach (var job in queue.ReadAllAsync(stoppingToken))
         {
+            var started = DateTime.UtcNow;
             try
             {
                 await using var scope = scopes.CreateAsyncScope();
                 await scope.ServiceProvider.GetRequiredService<VideoProcessor>().ProcessAsync(job, stoppingToken);
+                await RecordAsync(started, true, null);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -54,7 +59,13 @@ internal sealed class VideoProcessingWorker(
             {
                 // The video is already marked as failed; here the details are logged and it goes on with the next one.
                 logger.LogError(exception, "Processing of video {VideoId} failed.", job.VideoId);
+                await RecordAsync(started, false, ErrorEventWriter.Describe(exception));
             }
         }
     }
+
+    private Task RecordAsync(DateTime startedUtc, bool succeeded, string? message) =>
+        jobs is null
+            ? Task.CompletedTask
+            : jobs.RecordAsync(BackgroundJobs.VideoProcessing, startedUtc, succeeded, (int)Math.Min((DateTime.UtcNow - startedUtc).TotalMilliseconds, int.MaxValue), message, CancellationToken.None);
 }

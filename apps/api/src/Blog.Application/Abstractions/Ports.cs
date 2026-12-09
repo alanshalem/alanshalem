@@ -278,3 +278,36 @@ public interface IAuditLogRepository
     Task<(IReadOnlyList<AuditEntry> Items, int Total)> SearchAsync(
         AuditFilter filter, int skip, int take, CancellationToken cancellationToken);
 }
+
+/// <summary>
+/// Reads the status file the host's backup scripts write (<c>/run/backup-status/blog.json</c>, mounted read-only into the
+/// API container). Never throws. Implemented by Infrastructure (the file).
+/// </summary>
+public interface IBackupStatusReader
+{
+    Task<Backup.BackupStatus> ReadAsync(CancellationToken cancellationToken = default);
+}
+
+/// <summary>The warnings and errors kept for the system screen. Implemented by Infrastructure.</summary>
+public interface IErrorEventRepository
+{
+    /// <summary>The newest events of those levels, newest first.</summary>
+    Task<IReadOnlyList<ErrorEvent>> RecentAsync(IReadOnlyCollection<string> levels, int take, CancellationToken cancellationToken);
+
+    Task<int> CountSinceAsync(IReadOnlyCollection<string> levels, DateTime sinceUtc, CancellationToken cancellationToken);
+}
+
+/// <summary>The last run of every background job. Implemented by Infrastructure.</summary>
+public interface IJobRunRepository
+{
+    Task<IReadOnlyList<JobRun>> ListAsync(CancellationToken cancellationToken);
+}
+
+/// <summary>
+/// Keeps the last run of each background job (one row per job, overwritten on every run). Never throws: a job's
+/// bookkeeping must not stop the job.
+/// </summary>
+public interface IJobRunRecorder
+{
+    Task RecordAsync(string jobName, DateTime ranAtUtc, bool succeeded, int durationMs, string? message, CancellationToken cancellationToken = default);
+}

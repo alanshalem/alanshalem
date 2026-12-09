@@ -6,6 +6,7 @@ using Blog.Api.Endpoints;
 using Blog.Api.Http;
 using Blog.Api.Security;
 using Blog.Application.Audit;
+using Blog.Application.Health;
 using Blog.Application.HeroImages;
 using Blog.Application.Media;
 using Blog.Application.Posts;
@@ -51,6 +52,7 @@ builder.Services.AddScoped<HeroImageService>();
 builder.Services.AddScoped<VideoService>();
 builder.Services.AddScoped<VideoProcessor>();
 builder.Services.AddScoped<AuditLogService>();
+builder.Services.AddScoped<SystemHealthService>();
 
 // ---------- HTTP ----------
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -140,6 +142,7 @@ admin.MapAdminMediaEndpoints();
 admin.MapAdminSettingsEndpoints();
 admin.MapAdminHeroImageEndpoints();
 admin.MapAdminAuditEndpoints();
+admin.MapAdminSystemEndpoints();
 
 // Internal: consumed by the Astro builder, with its token. Caddy does not expose it to the outside.
 var builderOnly = app.MapGroup("/api/internal").AddEndpointFilter<BuilderTokenFilter>();

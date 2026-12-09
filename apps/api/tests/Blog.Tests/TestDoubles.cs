@@ -149,3 +149,9 @@ internal sealed class FakeVideoTranscoder : IVideoTranscoder
         }
     }
 }
+
+/// <summary>A clock a test moves by hand.</summary>
+internal sealed class MutableClock(DateTime utcNow) : IClock
+{
+    public DateTime UtcNow { get; set; } = utcNow;
+}

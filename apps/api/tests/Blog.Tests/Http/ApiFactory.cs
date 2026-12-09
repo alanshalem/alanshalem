@@ -45,6 +45,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
     internal FakeVideoTranscoder Transcoder { get; } = new();
 
+    /// <summary>Where the API reads the host's backup status file from (nothing there until a test writes it).</summary>
+    public string BackupStatusFile => Path.Combine(_directory, "backup-status", "blog.json");
+
     /// <summary>Everything the API logs (also the <see cref="Development"/> one and the derived ones).</summary>
     internal CapturingLoggerProvider Logs { get; } = new();
 
@@ -118,6 +121,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Admin:PasswordHash", Pbkdf2PasswordHasher.Hash(Password, iterations: 1_000));
         builder.UseSetting("Builder:Token", BuilderToken);
         builder.UseSetting("Builder:Url", string.Empty);
+        builder.UseSetting("Backup:StatusFile", BackupStatusFile);
 
         builder.ConfigureLogging(logging => logging.AddProvider(Logs));
         builder.ConfigureTestServices(services =>

@@ -46,6 +46,8 @@ public static partial class MessageCatalog
             "El día tiene que ser una fecha válida (aaaa-mm-dd) y \"desde\" no puede ser posterior a \"hasta\".",
             "The day must be a valid date (yyyy-mm-dd) and \"from\" can't be after \"to\"."),
         [MessageKeys.AuditInvalidAction] = new("La acción es demasiado larga.", "The action is too long."),
+        [MessageKeys.HealthInvalidLevel] = new(
+            "El nivel tiene que ser \"error\" o \"warning\".", "The level must be \"error\" or \"warning\"."),
 
         [MessageKeys.LanguageInvalid] = new(
             "El idioma tiene que ser \"{spanish}\" (español) o \"{english}\" (inglés).",
