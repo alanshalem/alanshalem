@@ -19,6 +19,9 @@ public sealed class BlogDbContext(DbContextOptions<BlogDbContext> options) : DbC
 
     public DbSet<VideoAsset> VideoAssets => Set<VideoAsset>();
 
+    /// <summary>What the admin did: the audit log.</summary>
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
+
     /// <summary>A single row: the pending regeneration (<see cref="DurableSiteBuildTrigger"/>). Internal, like its type.</summary>
     internal DbSet<SiteBuildState> SiteBuildStates => Set<SiteBuildState>();
 
