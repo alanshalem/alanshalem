@@ -48,7 +48,7 @@ description: "How this blog runs in Docker and on the VPS, covering the dev comp
 ## Images
 
 Every base image is **pinned by digest** (a rebuild never changes version on its own): ffmpeg 9.1 static (SVT-AV1 4.3 +
-x264, `mwader/static-ffmpeg`), .NET SDK 11.0.100 / aspnet 11.0.0 (Ubuntu 26.04), `node:26.14.0-slim` (the Active LTS, Debian 13; one `ARG NODE_IMAGE`, the same in
+x264, `mwader/static-ffmpeg`), .NET SDK 11.0.101 / aspnet 11.0.1 (Ubuntu 26.04), `node:26.14.0-slim` (the Active LTS, Debian 13; one `ARG NODE_IMAGE`, the same in
 `apps/builder/Dockerfile` and `infra/caddy/Dockerfile`: `infra/test/compose.test.ts` compares them), `caddy:2.11.9-alpine`
 and `busybox` in the compose. To update: new tag + `docker buildx imagetools inspect <image:tag>`; Dependabot proposes
 updates weekly (`.github/dependabot.yml`, one grouped PR for the three Dockerfile folders). `.trivyignore` holds the
