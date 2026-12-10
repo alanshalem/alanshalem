@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import * as markdown from '../src/index.ts';
-import { renderMarkdown, type RenderOptions } from '../src/index.ts';
+import { markdown, renderMarkdown, type RenderOptions } from './support/markdown.ts';
 
 /** Accessibility and structure rules the generated HTML must meet. */
 

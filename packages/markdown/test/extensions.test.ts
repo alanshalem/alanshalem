@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { renderMarkdown, toPlainText, type RenderOptions } from '../src/index.ts';
+import { renderMarkdown, toPlainText, type RenderOptions } from './support/markdown.ts';
 
 /** Markdown extensions: footnotes, callouts, figures and smart typography. */
 

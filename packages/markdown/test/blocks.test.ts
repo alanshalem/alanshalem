@@ -10,7 +10,7 @@ import {
   toPlainText,
   wordCount,
   type RenderOptions,
-} from '../src/index.ts';
+} from './support/markdown.ts';
 
 /*
  * blockStartLines: the line where each top-level block starts, with the same rules as the render because it comes

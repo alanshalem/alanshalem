@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import * as markdown from '../src/index.ts';
-import { escapeHtml, toPlainText, unescapeHtml } from '../src/index.ts';
+import { escapeHtml, markdown, toPlainText, unescapeHtml } from './support/markdown.ts';
 
 describe('public API', () => {
   it('exports exactly the documented runtime values (createSlugger stays internal)', () => {
