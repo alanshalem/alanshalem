@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { excerpt, readingTimeMinutes, renderMarkdown, sanitizeUrl, slugify } from '../src/index.ts';
+import { excerpt, readingTimeMinutes, renderMarkdown, sanitizeUrl, slugify } from './support/markdown.ts';
 
 const html = (md: string, headingOffset = 0): string => renderMarkdown(md, { headingOffset }).html;
 

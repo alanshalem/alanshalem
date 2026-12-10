@@ -6,7 +6,7 @@ import {
   renderMarkdown,
   type CodeHighlighter,
   type RenderOptions,
-} from '../src/index.ts';
+} from './support/markdown.ts';
 
 /*
  * Code blocks behind two opt-in options. `highlight`: an injected function turns a fenced block's code into HTML (the

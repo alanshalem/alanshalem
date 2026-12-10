@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { escapeHtml, POST_BODY_RENDER_OPTIONS, renderMarkdown, type RenderOptions } from '../src/index.ts';
+import { escapeHtml, POST_BODY_RENDER_OPTIONS, renderMarkdown, type RenderOptions } from './support/markdown.ts';
 
 /*
  * TeX math, the GitHub way, behind the opt-in `math` option: the renderer finds the formulas and an injected function
