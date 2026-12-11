@@ -14,7 +14,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "mermaid": "12.4.0"
+    "mermaid": "12.4.1"
   },
   "devDependencies": {
     "@blog/markdown": "workspace:*",
