@@ -43,7 +43,7 @@ jobs:
           echo "version=$version" >>"$GITHUB_OUTPUT"
 
       - &setup-node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ steps.node.outputs.version }}
           # No cache: pnpm is not installed yet here (corepack brings it in the next step).
@@ -62,7 +62,7 @@ jobs:
       # The pnpm store, cached by setup-node now that pnpm exists (the key is pnpm-lock.yaml): installs reuse the
       # packages that did not change instead of downloading them again.
       - name: pnpm store cache
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ steps.node.outputs.version }}
           cache: pnpm
@@ -357,7 +357,7 @@ jobs:
       # The pnpm store, cached by setup-node now that pnpm exists (as in the node job), so the frontend suites have
       # their node_modules.
       - name: pnpm store cache
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ steps.node.outputs.version }}
           cache: pnpm
