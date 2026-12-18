@@ -12,7 +12,7 @@ FROM mwader/static-ffmpeg:9.1@sha256:dd09509d8c2152bfa601c8c20e3dd166bde906d3795
 # Base images pinned by digest (exact bytes, verified when pulling): a rebuild does not change version on its own. To
 # update: new tag and its digest with `docker buildx imagetools inspect <image:tag>`. SDK and runtime use the same .NET
 # version (11.0.1).
-FROM mcr.microsoft.com/dotnet/sdk:11.0.101@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d AS sdk
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101@sha256:2a660309f71c98a08ed4f643fa97af262918c1ceb692121c05b08ad9b5e36e01 AS sdk
 ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 \
     DOTNET_NOLOGO=1
 
@@ -50,7 +50,7 @@ RUN --mount=type=cache,id=blog-nuget,target=/root/.nuget/packages \
 
 # Ubuntu (glibc, not Alpine): it ships ICU, needed to normalize accents when generating slugs, and what the libvips that
 # comes in NetVips.Native.linux-x64 needs.
-FROM mcr.microsoft.com/dotnet/aspnet:11.0.1@sha256:ec42ae2b180bd5ac1bb71d9aa746edacde13428a75ebc4d859917742a63edc30 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0.1@sha256:5cc5fe85eb117efd296c76547c44d24ff2aea1e90000a881f0a1c15748efda60 AS runtime
 # The pinned base can lag behind Ubuntu's security fixes (glibc CVE-2026-136270 is fixed in a later package than the
 # digest ships): upgrade the installed packages, so Trivy finds no fixable HIGH/CRITICAL until the next base bump.
 RUN apt-get update \
