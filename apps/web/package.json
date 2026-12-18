@@ -16,13 +16,13 @@
     "@blog/markdown": "workspace:*",
     "@blog/math": "workspace:*",
     "@blog/tokens": "workspace:*",
-    "astro": "^7.4.13"
+    "astro": "^7.5.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@fontsource-variable/hanken-grotesk": "^5.3.0",
-    "@fontsource/gloock": "^5.3.0",
-    "@types/node": "^26.0.0",
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource/gloock": "^5.3.1",
+    "@types/node": "^26.6.12",
     "typescript": "^6.0.3"
   }
 }
