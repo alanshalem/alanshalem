@@ -14,12 +14,12 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "mermaid": "12.4.0"
+    "mermaid": "12.4.1"
   },
   "devDependencies": {
     "@blog/markdown": "workspace:*",
     "@blog/tokens": "workspace:*",
-    "@types/node": "^26.0.0",
+    "@types/node": "^26.6.12",
     "typescript": "^7.0.2"
   }
 }
