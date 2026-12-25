@@ -14,10 +14,10 @@
   "dependencies": {
     "@blog/highlight": "workspace:*",
     "@blog/markdown": "workspace:*",
-    "temml": "0.14.0"
+    "temml": "0.14.1"
   },
   "devDependencies": {
-    "@types/node": "^26.0.0",
+    "@types/node": "^26.6.12",
     "typescript": "^7.0.2"
   }
 }
