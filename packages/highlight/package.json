@@ -13,10 +13,10 @@
   },
   "dependencies": {
     "@blog/markdown": "workspace:*",
-    "highlight.js": "11.12.0"
+    "highlight.js": "11.13.0"
   },
   "devDependencies": {
-    "@types/node": "^26.0.0",
+    "@types/node": "^26.6.12",
     "typescript": "^7.0.2"
   }
 }
